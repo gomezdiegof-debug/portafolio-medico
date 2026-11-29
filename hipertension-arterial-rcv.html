@@ -1,0 +1,3276 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="vitals">
+  <title>Guía Clínica de Hipertensión Arterial y Riesgo Cardiovascular en Atención Primaria</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Figtree:wght@300..900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Vitals style tokens */
+      --background: #ffffff;
+      --surface-container-low: #f1f7f8;
+      --surface-container: #e3f1f3;
+      --surface-container-high: #d5e9ec;
+
+      --on-surface: #1b2b33;
+      --on-surface-variant: #46585f;
+
+      --outline: #7b9198;
+      --outline-variant: #d5e3e5;
+
+      --primary: #0f7c8a;
+      --on-primary: #ffffff;
+      --primary-container: #e3f1f3;
+      --on-primary-container: #0a5560;
+      --secondary: #1d5e3a;
+      --tertiary: #2e7d4f;
+      --error: #b3261e;
+      --on-error: #ffffff;
+
+      --data-1: #0f7c8a;
+      --data-2: #2e7d4f;
+      --data-3: #b86e00;
+      --data-4: #5c5fb0;
+      --data-context: #b8c7ca;
+
+      --font-headline: 'Figtree', sans-serif;
+      --font-body: 'Atkinson Hyperlegible', sans-serif;
+      --font-label: 'Figtree', sans-serif;
+
+      --rounded: 0.625rem;
+      --rounded-lg: 0.875rem;
+      --rounded-full: 9999px;
+
+      --top-bar: 6px solid var(--primary);
+      --status-bar-width: 4px;
+      --card-border: 1px solid var(--outline-variant);
+      --card-lift: 0 1px 2px rgb(27 43 51 / 0.05), 0 6px 16px rgb(27 43 51 / 0.05);
+
+      /* Shared semantic & state tokens */
+      --positive: #2e7d4f;
+      --warning: #b86e00;
+      --warning-container: #fdf4e3;
+      --on-warning-container: #6e4200;
+      --error-container: #fceceb;
+      --on-error-container: #8a1c16;
+      --positive-container: #e7f4ec;
+      --focus: #0f7c8a;
+
+      /* Type scale (narrative with dense clinical reference calibration) */
+      --display-size: clamp(2.1rem, 1.4rem + 2.6vw, 3.35rem);
+      --headline-size: clamp(1.45rem, 1.15rem + 1.1vw, 2rem);
+      --subhead-size: clamp(1.125rem, 1.02rem + 0.4vw, 1.35rem);
+      --body-size: clamp(1.02rem, 0.98rem + 0.18vw, 1.0625rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-shell {
+      border-top: var(--top-bar);
+      min-height: 100vh;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(250px, 280px) minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-lg) var(--space-xl);
+      max-width: 1320px;
+      margin: 0 auto;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Accessibility focus */
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Header / Hero */
+    .hero-band {
+      background-color: var(--surface-container-low);
+      border-bottom: var(--card-border);
+      padding: var(--space-xl) var(--space-xl) var(--space-lg);
+    }
+    .hero-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+    }
+    .kicker {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin: 0 0 var(--space-sm);
+    }
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--display-size);
+      letter-spacing: -0.015em;
+      line-height: 1.08;
+      color: var(--on-surface);
+      margin: 0;
+      max-width: 24ch;
+    }
+    .lede {
+      font-size: 1.1em;
+      line-height: 1.6;
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      margin: var(--space-md) 0 var(--space-lg);
+    }
+    .committee-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      margin-bottom: var(--space-lg);
+    }
+
+    /* Key figures strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .status-card {
+      background: var(--background);
+      border: var(--card-border);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      box-shadow: var(--card-lift);
+    }
+    .status-card[data-status="ok"] { border-left-color: var(--tertiary); }
+    .status-card[data-status="alert"] { border-left-color: var(--error); }
+    .status-card[data-status="watch"] { border-left-color: var(--warning); }
+
+    .kpi-label {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-xs);
+    }
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: 1.65rem;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-xs);
+    }
+    .kpi-caption {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+    .kpi-caption.is-ok { color: var(--secondary); font-weight: 700; }
+    .kpi-caption.is-alert { color: var(--error); font-weight: 700; }
+
+    /* Chips */
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      background: var(--positive-container);
+      color: var(--secondary);
+      white-space: nowrap;
+    }
+    .chip[data-status="info"] {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .chip[data-status="alert"] {
+      background: var(--error-container);
+      color: var(--error);
+    }
+    .chip[data-status="watch"] {
+      background: var(--warning-container);
+      color: var(--on-warning-container);
+    }
+
+    /* Sidebar TOC */
+    aside.toc-sidebar {
+      align-self: start;
+    }
+    .toc-panel {
+      position: sticky;
+      top: var(--space-lg);
+      max-height: calc(100vh - 3rem);
+      overflow-y: auto;
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+    .toc-title {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-sm);
+      padding-bottom: var(--space-xs);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    .toc-group-label {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      color: var(--on-primary-container);
+      margin: var(--space-md) 0 var(--space-xs);
+    }
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .toc-link {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-size: 0.875rem;
+      line-height: 1.35;
+      min-height: 36px;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .toc-link:hover {
+      background-color: var(--surface-container);
+      color: var(--on-primary-container);
+    }
+    .toc-link.is-active {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      font-weight: 700;
+    }
+    .toc-num {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      opacity: 0.85;
+      flex-shrink: 0;
+    }
+
+    /* Mobile TOC */
+    .mobile-toc {
+      display: none;
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+    .mobile-toc summary {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .mobile-toc-links {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-xs);
+      margin-top: var(--space-sm);
+    }
+
+    /* Consultation Search & Filter Bar */
+    .toolbar-card {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      margin-bottom: var(--space-xl);
+      box-shadow: var(--card-lift);
+    }
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      flex: 1 1 220px;
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--on-surface);
+    }
+    .input-control, .select-control {
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      color: var(--on-surface);
+      background-color: var(--background);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      width: 100%;
+      transition: box-shadow var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .select-control {
+      padding-right: var(--space-xl);
+    }
+    .input-control:focus-visible, .select-control:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--primary-container), 0 0 0 1px var(--primary) inset;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.92rem;
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-lg);
+      min-height: 44px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover { background-color: var(--on-primary-container); }
+    .btn-primary:active { transform: translateY(1px); }
+    .btn-outline {
+      background-color: var(--background);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+    }
+    .btn-outline:hover { background-color: var(--surface-container-low); }
+    .btn-pill {
+      border-radius: var(--rounded-full);
+      padding: var(--space-xs) var(--space-md);
+      min-height: 44px;
+      font-size: var(--label-size);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border: 1px solid var(--outline-variant);
+    }
+    .btn-pill:hover { background: var(--surface-container); }
+    .btn-pill.is-selected {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+    .filter-status {
+      margin-top: var(--space-sm);
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Chapter Sections */
+    .part-divider {
+      margin: var(--space-2xl) 0 var(--space-lg);
+      padding: var(--space-md) var(--space-lg);
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      border-left: var(--status-bar-width) solid var(--primary);
+    }
+    .part-kicker {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      margin: 0 0 var(--space-xs);
+    }
+    .part-title {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--headline-size);
+      letter-spacing: -0.015em;
+      line-height: 1.12;
+      margin: 0;
+    }
+
+    article.chapter {
+      padding: var(--space-xl) 0;
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    article.chapter.is-filtered-out {
+      display: none;
+    }
+    .chapter-header {
+      margin-bottom: var(--space-md);
+    }
+    .chapter-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-xs);
+    }
+    .chapter-num {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-primary-container);
+      background: var(--primary-container);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+    }
+    .chapter-title {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: clamp(1.35rem, 1.1rem + 0.85vw, 1.75rem);
+      letter-spacing: -0.015em;
+      line-height: 1.15;
+      margin: var(--space-xs) 0 0;
+      color: var(--on-surface);
+    }
+    .chapter-body {
+      max-width: 72ch;
+    }
+    .chapter-body p {
+      margin: 0 0 var(--space-md);
+    }
+    .chapter-body ul, .chapter-body ol {
+      margin: 0 0 var(--space-md);
+      padding-left: var(--space-lg);
+    }
+    .chapter-body li {
+      margin-bottom: var(--space-xs);
+    }
+    .subhead {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      line-height: 1.25;
+      color: var(--on-surface);
+      margin: var(--space-lg) 0 var(--space-sm);
+    }
+
+    /* Callouts: Executive Summary, Pearls, Frequent Errors, Clinical Alert */
+    .exec-summary {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      margin: var(--space-md) 0 var(--space-lg);
+    }
+    .callout-title {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin: 0 0 var(--space-xs);
+      color: var(--on-primary-container);
+    }
+    .callout-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+      gap: var(--space-md);
+      margin: var(--space-md) 0;
+    }
+    .pearl-box {
+      background: var(--positive-container);
+      border: 1px solid var(--outline-variant);
+      border-left: var(--status-bar-width) solid var(--tertiary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .pearl-box .callout-title { color: var(--secondary); }
+
+    .error-box {
+      background: var(--warning-container);
+      border: 1px solid var(--outline-variant);
+      border-left: var(--status-bar-width) solid var(--warning);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .error-box .callout-title { color: var(--on-warning-container); }
+
+    .alert-box {
+      background: var(--error-container);
+      border: 1px solid var(--outline-variant);
+      border-left: var(--status-bar-width) solid var(--error);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      margin: var(--space-md) 0;
+    }
+    .alert-box .callout-title { color: var(--error); }
+
+    .source-scope-note {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.9rem;
+      margin: var(--space-sm) 0 var(--space-md);
+    }
+
+    /* Step-by-step algorithms & decision trees */
+    .algo-steps {
+      display: grid;
+      gap: var(--space-sm);
+      margin: var(--space-md) 0;
+    }
+    .algo-step {
+      display: grid;
+      grid-template-columns: 36px minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: start;
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: var(--rounded);
+      background: var(--primary);
+      color: var(--on-primary);
+      font-family: var(--font-label);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.9rem;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      margin: var(--space-md) 0 var(--space-lg);
+      background: var(--background);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9375rem;
+    }
+    thead th {
+      background: var(--surface-container-low);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    tbody td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: top;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background-color: var(--surface-container-low); }
+    .num-col {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      font-weight: 700;
+    }
+
+    /* Interactive Tools Panels */
+    .tool-panel {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      margin: var(--space-lg) 0;
+    }
+    .tool-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .tool-title {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: 1.2rem;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .tool-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .tool-output {
+      margin-top: var(--space-md);
+      background: var(--background);
+      border: var(--card-border);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .tool-output[data-status="ok"] { border-left-color: var(--tertiary); }
+    .tool-output[data-status="watch"] { border-left-color: var(--warning); }
+    .tool-output[data-status="alert"] { border-left-color: var(--error); }
+
+    /* BP Range Band Meter */
+    .bp-meter {
+      position: relative;
+      height: 36px;
+      border-radius: var(--rounded);
+      overflow: hidden;
+      display: flex;
+      border: 1px solid var(--outline-variant);
+      margin: var(--space-md) 0 var(--space-xs);
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .bp-zone {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 var(--space-xs);
+      color: var(--on-surface);
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .zone-low { width: 18%; background: var(--surface-container-low); }
+    .zone-target { width: 20%; background: var(--positive-container); color: var(--secondary); }
+    .zone-elevated { width: 18%; background: var(--primary-container); color: var(--on-primary-container); }
+    .zone-htn1 { width: 22%; background: var(--warning-container); color: var(--on-warning-container); }
+    .zone-htn2 { width: 22%; background: var(--error-container); color: var(--error); }
+    .bp-marker-track {
+      position: relative;
+      height: 14px;
+      margin-bottom: var(--space-sm);
+    }
+    .bp-marker {
+      position: absolute;
+      top: 0;
+      transform: translateX(-50%);
+      width: 14px;
+      height: 14px;
+      border-radius: var(--rounded-full);
+      background: var(--on-surface);
+      border: 2px solid var(--background);
+      transition: left var(--dur-short) var(--ease-out);
+    }
+
+    /* Charts */
+    .chart-card {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      margin: var(--space-lg) 0;
+    }
+    .chart-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.08rem;
+      margin: 0 0 var(--space-xs);
+    }
+    .chart-caption {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-md);
+    }
+    .chart-box {
+      position: relative;
+      min-height: 300px;
+      width: 100%;
+    }
+
+    /* SVG diagrams */
+    .diagram-card {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      margin: var(--space-lg) 0;
+      overflow-x: auto;
+    }
+    .diagram-svg {
+      width: 100%;
+      height: auto;
+      min-width: 620px;
+      display: block;
+    }
+
+    /* Checklists in Pocket Guide */
+    .checklist-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      min-height: 44px;
+    }
+    .check-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    /* Footer */
+    .guide-footer {
+      background: var(--surface-container-low);
+      border-top: var(--card-border);
+      padding: var(--space-xl);
+      margin-top: var(--space-2xl);
+    }
+    .footer-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      font-size: 0.9rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .page-grid {
+        grid-template-columns: minmax(0, 1fr);
+        padding: var(--space-md);
+      }
+      aside.toc-sidebar { display: none; }
+      .mobile-toc { display: block; }
+      .hero-band { padding: var(--space-lg) var(--space-md); }
+    }
+    @media (max-width: 640px) {
+      .page-grid { grid-template-columns: 1fr; padding: var(--space-sm); }
+      aside { display: none; }
+      body { padding: 0; }
+      .tool-panel { padding: var(--space-md); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    .portfolio-back-bar {
+      width: 100%;
+      flex: 0 0 100%;
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--outline-variant);
+    }
+
+    .portfolio-back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      color: var(--on-primary-container);
+      font-family: 'Figtree', sans-serif;
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-decoration: none;
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .portfolio-back-link:hover {
+      background: var(--surface-container);
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .portfolio-author-tag {
+      font-family: 'Figtree', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+  </style>
+</head>
+<body>
+<div class="page-shell">
+
+  <!-- STATIC HEADER -->
+  <header class="hero-band">
+    <div class="hero-inner">
+      <div class="portfolio-back-bar">
+        <a class="portfolio-back-link" href="index.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+          Volver al Portafolio
+        </a>
+        <span class="portfolio-author-tag">DIEGO GOMEZ | Médico de Familia &amp; SST</span>
+      </div>
+      <p class="kicker">Consenso Multidisciplinar en Atención Primaria · Urgencias · Formación MIR</p>
+      <h1 class="title">Guía Clínica de Hipertensión Arterial y Riesgo Cardiovascular</h1>
+      <p class="lede">
+        Herramienta interactiva de consulta rápida y medicina basada en la evidencia para el cribado, diagnóstico mediante AMPA/MAPA, estratificación del riesgo vascular (SCORE2/SCORE2-OP), manejo farmacológico escalonado, prevención lipídica y derivación desde Atención Primaria.
+      </p>
+
+      <div class="committee-bar" aria-label="Especialidades participantes y fuentes">
+        <span class="chip" data-status="info">Medicina de Familia</span>
+        <span class="chip" data-status="info">Cardiología</span>
+        <span class="chip" data-status="info">Medicina Interna</span>
+        <span class="chip" data-status="info">Nefrología</span>
+        <span class="chip" data-status="info">Endocrinología</span>
+        <span class="chip" data-status="info">Epidemiología y MBE</span>
+        <span class="chip">Basada exclusivamente en fuentes del cuaderno (ESC 2021–2025, ESH 2023, ACC/AHA 2019–2026, Harrison, Wagner)</span>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="status-card" data-status="alert">
+          <p class="kpi-label">Carga global (OMS / ESH 2023)</p>
+          <p class="kpi-value">1.280 M adultos</p>
+          <p class="kpi-caption is-alert">34 % varones · 32 % mujeres (30–79 años); principal factor modificable de mortalidad CV</p>
+        </div>
+        <div class="status-card" data-status="info">
+          <p class="kpi-label">Nueva clasificación (ESC 2024)</p>
+          <p class="kpi-value">120–139 / 70–89</p>
+          <p class="kpi-caption">«PA elevada» en consulta; exige estratificar riesgo CV antes de decidir fármacos</p>
+        </div>
+        <div class="status-card" data-status="ok">
+          <p class="kpi-label">Objetivo sistólico tratado (ESC 2024)</p>
+          <p class="kpi-value">120–129 mmHg</p>
+          <p class="kpi-caption is-ok">Clase I, Nivel A en la mayoría de adultos, DM y ERC (TFGe &gt; 30), si se tolera bien</p>
+        </div>
+        <div class="status-card" data-status="watch">
+          <p class="kpi-label">Umbral de confirmación e inicio</p>
+          <p class="kpi-value">&ge; 140 / 90 mmHg</p>
+          <p class="kpi-caption">Confirmar con MAPA/AMPA (140–159/90–99); descartar emergencia si &ge; 180/110</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-grid">
+    <!-- DESKTOP STICKY TOC -->
+    <aside class="toc-sidebar" aria-label="Índice de capítulos">
+      <nav class="toc-panel">
+        <p class="toc-title">Índice clínico rápido</p>
+
+        <p class="toc-group-label">I. Bases y Diagnóstico</p>
+        <ul class="toc-list">
+          <li><a class="toc-link" href="#cap-1"><span class="toc-num">01</span> Epidemiología e impacto CV</a></li>
+          <li><a class="toc-link" href="#cap-2"><span class="toc-num">02</span> Fisiopatología de la HTA</a></li>
+          <li><a class="toc-link" href="#cap-3"><span class="toc-num">03</span> Medición correcta de PA</a></li>
+          <li><a class="toc-link" href="#cap-4"><span class="toc-num">04</span> MAPA y AMPA</a></li>
+          <li><a class="toc-link" href="#cap-5"><span class="toc-num">05</span> Cribado y diagnóstico</a></li>
+        </ul>
+
+        <p class="toc-group-label">II. Riesgo y Órgano Diana</p>
+        <ul class="toc-list">
+          <li><a class="toc-link" href="#cap-6"><span class="toc-num">06</span> Estratificación del riesgo CV</a></li>
+          <li><a class="toc-link" href="#cap-7"><span class="toc-num">07</span> SCORE2 y SCORE2-OP</a></li>
+          <li><a class="toc-link" href="#cap-8"><span class="toc-num">08</span> Daño de órgano diana (DOMH)</a></li>
+          <li><a class="toc-link" href="#cap-9"><span class="toc-num">09</span> Estudio inicial y pruebas</a></li>
+        </ul>
+
+        <p class="toc-group-label">III. Estrategia Terapéutica</p>
+        <ul class="toc-list">
+          <li><a class="toc-link" href="#cap-10"><span class="toc-num">10</span> Objetivos según edad/comorbilidad</a></li>
+          <li><a class="toc-link" href="#cap-11"><span class="toc-num">11</span> Cambios en estilo de vida</a></li>
+          <li><a class="toc-link" href="#cap-12"><span class="toc-num">12</span> Tratamiento farmacológico inicial</a></li>
+          <li><a class="toc-link" href="#cap-13"><span class="toc-num">13</span> Terapia combinada</a></li>
+          <li><a class="toc-link" href="#cap-14"><span class="toc-num">14</span> Hipertensión resistente</a></li>
+          <li><a class="toc-link" href="#cap-15"><span class="toc-num">15</span> Urgencia y emergencia HTA</a></li>
+        </ul>
+
+        <p class="toc-group-label">IV. Poblaciones y Prevención</p>
+        <ul class="toc-list">
+          <li><a class="toc-link" href="#cap-16"><span class="toc-num">16</span> HTA en ancianos y frágiles</a></li>
+          <li><a class="toc-link" href="#cap-17"><span class="toc-num">17</span> HTA en diabetes mellitus</a></li>
+          <li><a class="toc-link" href="#cap-18"><span class="toc-num">18</span> HTA y enfermedad renal crónica</a></li>
+          <li><a class="toc-link" href="#cap-19"><span class="toc-num">19</span> HTA y ECV establecida</a></li>
+          <li><a class="toc-link" href="#cap-20"><span class="toc-num">20</span> Prevención primaria y secundaria</a></li>
+          <li><a class="toc-link" href="#cap-21"><span class="toc-num">21</span> Dislipemia asociada</a></li>
+          <li><a class="toc-link" href="#cap-22"><span class="toc-num">22</span> Antiagregación y prevención</a></li>
+        </ul>
+
+        <p class="toc-group-label">V. Continuidad y Síntesis</p>
+        <ul class="toc-list">
+          <li><a class="toc-link" href="#cap-23"><span class="toc-num">23</span> Seguimiento en AP</a></li>
+          <li><a class="toc-link" href="#cap-24"><span class="toc-num">24</span> Criterios de derivación</a></li>
+          <li><a class="toc-link" href="#sec-algoritmo"><span class="toc-num">A1</span> Algoritmo integral AP</a></li>
+          <li><a class="toc-link" href="#sec-farmacos"><span class="toc-num">T1</span> Tabla-resumen fármacos</a></li>
+          <li><a class="toc-link" href="#sec-objetivos-pa"><span class="toc-num">T2</span> Objetivos tensionales</a></li>
+          <li><a class="toc-link" href="#sec-objetivos-ldl"><span class="toc-num">T3</span> Objetivos lipídicos</a></li>
+          <li><a class="toc-link" href="#sec-bolsillo"><span class="toc-num">GB</span> Guía de bolsillo</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- MAIN CLINICAL GUIDE -->
+    <main id="main-content">
+
+      <!-- MOBILE TOC -->
+      <details class="mobile-toc">
+        <summary>Índice de capítulos (24) y herramientas rápidas</summary>
+        <div class="mobile-toc-links">
+          <a class="toc-link" href="#cap-1">01. Epidemiología</a>
+          <a class="toc-link" href="#cap-2">02. Fisiopatología</a>
+          <a class="toc-link" href="#cap-3">03. Medición PA</a>
+          <a class="toc-link" href="#cap-4">04. MAPA y AMPA</a>
+          <a class="toc-link" href="#cap-5">05. Cribado y diagnóstico</a>
+          <a class="toc-link" href="#cap-6">06. Estratificación riesgo</a>
+          <a class="toc-link" href="#cap-7">07. SCORE2 / SCORE2-OP</a>
+          <a class="toc-link" href="#cap-8">08. Daño órgano diana</a>
+          <a class="toc-link" href="#cap-9">09. Estudio inicial</a>
+          <a class="toc-link" href="#cap-10">10. Objetivos terapéuticos</a>
+          <a class="toc-link" href="#cap-11">11. Estilo de vida</a>
+          <a class="toc-link" href="#cap-12">12. Farmacología inicial</a>
+          <a class="toc-link" href="#cap-13">13. Terapia combinada</a>
+          <a class="toc-link" href="#cap-14">14. HTA resistente</a>
+          <a class="toc-link" href="#cap-15">15. Urgencia/Emergencia</a>
+          <a class="toc-link" href="#cap-16">16. HTA en ancianos</a>
+          <a class="toc-link" href="#cap-17">17. HTA en diabetes</a>
+          <a class="toc-link" href="#cap-18">18. HTA y ERC</a>
+          <a class="toc-link" href="#cap-19">19. ECV establecida</a>
+          <a class="toc-link" href="#cap-20">20. Prevención 1.ª y 2.ª</a>
+          <a class="toc-link" href="#cap-21">21. Dislipemia asociada</a>
+          <a class="toc-link" href="#cap-22">22. Antiagregación</a>
+          <a class="toc-link" href="#cap-23">23. Seguimiento AP</a>
+          <a class="toc-link" href="#cap-24">24. Derivación</a>
+          <a class="toc-link" href="#sec-algoritmo">Algoritmo Integral AP</a>
+          <a class="toc-link" href="#sec-farmacos">Tabla Fármacos</a>
+          <a class="toc-link" href="#sec-bolsillo">Guía de Bolsillo</a>
+        </div>
+      </details>
+
+      <!-- SEARCH & FILTER TOOLBAR -->
+      <section class="toolbar-card" aria-label="Buscador clínico y filtros por escenario">
+        <div class="toolbar-row">
+          <div class="field-group">
+            <label class="field-label" for="search-guide">Búsqueda rápida en los 24 capítulos (fármaco, umbral, criterio o patología)</label>
+            <input type="search" id="search-guide" class="input-control" placeholder="Ej.: espironolactona, MAPA, Sokolow, TFGe, embarazo, 120-129…" oninput="filterChapters()">
+          </div>
+          <button type="button" class="btn btn-outline" onclick="resetChapterFilter()">Restablecer filtro</button>
+        </div>
+        <div class="filter-pills" role="group" aria-label="Filtrar por bloque clínico">
+          <button type="button" class="btn btn-pill is-selected" data-cat="all" onclick="setCategoryFilter('all', this)">Todos (24 capítulos)</button>
+          <button type="button" class="btn btn-pill" data-cat="diag" onclick="setCategoryFilter('diag', this)">Medición, MAPA y Diagnóstico</button>
+          <button type="button" class="btn btn-pill" data-cat="risk" onclick="setCategoryFilter('risk', this)">Riesgo CV, SCORE2 y DOMH</button>
+          <button type="button" class="btn btn-pill" data-cat="tx" onclick="setCategoryFilter('tx', this)">Tratamiento, Dosis y Resistente</button>
+          <button type="button" class="btn btn-pill" data-cat="special" onclick="setCategoryFilter('special', this)">Urgencias, Comorbilidades y Prevención</button>
+          <button type="button" class="btn btn-pill" data-cat="care" onclick="setCategoryFilter('care', this)">Seguimiento y Derivación</button>
+        </div>
+        <p id="filter-status" class="filter-status">Mostrando los 24 capítulos completos y las herramientas de síntesis clínica.</p>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- BLOQUE I: BASES, MEDICIÓN Y DIAGNÓSTICO                   -->
+      <!-- ========================================================= -->
+      <div class="part-divider">
+        <p class="part-kicker">Bloque I · Capítulos 1 a 5</p>
+        <h2 class="part-title">Epidemiología, Fisiopatología y Diagnóstico de Precisión</h2>
+      </div>
+
+      <!-- CAPÍTULO 1 -->
+      <article class="chapter" id="cap-1" data-cat="diag">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-num">Capítulo 01</span>
+            <span class="chip" data-status="info">Epidemiología</span>
+          </div>
+          <h3 class="chapter-title">Epidemiología e impacto cardiovascular</h3>
+        </div>
+        <div class="chapter-body">
+          <div class="exec-summary">
+            <p class="callout-title">Resumen ejecutivo</p>
+            <p>La hipertensión arterial (HTA) es el trastorno cardiovascular más prevalente y el principal factor de riesgo modificable para morbimortalidad por todas las causas y por enfermedad cardiovascular (ECV) a escala mundial. Afecta a 1.280 millones de adultos de 30–79 años y el riesgo vascular asociado a la presión arterial (PA) sigue una relación continua log-lineal, no un umbral binario artificial.</p>
+          </div>
+
+          <p>Según los datos de la Organización Mundial de la Salud recogidos en la Guía ESH 2023, la prevalencia global estandarizada por edad en adultos de 30–79 años en 2019 alcanzó el <strong>34 % en varones</strong> y el <strong>32 % en mujeres</strong>, residiendo dos tercios de los afectados en países de ingresos bajos y medios. La Guía ESC 2024 subraya que el número total de personas con PA elevada o HTA continúa creciendo por el envejecimiento poblacional y la transición demográfica, mientras que la trayectoria del control tensional ha empeorado en Norteamérica y en varios países europeos.</p>
+
+          <p>La distribución por edad y sexo muestra patrones hemodinámicos diferenciales (ESH 2023):</p>
+          <ul>
+            <li><strong>Antes de los 50 años:</strong> la prevalencia de HTA es mayor en hombres que en mujeres.</li>
+            <li><strong>A partir de la tercera década y tras la menopausia:</strong> las mujeres experimentan un incremento más pronunciado de la PA sistólica (PAS), superando la prevalencia masculina por encima de los 65 años.</li>
+            <li><strong>Disociación sistólica-diastólica con la edad:</strong> la PAS aumenta progresivamente durante toda la vida, mientras que la PA diastólica (PAD) asciende solo hasta los 50–60 años, se estabiliza brevemente y luego desciende de forma leve, ampliando la <strong>presión de pulso</strong> (PAS − PAD) como marcador de rigidez arterial.</li>
+          </ul>
+
+          <p>En el metaanálisis clásico de un millón de adultos en 61 estudios prospectivos (Lewington et al., citado en ESC 2021 y ESH 2023), el riesgo atribuible a la PA sobre la mortalidad vascular y los eventos cardiovasculares es continuo en una escala de exposición logarítmica (log-lineal): los fármacos antihipertensivos reducen el riesgo de ECV incluso en personas no clasificadas formalmente como hipertensas cuando su riesgo basal es alto (ESC 2024).</p>
+
+          <div class="chart-card">
+            <p class="chart-title">Trayectoria vital de la PA sistólica, diastólica y presión de pulso según la edad</p>
+            <p class="chart-caption">Patrón hemodinámico descrito en la Guía ESH 2023 (sección 3.3, cohortes Framingham / trajectories): ascenso continuo de PAS frente a meseta y descenso tardío de PAD tras los 50–60 años.</p>
+            <div class="chart-box">
+              <canvas id="chart-bp-lifecycle"></canvas>
+            </div>
+          </div>
+
+          <div class="callout-grid">
+            <div class="pearl-box">
+              <p class="callout-title">Perla clínica</p>
+              <p>Una PA en consulta entre 120–139/70–89 mmHg ya confiere riesgo cardiovascular continuo en escala log-lineal; en mujeres posmenopáusicas y mayores de 65 años vigile especialmente la PAS aislada y el ensanchamiento de la presión de pulso.</p>
+            </div>
+            <div class="error-box">
+              <p class="callout-title">Error frecuente</p>
+              <p>Asumir que una PAD normal o baja en mayores de 60 años descarta riesgo vascular: el descenso fisiológico de la PAD tras los 60 años refleja rigidez aórtica progresiva y eleva la presión de pulso.</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- CAPÍTULO 2 -->
+      <article class="chapter" id="cap-2" data-cat="diag">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-num">Capítulo 02</span>
+            <span class="chip" data-status="info">Fisiopatología</span>
+          </div>
+          <h3 class="chapter-title">Fisiopatología de la hipertensión arterial</h3>
+        </div>
+        <div class="chapter-body">
+          <div class="exec-summary">
+            <p class="callout-title">Resumen ejecutivo</p>
+            <p>Cerca del 90 % de los casos corresponden a HTA esencial o primaria (etiología multifactorial) y alrededor del 10 % a HTA secundaria (potencialmente mayor con cribados sistemáticos modernos). La desregulación integrada de factores genéticos, conductuales, neurohormonales, renales, vasculares e inmunitarios perpetúa el aumento de resistencias vasculares y conduce al daño orgánico mediado por hipertensión (DOMH).</p>
+          </div>
+
+          <p>Siguiendo la teoría en mosaico de Page y los modelos contemporáneos (ESH 2023, ESC 2024), la elevación persistente de la PA surge de interacciones bidireccionales entre:</p>
+          <ul>
+            <li><strong>Factores ambientales y conductuales:</strong> ingesta elevada de sodio, déficit de potasio, exceso ponderal y obesidad (estimulación simpática mediada por insulina), sedentarismo, consumo de alcohol, tabaco y estresores psicosociales o discriminación.</li>
+            <li><strong>Ejes neurohumorales y renales:</strong> hiperactividad del sistema nervioso simpático, activación del sistema renina-angiotensina-aldosterona (SRAA), retención hidrosalina e hipertensión glomerular.</li>
+            <li><strong>Mecanismos vasculares, endoteliales e inmunitarios:</strong> estrés oxidativo vascular, menor biodisponibilidad de óxido nítrico (NO) endotelial, remodelado vascular, disbiosis de la microbiota intestinal y activación inmunitaria (eje linfocitario TH17 sensible a la sal).</li>
+          </ul>
+
+          <div class="diagram-card">
+            <p class="chart-title">Esquema fisiopatológico integrado de la HTA y progresión a DOMH (ESC 2024)</p>
+            <svg class="diagram-svg" viewBox="0 0 820 260" role="img" aria-label="Diagrama fisiopatológico de la hipertensión y daño orgánico mediado por hipertensión">
+              <rect x="10" y="20" width="190" height="210" rx="10" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="1.5"/>
+              <text x="25" y="48" font-family="Figtree, sans-serif" font-weight="700" font-size="13" fill="var(--primary)">DETERMINANTES</text>
+              <text x="25" y="74" font-family="Atkinson Hyperlegible, sans-serif" font-size="12" fill="var(--on-surface)">• Genética y edad</text>
+              <text x="25" y="96" font-family="Atkinson Hyperlegible, sans-serif" font-size="12" fill="var(--on-surface)">• Dieta: ↑Na+, ↓K+, alcohol</text>
+              <text x="25" y="118" font-family="Atkinson Hyperlegible, sans-serif" font-size="12" fill="var(--on-surface)">• Obesidad y sedentarismo</text>
+              <text x="25" y="140" font-family="Atkinson Hyperlegible, sans-serif" font-size="12" fill="var(--on-surface)">• Factores psicosociales</text>
+              <text x="25" y="162" font-family="Atkinson Hyperlegible, sans-serif" font-size="12" fill="var(--on-surface)">• Diferencias por sexo</text>
+              <text x="25" y="192" font-family="Atkinson Hyperlegible, sans-serif" font-size="11" fill="var(--on-surface-variant)">Causas secundarias (~10 %):</text>
+              <text x="25" y="210" font-family="Atkinson Hyperlegible, sans-serif" font-size="11" fill="var(--on-surface-variant)">Aldosteronismo, HRV, AOS</text>
+
+              <line x1="200" y1="125" x2="238" y2="125" stroke="var(--primary)" stroke-width="2.5"/>
+              <polygon points="238,119 250,125 238,131" fill="var(--primary)"/>
+
+              <rect x="250" y="20" width="230" height="210" rx="10" fill="var(--surface-container)" stroke="var(--primary)" stroke-width="1.5"/>
+              <text x="265" y="48" font-family="Figtree, sans-serif" font-weight="700" font-size="13" fill="var(--on-primary-container)">DESREGULACIÓN MULTISISTÉMICA</text>
+              <text x="265" y="76" font-family="Atkinson Hyperlegible, sans-serif" font-size="12" fill="var(--on-surface)">• Hiperactividad SRAA y simpática</text>
+              <text x="265" y="98" font-family="Atkinson Hyperlegible, sans-serif" font-size="12" fill="var(--on-surface)">• Disfunción endotelial (↓ NO)</text>
+              <text x="265" y="120" font-family="Atkinson Hyperlegible, sans-serif" font-size="12" fill="var(--on-surface)">• Estrés oxidativo e inflamación</text>
+              <text x="265" y="142" font-family="Atkinson Hyperlegible, sans-serif" font-size="12" fill="var(--on-surface)">• Eje inmune TH17 y microbiota</text>
+              <text x="265" y="164" font-family="Atkinson Hyperlegible, sans-serif" font-size="12" fill="var(--on-surface)">• ↑ Resistencia vascular periférica</text>
+              <rect x="265" y="182" width="200" height="32" rx="6" fill="var(--background)" stroke="var(--primary)"/>
+              <text x="282" y="203" font-family="Figtree, sans-serif" font-weight="800" font-size="12" fill="var(--on-primary-container)">HTA SOSTENIDA</text>
+
+              <line x1="480" y1="125" x2="518" y2="125" stroke="var(--error)" stroke-width="2.5"/>
+              <polygon points="518,119 530,125 518,131" fill="var(--error)"/>
+
+              <rect x="530" y="20" width="275" height="210" rx="10" fill="var(--error-container)" stroke="var(--error)" stroke-width="1.5"/>
+              <text x="545" y="48" font-family="Figtree, sans-serif" font-weight="700" font-size="13" fill="var(--error)">DOMH Y EVENTOS CLÍNICOS</text>
+              <text x="545" y="76" font-family="Atkinson Hyperlegible, sans-serif" font-size="12" fill="var(--on-surface)">• Corazón: HVI, IC, FA, EAC, valvulopatía</text>
+              <text x="545" y="98" font-family="Atkinson Hyperlegible, sans-serif" font-size="12" fill="var(--on-surface)">• Riñón: glomeruloesclerosis, ↓ TFGe, RAC</text>
+              <text x="545" y="120" font-family="Atkinson Hyperlegible, sans-serif" font-size="12" fill="var(--on-surface)">• Cerebro: ictus, AIT, deterioro cognitivo</text>
+              <text x="545" y="142" font-family="Atkinson Hyperlegible, sans-serif" font-size="12" fill="var(--on-surface)">• Vasos: rigidez arterial (VOP), placas</text>
+              <text x="545" y="164" font-family="Atkinson Hyperlegible, sans-serif" font-size="12" fill="var(--on-surface)">• Ojos: retinopatía hipertensiva</text>
+              <text x="545" y="198" font-family="Figtree, sans-serif" font-weight="700" font-size="12" fill="var(--on-error-container)">↑ Morbimortalidad CV y total</text>
+            </svg>
+          </div>
+
+          <div class="callout-grid">
+            <div class="pearl-box">
+              <p class="callout-title">Perla clínica</p>
+              <p>En adultos jóvenes (&lt; 40 años) o ante HTA resistente o de inicio súbito, piense en causas secundarias (hiperaldosteronismo primario, estenosis renovascular —displasia fibromuscular en mujeres jóvenes, aterosclerosis en mayores—, apnea del sueño o feocromocitoma).</p>
+            </div>
+            <div class="error-box">
+              <p class="callout-title">Error frecuente</p>
+              <p>Etiquetar toda HTA como «esencial» sin indagar consumo de fármacos presores, apnea del sueño (especialmente en obesidad) o hiperaldosteronismo primario.</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- CAPÍTULO 3 -->
+      <article class="chapter" id="cap-3" data-cat="diag">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-num">Capítulo 03</span>
+            <span class="chip">Clase I · Nivel B–C</span>
+          </div>
+          <h3 class="chapter-title">Medición correcta de la presión arterial en consulta</h3>
+        </div>
+        <div class="chapter-body">
+          <div class="exec-summary">
+            <p class="callout-title">Resumen ejecutivo</p>
+            <p>Una técnica deficiente invalida el diagnóstico y conduce a sobretratamiento o infratratamiento. La Guía ESC 2024 establece un protocolo estandarizado de 8 pasos con dispositivos validados, manguito adaptado al perímetro braquial, tres determinaciones seriadas (promediando las dos últimas), medición en ambos brazos en la primera visita, palpación del pulso y despistaje de hipotensión ortostática.</p>
+          </div>
+
+          <h4 class="subhead">Protocolo estandarizado en 8 pasos (ESC 2024 · Harrison)</h4>
+          <div class="algo-steps">
+            <div class="algo-step"><span class="step-badge">1</span><div><strong>Reposo previo:</strong> medir tras 5 minutos sentado cómodamente en ambiente tranquilo, pies apoyados en el suelo (Harrison recomienda 5–10 min de relajación).</div></div>
+            <div class="algo-step"><span class="step-badge">2</span><div><strong>Dispositivo y manguito:</strong> emplear dispositivo oscilométrico automático validado y calibrado (registro STRIDE BP; preferible toma automática por triplicado). La cámara de aire debe medir 75–100 % de longitud (80 % según Harrison) y 35–50 % de anchura (40 % según Harrison) respecto al perímetro del brazo.</div></div>
+            <div class="algo-step"><span class="step-badge">3</span><div><strong>Posición del brazo y cuerpo:</strong> manguito en la parte superior del brazo al nivel del corazón (en decúbito supino, elevar el brazo al nivel de la aurícula derecha media), espalda y brazo apoyados, borde inferior por encima de la fosa antecubital. No colocar el estetoscopio debajo del manguito.</div></div>
+            <div class="algo-step"><span class="step-badge">4</span><div><strong>Triplicado de lecturas:</strong> realizar 3 mediciones separadas por 1–2 minutos y registrar la <strong>media de las dos últimas</strong> (en auscultación manual: inflar 30 mmHg sobre la PAS esperada y desinflar a 2–3 mmHg/s; PAS = fase I, PAD = fase V de Korotkoff, registrando IV y V si fase V llega a 0 mmHg en insuficiencia aórtica grave o fístula AV).</div></div>
+            <div class="algo-step"><span class="step-badge">5</span><div><strong>Diferencias entre tomas:</strong> obtener mediciones adicionales si las lecturas difieren en &gt; 10 mmHg (frecuente en arritmias o efecto de bata blanca).</div></div>
+            <div class="algo-step"><span class="step-badge">6</span><div><strong>Medición en ambos brazos (1.ª visita):</strong> si la PAS difiere en <strong>&gt; 10 mmHg</strong> entre brazos (indicativo de estenosis arterial subclavia, coartación aórtica, estenosis aórtica supravalvular o disección aórtica), repetir para confirmar consistencia y utilizar en adelante el brazo con valores más elevados (Clase I B).</div></div>
+            <div class="algo-step"><span class="step-badge">7</span><div><strong>Frecuencia cardiaca y pulso:</strong> palpar el pulso en reposo en toda medición para registrar la frecuencia cardiaca y descartar arritmias como fibrilación auricular (Clase I C). <em>En presencia de FA, los dispositivos oscilométricos no suelen estar validados y se prefiere la auscultación manual.</em></div></div>
+            <div class="algo-step"><span class="step-badge">8</span><div><strong>Hipotensión ortostática:</strong> descartar en la primera visita, antes de iniciar o intensificar antihipertensivos y si aparecen síntomas: tras 5 min sentado/acostado, medir la PA a 1 y/o 3 minutos tras la bipedestación (Clase I B).</div></div>
+          </div>
+
+          <div class="callout-grid">
+            <div class="pearl-box">
+              <p class="callout-title">Perla clínica</p>
+              <p>Las presiones medidas por médicos suelen ser más altas que las de enfermería y las domiciliarias (Harrison). En obesidad grave donde no quepa el manguito braquial, puede valorarse el antebrazo o la muñeca con dispositivo validado (ESC 2024).</p>
+            </div>
+            <div class="error-box">
+              <p class="callout-title">Error frecuente</p>
+              <p>Usar un manguito demasiado pequeño (sobreestima falsamente la PA) o demasiado grande (la infraestima), promediar la primera toma elevada junto con las siguientes, o usar oscilometría automática sin validar en pacientes con fibrilación auricular.</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- CAPÍTULO 4 -->
+      <article class="chapter" id="cap-4" data-cat="diag">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-num">Capítulo 04</span>
+            <span class="chip">Clase I · Nivel B</span>
+          </div>
+          <h3 class="chapter-title">MAPA y AMPA: medición fuera de consulta</h3>
+        </div>
+        <div class="chapter-body">
+          <div class="exec-summary">
+            <p class="callout-title">Resumen ejecutivo</p>
+            <p>La Guía ESC 2024 promueve activamente la medición fuera de consulta mediante AMPA (automedida domiciliaria) y MAPA (monitorización ambulatoria de 24 h) tanto para confirmar el diagnóstico como para el seguimiento y la titulación farmacológica, por su mejor correlación con el DOMH y eventos CV y su capacidad para detectar HTA de bata blanca, enmascarada y nocturna.</p>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Parámetro</th>
+                  <th>PA en Consulta</th>
+                  <th>AMPA (Domicilio)</th>
+                  <th>MAPA (24 horas)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Protocolo de registro</strong></td>
+                  <td>3 tomas (1–2 min entre ellas); media de las 2 últimas tras 5 min sentado.</td>
+                  <td>Dispositivo oscilométrico braquial validado. 2 tomas/sesión (1–2 min) mañana y tarde, mínimo 3 días (3–7 días), excluyendo el día 1.</td>
+                  <td>Intervalos de 15–30 min (día) y 30–60 min (noche). Mínimo &ge; 70 % de lecturas válidas (&ge; 27 en 24 h; ideal 7 nocturnas o mínimo &ge; 8 diurnas / &ge; 4 nocturnas) + diario de actividad/sueño.</td>
+                </tr>
+                <tr>
+                  <td><strong>PA no elevada</strong></td>
+                  <td class="num-col">&lt; 120 / 70 mmHg</td>
+                  <td class="num-col">&lt; 120 / 70 mmHg</td>
+                  <td>Por debajo de umbrales de PA elevada (ver tabla 5 ESC 2024).</td>
+                </tr>
+                <tr>
+                  <td><strong>PA elevada</strong></td>
+                  <td class="num-col">120–139 / 70–89 mmHg</td>
+                  <td class="num-col">120–134 / 70–84 mmHg</td>
+                  <td>Umbral ajustado inferior al de consulta (ver guía ESC 2024).</td>
+                </tr>
+                <tr>
+                  <td><strong>Diagnóstico de HTA</strong></td>
+                  <td class="num-col">&ge; 140 / 90 mmHg</td>
+                  <td class="num-col">&ge; 135 / 85 mmHg</td>
+                  <td class="num-col">24 h &ge; 130/80 · Diurna &ge; 135/85 · Nocturna &ge; 120/70 mmHg</td>
+                </tr>
+                <tr>
+                  <td><strong>Ventaja clínica clave</strong></td>
+                  <td>Cribado universal y referencia de ensayos históricos.</td>
+                  <td>Empodera al paciente, mejora adherencia (Clase I C) y guía titulación continua.</td>
+                  <td>Detecta HTA nocturna, hipotensión transitoria sintomática e HTA por esfuerzo.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p><strong>Complementariedad diagnóstica:</strong> Alrededor del 15 % de los pacientes presentan discrepancias diagnósticas entre MAPA y AMPA (la mitad &gt; 5 mmHg); por ello, deben considerarse métodos complementarios y adicionales en el manejo a largo plazo (ESC 2024). La HTA enmascarada es más prevalente en varones, fumadores, consumidores excesivos de alcohol, diabéticos y personas con obesidad.</p>
+
+          <div class="callout-grid">
+            <div class="pearl-box">
+              <p class="callout-title">Perla clínica</p>
+              <p>Observe que el umbral inferior de «PA elevada» coincide exactamente en consulta y en AMPA (120/70 mmHg), mientras que el umbral de confirmación de HTA baja a &ge; 135/85 mmHg en AMPA y MAPA diurna, &ge; 130/80 mmHg en MAPA 24 h y &ge; 120/70 mmHg en MAPA nocturna.</p>
+            </div>
+            <div class="error-box">
+              <p class="callout-title">Error frecuente</p>
+              <p>Aceptar una MAPA con menos del 70 % de lecturas válidas, omitir el diario de sueño/medicación (impide interpretar el periodo nocturno real) o incluir el primer día de AMPA en el cálculo del promedio.</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- CAPÍTULO 5 -->
+      <article class="chapter" id="cap-5" data-cat="diag">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-num">Capítulo 05</span>
+            <span class="chip">Clase I · Nivel B–C</span>
+          </div>
+          <h3 class="chapter-title">Cribado y diagnóstico: algoritmo ESC 2024</h3>
+        </div>
+        <div class="chapter-body">
+          <div class="exec-summary">
+            <p class="callout-title">Resumen ejecutivo</p>
+            <p>La Guía ESC 2024 abandona la antigua graduación en «óptima, normal, normal-alta y grados 1–3» para introducir tres categorías operativas orientadas a decisiones terapéuticas: <strong>PA no elevada</strong> (&lt; 120/70), <strong>PA elevada</strong> (120–139/70–89) e <strong>Hipertensión</strong> (&ge; 140/90 mmHg). El cribado es oportunista en todo adulto &ge; 18 años y la confirmación requiere MAPA/AMPA o visitas repetidas en consulta.</p>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>PA de cribado en consulta</th>
+                  <th>Categoría ESC 2024</th>
+                  <th>Conducta diagnóstica paso a paso</th>
+                  <th>Grado / Evidencia</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="num-col">&lt; 120 / 70 mmHg</td>
+                  <td><span class="chip">PA no elevada</span></td>
+                  <td>Cribado oportunista de PA: al menos cada <strong>3 años</strong> si &lt; 40 años, o al menos <strong>1 vez/año</strong> si &ge; 40 años.</td>
+                  <td>Clase IIa</td>
+                </tr>
+                <tr>
+                  <td class="num-col">120–139 / 70–89 mmHg</td>
+                  <td><span class="chip" data-status="info">PA elevada</span></td>
+                  <td>Estratificar riesgo CV. Si tiene condiciones de alto riesgo, SCORE2/OP &ge; 10 %, o 5–&lt;10 % + modificadores: confirmar fuera de consulta con MAPA/AMPA (o repetir en consulta). Si riesgo bajo: cribado anual y estilo de vida.</td>
+                  <td>Clase I · B</td>
+                </tr>
+                <tr>
+                  <td class="num-col">140–159 / 90–99 mmHg</td>
+                  <td><span class="chip" data-status="watch">Hipertensión</span></td>
+                  <td>Confirmar el diagnóstico mediante medición fuera de consulta (MAPA y/o AMPA). Si no es logística o económicamente viable, repetir medición estandarizada en consulta en más de una visita.</td>
+                  <td>Clase I · B</td>
+                </tr>
+                <tr>
+                  <td class="num-col">160–179 / 100–109 mmHg</td>
+                  <td><span class="chip" data-status="watch">Hipertensión</span></td>
+                  <td>Confirmar lo antes posible (p. ej., en &le; 1 mes), preferiblemente mediante AMPA o MAPA.</td>
+                  <td>Clase I · C</td>
+                </tr>
+                <tr>
+                  <td class="num-col">&ge; 180 / 110 mmHg</td>
+                  <td><span class="chip" data-status="alert">Hipertensión grave</span></td>
+                  <td><strong>Evaluación de emergencia inmediata:</strong> descartar emergencia hipertensiva (lesión aguda de órgano diana; incluye oftalmoscopia).</td>
+                  <td>Clase I · C</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- INTERACTIVE BP CLASSIFIER & DIAGNOSTIC DECIDER -->
+          <section class="tool-panel" aria-label="Calculadora interactiva clasificadora de presión arterial ESC 2024">
+            <div class="tool-header">
+              <h4 class="tool-title">Calculadora clínica: Clasificador y Decisor Diagnóstico-Terapéutico de PA (ESC 2024)</h4>
+              <span class="chip" data-status="info">Tiempo real</span>
+            </div>
+            <div class="tool-grid">
+              <div class="field-group">
+                <label class="field-label" for="bp-sys">PA Sistólica media (mmHg)</label>
+                <input type="number" id="bp-sys" class="input-control" value="134" min="70" max="260" oninput="updateBpTool()">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="bp-dia">PA Diastólica media (mmHg)</label>
+                <input type="number" id="bp-dia" class="input-control" value="84" min="40" max="160" oninput="updateBpTool()">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="bp-method">Método de medida</label>
+                <select id="bp-method" class="select-control" onchange="updateBpTool()">
+                  <option value="office">Consulta (media de 2.ª y 3.ª toma)</option>
+                  <option value="ampa">AMPA domiciliaria (media &ge; 3 días)</option>
+                  <option value="mapa24">MAPA 24 horas</option>
+                  <option value="mapaday">MAPA diurna</option>
+                  <option value="mapanight">MAPA nocturna</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="bp-age">Edad del paciente (años)</label>
+                <input type="number" id="bp-age" class="input-control" value="58" min="18" max="105" oninput="updateBpTool()">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="bp-risk-ctx">Perfil clínico / Riesgo CV</label>
+                <select id="bp-risk-ctx" class="select-control" onchange="updateBpTool()">
+                  <option value="low">Riesgo bajo/moderado (SCORE2 &lt; 10 % sin comorbilidad)</option>
+                  <option value="high_score">Riesgo aumentado (SCORE2/OP &ge; 10 % o 5–&lt;10 % + modificadores)</option>
+                  <option value="high_cond">Alto riesgo directo (DM, ERC moderada-grave, ECV, DOMH, HF)</option>
+                  <option value="frail">Edad &ge; 85 años, fragilidad moderada-grave o hipotensión ortostática</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="bp-meter" aria-hidden="true">
+              <div class="bp-zone zone-low">&lt; 120 No elev.</div>
+              <div class="bp-zone zone-target">120–129 Meta</div>
+              <div class="bp-zone zone-elevated">130–139 Elev.</div>
+              <div class="bp-zone zone-htn1">140–179 HTA</div>
+              <div class="bp-zone zone-htn2">&ge; 180 Alerta</div>
+            </div>
+            <div class="bp-marker-track" aria-hidden="true">
+              <div id="bp-marker" class="bp-marker" style="left: 48%;"></div>
+            </div>
+
+            <div id="bp-tool-output" class="tool-output" data-status="info">
+              <p><strong>Cargando evaluación…</strong></p>
+            </div>
+          </section>
+        </div>
+      </article>
+
+      <!-- ========================================================= -->
+      <!-- BLOQUE II: RIESGO CARDIOVASCULAR Y ÓRGANO DIANA           -->
+      <!-- ========================================================= -->
+      <div class="part-divider">
+        <p class="part-kicker">Bloque II · Capítulos 6 a 9</p>
+        <h2 class="part-title">Estratificación del Riesgo Cardiovascular, SCORE2 y Daño de Órgano Diana</h2>
+      </div>
+
+      <!-- CAPÍTULO 6 -->
+      <article class="chapter" id="cap-6" data-cat="risk">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-num">Capítulo 06</span>
+            <span class="chip">Clase I · Nivel B</span>
+          </div>
+          <h3 class="chapter-title">Estratificación del riesgo cardiovascular</h3>
+        </div>
+        <div class="chapter-body">
+          <div class="exec-summary">
+            <p class="callout-title">Resumen ejecutivo</p>
+            <p>La estratificación del riesgo CV es obligatoria en pacientes con «PA elevada» (120–139/70–89 mmHg) para decidir el inicio de fármacos cuando la PA es &ge; 130/80 mmHg. Cinco condiciones clínicas sitúan automáticamente al paciente en riesgo aumentado de ECV sin necesidad de calcular SCORE2.</p>
+          </div>
+
+          <p>La Guía ESC 2024 clasifica directamente como pacientes con <strong>riesgo aumentado de eventos de ECV</strong> (Clase I B) a quienes presenten cualquiera de las siguientes situaciones:</p>
+          <ul>
+            <li><strong>Enfermedad cardiovascular (ECV) establecida:</strong> infarto de miocardio, síndrome coronario, revascularización coronaria o arterial, ictus/AIT, aneurisma de aorta o enfermedad arterial periférica (ESC 2021).</li>
+            <li><strong>Enfermedad renal crónica (ERC) de moderada a grave:</strong> TFGe &lt; 60 ml/min/1,73 m² o albuminuria &ge; 30 mg/g (categorías G3a–G5 o A2–A3).</li>
+            <li><strong>Daño orgánico mediado por hipertensión (DOMH).</strong></li>
+            <li><strong>Diabetes mellitus (DM):</strong> los individuos con DM2 tienen un riesgo 2 a 4 veces mayor de desarrollar ECV (EAC, ictus, IC, FA, EAP) (ESC Diabetes 2023).</li>
+            <li><strong>Hipercolesterolemia familiar</strong> (o hipercolesterolemia primaria grave con LDL-c &ge; 190 mg/dL en ACC/AHA 2019).</li>
+          </ul>
+
+          <p>En ausencia de estas cinco condiciones, debe estimarse el riesgo a 10 años mediante SCORE2 (40–69 años) o SCORE2-OP (&ge; 70 años). Si el riesgo calculado resulta intermedio (<strong>5 % a &lt; 10 %</strong>), la presencia de <strong>modificadores de riesgo</strong> (como placa carotídea o femoral significativa, calcio arterial coronario elevado, NT-proBNP, historia familiar de ECVA prematura, obesidad o factores específicos por sexo como trastornos hipertensivos del embarazo) reclasifica al paciente hacia un manejo intensivo (ESC 2021, ESC 2024, SciELO 2023).</p>
+
+          <div class="callout-grid">
+            <div class="pearl-box">
+              <p class="callout-title">Perla clínica</p>
+              <p>Si el paciente ya tiene DM, ERC moderada-grave, ECV clínica, DOMH o hipercolesterolemia familiar, no pierda tiempo aplicando SCORE2: ya cumple criterios de riesgo aumentado para el manejo de la PA elevada.</p>
+            </div>
+            <div class="error-box">
+              <p class="callout-title">Error frecuente</p>
+              <p>Tratar la «PA elevada» (130–139/80–89 mmHg) únicamente con consejos generales en un paciente con ERC o diabetes, o bien iniciar fármacos inmediatos en alguien de bajo riesgo (&lt; 10 %) sin ensayar primero cambios de estilo de vida.</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- CAPÍTULO 7 -->
+      <article class="chapter" id="cap-7" data-cat="risk">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-num">Capítulo 07</span>
+            <span class="chip">Clase I · Nivel B</span>
+          </div>
+          <h3 class="chapter-title">SCORE2 y SCORE2-OP: fundamentos y aplicación práctica</h3>
+        </div>
+        <div class="chapter-body">
+          <div class="exec-summary">
+            <p class="callout-title">Resumen ejecutivo</p>
+            <p>SCORE2 (40–69 años) y SCORE2-OP (&ge; 70 años) sustituyen al antiguo SCORE al estimar el riesgo a 10 años de ECV <strong>mortal y no mortal</strong> (infarto de miocardio o ictus) en personas aparentemente sanas, recalibrado en cuatro regiones europeas de riesgo y con umbrales específicos por edad.</p>
+          </div>
+
+          <p>De acuerdo con la Guía ESC 2021, el análisis metodológico en <em>SciELO</em> (<em>Luces y sombras de la Guía Europea ESC-2021</em>) y la Guía ESC 2024:</p>
+          <ul>
+            <li><strong>Desenlace evaluado:</strong> probabilidad a 10 años de enfermar o fallecer por infarto de miocardio o ictus en personas aparentemente sanas de 40–89 años con factores sin tratar o estables durante varios años (no solo mortalidad CV).</li>
+            <li><strong>Variables del algoritmo:</strong> edad, sexo, tabaquismo, PAS y colesterol total / no-HDL (el modelo SCORE2 se derivó en 677.684 sujetos con 30.121 eventos y se validó externamente en 1.133.181 individuos, alcanzando un índice C de Harrell de 0,739 en derivación y 0,67–0,81 en validación externa).</li>
+            <li><strong>Cuatro regiones geográficas de riesgo (OMS):</strong> riesgo bajo, moderado, alto y muy alto (mejorando la antigua división dicotómica).</li>
+            <li><strong>Umbrales ajustados por edad (ESC 2021):</strong> establecen categorías de riesgo bajo-moderado, alto y muy alto diferenciadas para 40–49, 50–69 y 70–89 años, evitando tanto el infratratamiento en jóvenes como el sobretratamiento en ancianos.</li>
+            <li><strong>Umbral operativo unificado en HTA (ESC 2024):</strong> independientemente de la edad, las personas con PA elevada (120–139/70–89 mmHg) y un <strong>SCORE2 o SCORE2-OP &ge; 10 %</strong> se consideran de riesgo aumentado de ECV (Clase I B); entre 5 % y &lt; 10 % se reevalúan mediante modificadores de riesgo y estudio de DOMH.</li>
+            <li><strong>Marcadores renales:</strong> añadir TFGe y microalbuminuria mejora la capacidad predictiva de SCORE2 y SCORE2-OP (Matsushita et al., citado en SciELO).</li>
+          </ul>
+
+          <div class="source-scope-note">
+            <strong>Nota de alcance de las fuentes:</strong> Las fuentes proporcionadas describen la estructura, validación, variables, regiones y umbrales de decisión (&ge; 10 % y 5–&lt;10 %) de SCORE2 y SCORE2-OP, pero no reproducen las rejillas numéricas completas por país. Para el cálculo exacto en consulta utilice la calculadora calibrada de la ESC/U-Prevent para su región de riesgo.
+          </div>
+
+          <!-- INTERACTIVE SCORE2 / RISK STRATIFICATION SIMULATOR -->
+          <section class="tool-panel" aria-label="Evaluador de estratificación de riesgo CV y decisión terapéutica">
+            <div class="tool-header">
+              <h4 class="tool-title">Evaluador de Riesgo Cardiovascular (ESC 2021 / 2024 &amp; ACC/AHA 2019)</h4>
+              <span class="chip" data-status="info">Decisor integrado</span>
+            </div>
+            <div class="tool-grid">
+              <div class="field-group">
+                <label class="field-label" for="risk-age-grp">Grupo etario</label>
+                <select id="risk-age-grp" class="select-control" onchange="updateRiskTool()">
+                  <option value="40-49">40–49 años (SCORE2)</option>
+                  <option value="50-69" selected>50–69 años (SCORE2)</option>
+                  <option value="70+">&ge; 70 años (SCORE2-OP)</option>
+                  <option value="under40">&lt; 40 años (sin SCORE2; cribado DOMH/secundaria)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="risk-direct">Condición clínica directa</label>
+                <select id="risk-direct" class="select-control" onchange="updateRiskTool()">
+                  <option value="none">Aparentemente sano (sin condición directa)</option>
+                  <option value="dm_no_tod">Diabetes mellitus sin DOMH grave ni ECV</option>
+                  <option value="dm_very_high">DM tipo 2 con ECV establecida o DOMH grave</option>
+                  <option value="ckd_mod_sev">ERC moderada-grave (TFGe &lt; 60 o RAC &ge; 30)</option>
+                  <option value="ascvd">ECV clínica establecida (IAM, ictus, EAP, revasc.)</option>
+                  <option value="fh_190">Hipercolesterolemia familiar / LDL-c &ge; 190 mg/dL</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="risk-score-val">SCORE2 / SCORE2-OP estimado (% a 10 años): <span id="risk-score-readout">7</span>%</label>
+                <input type="range" id="risk-score-val" min="0" max="30" value="7" oninput="syncRiskSlider(this.value)">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="risk-score-num">Valor exacto SCORE2 (%)</label>
+                <input type="number" id="risk-score-num" class="input-control" min="0" max="30" value="7" oninput="syncRiskNumber(this.value)">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="risk-mod">Modificadores de riesgo / DOMH</label>
+                <select id="risk-mod" class="select-control" onchange="updateRiskTool()">
+                  <option value="no">Sin modificadores ni DOMH conocidos</option>
+                  <option value="yes">Presentes (placa carotídea &gt; 1,5 mm, HVI, CAC, etc.)</option>
+                </select>
+              </div>
+            </div>
+            <div id="risk-tool-output" class="tool-output" data-status="info">
+              <p><strong>Cargando estratificación…</strong></p>
+            </div>
+          </section>
+        </div>
+      </article>
+
+      <!-- CAPÍTULO 8 -->
+      <article class="chapter" id="cap-8" data-cat="risk">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-num">Capítulo 08</span>
+            <span class="chip">DOMH / LSOD</span>
+          </div>
+          <h3 class="chapter-title">Daño de órgano diana mediado por hipertensión (DOMH)</h3>
+        </div>
+        <div class="chapter-body">
+          <div class="exec-summary">
+            <p class="callout-title">Resumen ejecutivo</p>
+            <p>La detección de DOMH reclasifica al paciente en riesgo CV aumentado y ayuda a superar la inercia clínica tanto en PA elevada como en situaciones dudosas o en menores de 40 años. Los criterios de referencia abarcan riñón (TFGe y RAC), corazón (ECG y ecocardiografía), arterias (placa carotídea/femoral, VOP e ITB) y retina.</p>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Órgano diana</th>
+                  <th>Prueba diagnóstica</th>
+                  <th>Criterios diagnósticos de DOMH en las fuentes</th>
+                  <th>Indicación (ESC 2024 / 2021)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Corazón (HVI)</strong></td>
+                  <td>ECG 12 derivaciones y Ecocardiografía</td>
+                  <td>
+                    <strong>Sokolow-Lyon:</strong> SV1 + RV5 &gt; 35 mm; <strong>RaVL</strong> &ge; 11 mm.<br>
+                    <strong>Voltaje de Cornell:</strong> SV3 + RaVL &gt; 28 mm (varones) o &gt; 20 mm (mujeres).<br>
+                    <strong>Ecocardiografía:</strong> grosor relativo de pared &ge; 0,43; patrón QRS HVI en derivaciones I (+) y V1 (−) de gran amplitud (Wagner ECG).
+                  </td>
+                  <td>ECG a todos los hipertensos (Clase I B). Eco si ECG alterado o signos/síntomas (Clase I B); considerar en PA elevada si cambia manejo (Clase IIb B).</td>
+                </tr>
+                <tr>
+                  <td><strong>Riñón</strong></td>
+                  <td>Creatinina sérica, TFGe y RAC en orina</td>
+                  <td>
+                    <strong>ERC moderada a grave:</strong> TFGe &lt; 60 ml/min/1,73 m² (independientemente de albuminuria) <em>o</em> albuminuria (RAC) &ge; 30 mg/g (independientemente de TFGe).<br>
+                    <strong>LSOD grave (ESC 2021):</strong> G3b (30–44), G3a + A2 (30–300), o A3 (&gt; 300 mg/g).
+                  </td>
+                  <td>Determinar en TODOS los hipertensos (Clase I A); repetir al menos anual si ERC moderada-grave (Clase I C).</td>
+                </tr>
+                <tr>
+                  <td><strong>Arterias</strong></td>
+                  <td>Ecografía carotídea/femoral, VOP e ITB (ABI)</td>
+                  <td>
+                    <strong>Placa ateroesclerótica inequívoca:</strong> engrosamiento focal con GIMc &gt; 1,5 mm o &gt; 50 % respecto a la pared circundante (ESC 2021).<br>
+                    <strong>ITB (Harrison / ESC Diabetes):</strong> &lt; 0,90 sugestivo de enfermedad arterial de MMII; &lt; 0,80 indica EAP; &gt; 1,40 calcinosis medial / arterias rígidas.
+                  </td>
+                  <td>Eco carotídea/femoral y estimación de VOP pueden considerarse si cambian el manejo del paciente (Clase IIb B).</td>
+                </tr>
+                <tr>
+                  <td><strong>Ojos / Cerebro</strong></td>
+                  <td>Oftalmoscopia / evaluación clínica</td>
+                  <td>Retinopatía hipertensiva; deterioro cognitivo, ictus o AIT previos.</td>
+                  <td>Oftalmoscopia obligada si PA &gt; 180/110 mmHg (emergencia/HTA maligna) o en HTA + diabetes (Clase I C).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- INTERACTIVE ABI / INTER-ARM CALCULATOR -->
+          <section class="tool-panel" aria-label="Calculadora de Índice Tobillo-Brazo y diferencial interbraquial">
+            <div class="tool-header">
+              <h4 class="tool-title">Calculadora Vascular: Diferencia Interbraquial e Índice Tobillo-Brazo (ITB / ABI)</h4>
+              <span class="chip" data-status="info">Harrison / ESC</span>
+            </div>
+            <div class="tool-grid">
+              <div class="field-group">
+                <label class="field-label" for="abi-arm-r">PAS braquial derecha (mmHg)</label>
+                <input type="number" id="abi-arm-r" class="input-control" value="138" min="50" max="260" oninput="updateAbiTool()">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="abi-arm-l">PAS braquial izquierda (mmHg)</label>
+                <input type="number" id="abi-arm-l" class="input-control" value="134" min="50" max="260" oninput="updateAbiTool()">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="abi-leg-r">PAS pedia/tibial post. derecha (mmHg)</label>
+                <input type="number" id="abi-leg-r" class="input-control" value="144" min="30" max="300" oninput="updateAbiTool()">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="abi-leg-l">PAS pedia/tibial post. izquierda (mmHg)</label>
+                <input type="number" id="abi-leg-l" class="input-control" value="116" min="30" max="300" oninput="updateAbiTool()">
+              </div>
+            </div>
+            <div id="abi-tool-output" class="tool-output" data-status="info">
+              <p><strong>Cargando cálculo vascular…</strong></p>
+            </div>
+          </section>
+        </div>
+      </article>
+
+      <!-- CAPÍTULO 9 -->
+      <article class="chapter" id="cap-9" data-cat="risk">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-num">Capítulo 09</span>
+            <span class="chip">Clase I · Nivel A–C</span>
+          </div>
+          <h3 class="chapter-title">Estudio inicial y pruebas complementarias</h3>
+        </div>
+        <div class="chapter-body">
+          <div class="exec-summary">
+            <p class="callout-title">Resumen ejecutivo</p>
+            <p>La valoración inicial busca confirmar el diagnóstico, identificar factores contribuyentes y comorbilidades, cuantificar el riesgo CV global, detectar DOMH y cribar causas secundarias cuando estén indicadas. Las pruebas rutinarias obligatorias incluyen bioquímica renal con TFGe y RAC en orina, más un ECG de 12 derivaciones.</p>
+          </div>
+
+          <ul>
+            <li><strong>Anamnesis y exploración clínica:</strong> historia de HTA, adherencia/persistencia farmacológica previa, factores de riesgo CV, síntomas de cardiopatía/ictus/claudicación (dolor glúteo, muslo o pantorrilla al caminar aliviado con el reposo; palpación de pulsos e inspección de pies), medición de PA en ambos brazos y búsqueda de hipotensión ortostática (ESC 2024, Harrison, ESC Diabetes).</li>
+            <li><strong>Pruebas de laboratorio obligatorias en todo hipertenso:</strong> creatinina sérica, TFGe y cociente albúmina/creatinina (RAC) en orina (Clase I A). Cribado de diabetes (HbA1c y glucemia basal en ayunas combinadas, añadiendo SOG si persiste duda o en pacientes con ECV; ESC Diabetes).</li>
+            <li><strong>ECG de 12 derivaciones:</strong> indicado en todos los pacientes con hipertensión (Clase I B) para detectar HVI (Sokolow-Lyon/Cornell), bloqueos de rama/bifasciculares (QRS &ge; 0,12 s), isquemia o arritmias (FA).</li>
+            <li><strong>Pruebas selectivas según hallazgos:</strong> ecocardiografía (Clase I B si ECG alterado o síntomas cardiacos), oftalmoscopia (Clase I C si PA &gt; 180/110 o diabetes), ecografía carotídea/femoral o VOP (Clase IIb B si cambia el manejo), pruebas de imagen cardiacas avanzadas (RMN, TC, PET) solo si aportan impacto clínico relevante cuando el eco no es concluyente (ACC/AHA HF 2022).</li>
+            <li><strong>Cribado de HTA secundaria:</strong> obligatorio ante signos, síntomas o antecedentes sugestivos (Clase I B), y de forma <strong>exhaustiva en adultos diagnosticados antes de los 40 años</strong>, excepto en aquellos con obesidad, en quienes se recomienda evaluar específicamente la <strong>apnea obstructiva del sueño</strong> (Clase I B).</li>
+            <li><strong>Prohibición de rutina:</strong> <strong>no</strong> se recomiendan las pruebas genéticas rutinarias para la hipertensión (Clase III C).</li>
+          </ul>
+
+          <div class="callout-grid">
+            <div class="pearl-box">
+              <p class="callout-title">Perla clínica</p>
+              <p>En pacientes con ECV establecida y sospecha de diabetes no diagnosticada, inicie el cribado combinando HbA1c y glucemia basal en ayunas (Clase I A); recuerde que la hiperglucemia de estrés cursa con glucosa alta y HbA1c normal.</p>
+            </div>
+            <div class="error-box">
+              <p class="callout-title">Error frecuente</p>
+              <p>Solicitar solo creatinina sérica sin calcular la TFGe ni medir la albuminuria (RAC) en orina, o pedir ecocardiogramas y pruebas genéticas de forma indiscriminada.</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- ========================================================= -->
+      <!-- BLOQUE III: ESTRATEGIA TERAPÉUTICA Y URGENCIAS            -->
+      <!-- ========================================================= -->
+      <div class="part-divider">
+        <p class="part-kicker">Bloque III · Capítulos 10 a 15</p>
+        <h2 class="part-title">Objetivos Tensionales, Estilo de Vida, Farmacoterapia y Crisis Hipertensivas</h2>
+      </div>
+
+      <!-- CAPÍTULO 10 -->
+      <article class="chapter" id="cap-10" data-cat="tx">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-num">Capítulo 10</span>
+            <span class="chip">Clase I · Nivel A</span>
+          </div>
+          <h3 class="chapter-title">Objetivos terapéuticos según edad y comorbilidades</h3>
+        </div>
+        <div class="chapter-body">
+          <div class="exec-summary">
+            <p class="callout-title">Resumen ejecutivo</p>
+            <p>La Guía ESC 2024 unifica y estrecha la meta terapéutica sistólica hacia <strong>120–129 mmHg</strong> en la mayoría de pacientes tratados (incluidos diabéticos, ERC con TFGe &gt; 30 y antecedentes de ictus/AIT), siempre que el tratamiento sea bien tolerado. Si no es tolerable, se aplica el principio «tan bajo como sea razonablemente posible» (ALARA), con metas más laxas (&lt; 140 mmHg) en mayores de 85 años, fragilidad moderada-grave, hipotensión ortostática previa o esperanza de vida &lt; 3 años.</p>
+          </div>
+
+          <ul>
+            <li><strong>Población general con HTA tratada (&lt; 85 años sin fragilidad moderada-grave):</strong> PAS objetivo <strong>120–129 mmHg</strong> si se tolera bien (Clase I A). Si la PAS está en objetivo (120–129 mmHg) pero la PAD sigue &ge; 80 mmHg, puede considerarse intensificar hacia 70–79 mmHg (Clase IIb C).</li>
+            <li><strong>Criterio de tolerabilidad (ALARA):</strong> si el tratamiento no se tolera bien o alcanzar 120–129 mmHg no es posible, el objetivo es «tan bajo como sea razonablemente posible» (Clase I A).</li>
+            <li><strong>Criterios para objetivos personalizados más laxos (p. ej., PAS &lt; 140 mmHg):</strong> hipotensión ortostática sintomática anterior al tratamiento o edad <strong>&ge; 85 años</strong> (Clase IIa C); fragilidad clínicamente significativa de moderada a grave a cualquier edad o esperanza de vida reducida (&lt; 3 años) (Clase IIb C).</li>
+            <li><strong>Embarazo (HTA crónica o gestacional):</strong> reducir por debajo de <strong>140/90 mmHg</strong>, pero <strong>sin bajar la PAD de 80 mmHg</strong> (Clase I C).</li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- CAPÍTULO 11 -->
+      <article class="chapter" id="cap-11" data-cat="tx">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-num">Capítulo 11</span>
+            <span class="chip">Clase I · Nivel A–B</span>
+          </div>
+          <h3 class="chapter-title">Cambios en el estilo de vida</h3>
+        </div>
+        <div class="chapter-body">
+          <div class="exec-summary">
+            <p class="callout-title">Resumen ejecutivo</p>
+            <p>Las intervenciones no farmacológicas son tratamiento de primera línea en toda PA elevada e HTA. En adultos con PA elevada y riesgo bajo/moderado (&lt; 10 %) constituyen el eje terapéutico inicial; en alto riesgo con PA &ge; 130/80 mmHg preceden hasta un máximo de 3 meses a los fármacos, y en HTA &ge; 140/90 mmHg se inician simultáneamente con el tratamiento farmacológico.</p>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Intervención</th>
+                  <th>Objetivo cuantificado en las guías</th>
+                  <th>Impacto clínico documentado</th>
+                  <th>Evidencia</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Restricción de sodio</strong></td>
+                  <td>~<strong>2 g/día de sodio</strong> (equivalente a <strong>5 g/día de sal</strong> o &le; 1 cucharadita de café).</td>
+                  <td>En ECV + DM2 reduce la PAS 5,8 mmHg en hipertensos y 1,9 mmHg en normotensos; reducir 2,5 g/día de sal logra &minus;20 % eventos ECVA (ESC Diabetes 2023).</td>
+                  <td>Clase I · A</td>
+                </tr>
+                <tr>
+                  <td><strong>Potasio y sustitutos de sal</strong></td>
+                  <td>Aumentar potasio dietético (frutas, verduras) o sustitutos bajos en sodio ricos en potasio.</td>
+                  <td>Efecto favorable sobre PA y riesgo de ictus (RR 0,76; ESC 2021); reduce ictus, ECV y mortalidad total en alto riesgo CV (ESC Diabetes 2023).</td>
+                  <td>Evidencia RCT/meta</td>
+                </tr>
+                <tr>
+                  <td><strong>Ejercicio físico</strong></td>
+                  <td>Aeróbico moderado &ge; <strong>150 min/sem</strong> (&ge; 30 min, 5–7 días/sem) o <strong>75 min/sem</strong> vigoroso en 3 días + fuerza dinámica o isométrica 2–3 veces/sem.</td>
+                  <td>Reduce la PA y el riesgo de ECV.</td>
+                  <td>Clase I · A</td>
+                </tr>
+                <tr>
+                  <td><strong>Peso corporal y cintura</strong></td>
+                  <td>IMC estable <strong>20–25 kg/m²</strong>; circunferencia de cintura <strong>&lt; 94 cm</strong> (varones) y <strong>&lt; 80 cm</strong> (mujeres).</td>
+                  <td>Reduce la PA y el riesgo CV.</td>
+                  <td>Clase I · A</td>
+                </tr>
+                <tr>
+                  <td><strong>Patrón dietético y grasas</strong></td>
+                  <td>Dieta Mediterránea o DASH; grasas saturadas &lt; 10 % de la energía; sustituir por poliinsaturadas (&minus;15 % riesgo coronario) o hidratos integrales (&minus;9 %).</td>
+                  <td>Reduce PA, LDL-c y riesgo de enfermedad coronaria y ECV.</td>
+                  <td>Clase I · A</td>
+                </tr>
+                <tr>
+                  <td><strong>Alcohol y azúcares</strong></td>
+                  <td>Alcohol &lt; <strong>100 g/semana</strong> de alcohol puro (preferiblemente evitar); azúcares libres/bebidas azucaradas &le; 10 % energía diaria.</td>
+                  <td>Evitar alcohol logra los mejores resultados de salud; disuadir refrescos desde edad temprana.</td>
+                  <td>Clase I · B</td>
+                </tr>
+                <tr>
+                  <td><strong>Tabaquismo</strong></td>
+                  <td>Cese completo, consejo estructurado y derivación a programas de deshabituación.</td>
+                  <td>El tabaco causa directa e independientemente ECV y mortalidad total.</td>
+                  <td>Clase I · A</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="chart-card">
+            <p class="chart-title">Reducción porcentual de eventos CV y biomarcadores según intervenciones de prevención (fuentes ESC / ACC-AHA)</p>
+            <p class="chart-caption">Valores cuantitativos extraídos directamente de los ensayos y metaanálisis citados en ESC 2021, ESC Diabetes 2023 y ACC/AHA 2019.</p>
+            <div class="chart-box">
+              <canvas id="chart-interventions"></canvas>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- CAPÍTULO 12 -->
+      <article class="chapter" id="cap-12" data-cat="tx">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-num">Capítulo 12</span>
+            <span class="chip">Clase I · Nivel A–B</span>
+          </div>
+          <h3 class="chapter-title">Tratamiento farmacológico inicial</h3>
+        </div>
+        <div class="chapter-body">
+          <div class="exec-summary">
+            <p class="callout-title">Resumen ejecutivo</p>
+            <p>Las cuatro clases antihipertensivas de primera línea con mayor eficacia probada sobre la PA y los eventos CV son: <strong>inhibidores de la ECA (IECA)</strong>, <strong>antagonistas de los receptores de angiotensina II (ARA-II)</strong>, <strong>bloqueadores de canales de calcio dihidropiridínicos (BCC-DHP)</strong> y <strong>diuréticos (tiazidas o similares a tiazidas como clortalidona e indapamida)</strong> (Clase I A).</p>
+          </div>
+
+          <p><strong>Criterios de inicio farmacológico (ESC 2024):</strong></p>
+          <ul>
+            <li><strong>HTA confirmada (&ge; 140/90 mmHg):</strong> iniciar estilo de vida y tratamiento farmacológico <strong>de inmediato</strong>, independientemente del riesgo CV basal (Clase I A).</li>
+            <li><strong>PA elevada (130–139/80–89 mmHg) + alto riesgo CV:</strong> iniciar farmacoterapia tras un máximo de 3 meses de intervención en el estilo de vida (Clase I A).</li>
+            <li><strong>Horario de administración:</strong> recomendar tomar la medicación en el momento del día más conveniente para el paciente con el fin de crear rutina y mejorar la adherencia (Clase I B).</li>
+            <li><strong>Mantenimiento crónico:</strong> mantener el tratamiento antihipertensivo farmacológico de por vida, incluso después de los 85 años, si se tolera bien (Clase I A).</li>
+          </ul>
+
+          <p><strong>Papel de los betabloqueantes:</strong> pueden combinarse con cualquier otra clase antihipertensiva cuando exista una indicación clínica específica que justifique su uso, como angina sintomática, antecedente de infarto de miocardio, insuficiencia cardiaca con fracción de eyección reducida (ICFEr) o control de la frecuencia cardiaca (Clase I A).</p>
+
+          <div class="alert-box">
+            <p class="callout-title">Alerta clínica · Contraindicación absoluta (Clase III)</p>
+            <p><strong>NO combinar dos inhibidores del SRAA (IECA + ARA-II):</strong> el doble bloqueo está contraindicado (Clase III A en ESC 2024; contraindicado en ESC Diabetes 2023) por aumentar el riesgo de hiperpotasemia e insuficiencia renal aguda sin beneficio adicional sobre eventos cardiovasculares ni renales.</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- CAPÍTULO 13 -->
+      <article class="chapter" id="cap-13" data-cat="tx">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-num">Capítulo 13</span>
+            <span class="chip">Clase I · Nivel B</span>
+          </div>
+          <h3 class="chapter-title">Terapia combinada y estrategia en pastilla única</h3>
+        </div>
+        <div class="chapter-body">
+          <div class="exec-summary">
+            <p class="callout-title">Resumen ejecutivo</p>
+            <p>Para la mayoría de los pacientes con HTA confirmada (&ge; 140/90 mmHg) se recomienda iniciar directamente con una <strong>combinación de dos fármacos</strong> en una <strong>única pastilla a dosis fijas</strong> (SPC), logrando un control más rápido y eficaz que la monoterapia. Si no se controla, escalar a triple terapia en una sola pastilla.</p>
+          </div>
+
+          <div class="algo-steps">
+            <div class="algo-step"><span class="step-badge">1</span><div><strong>Paso 1 — Terapia dual inicial (Clase I B):</strong> Bloqueador del SRAA (IECA o ARA-II) + BCC dihidropiridínico <em>o</em> diurético tiazídico/similar, preferiblemente en pastilla única a dosis fijas. <br><em>Excepciones donde valorar inicio prudente/monoterapia:</em> edad &ge; 85 años, hipotensión ortostática sintomática, fragilidad moderada-grave o «PA elevada» (120–139/70–89) con indicación farmacológica.</div></div>
+            <div class="algo-step"><span class="step-badge">2</span><div><strong>Paso 2 — Triple terapia (Clase I B):</strong> Si la PA no se controla con dos fármacos, intensificar a combinación de tres fármacos: <strong>Bloqueador del SRAA + BCC dihidropiridínico + Diurético tiazídico o similar (clortalidona/indapamida)</strong>, preferiblemente en una única pastilla.</div></div>
+            <div class="algo-step"><span class="step-badge">3</span><div><strong>Consideración étnica (Clase IIa B):</strong> En pacientes negros procedentes del África subsahariana que precisen fármacos, considerar combinación que incluya un diurético tiazídico o un BCC junto con un bloqueador del SRAA.</div></div>
+          </div>
+
+          <!-- INTERACTIVE STEPPED THERAPY SIMULATOR -->
+          <section class="tool-panel" aria-label="Simulador de estrategia terapéutica por perfil clínico">
+            <div class="tool-header">
+              <h4 class="tool-title">Simulador Terapéutico Escalonado según Perfil Clínico (ESC 2024 / 2023)</h4>
+              <span class="chip">Basado en evidencia</span>
+            </div>
+            <div class="tool-grid">
+              <div class="field-group">
+                <label class="field-label" for="tx-profile">Escenario / Comorbilidad principal</label>
+                <select id="tx-profile" class="select-control" onchange="updateTxSimulator()">
+                  <option value="general">HTA general confirmada (&ge; 140/90 mmHg)</option>
+                  <option value="elevated_high">PA elevada (130–139/80–89) + Alto riesgo CV</option>
+                  <option value="diabetes">Diabetes mellitus</option>
+                  <option value="ckd">Enfermedad renal crónica (TFGe &gt; 30 vs 20–30)</option>
+                  <option value="hfref">Insuficiencia cardiaca FE reducida/lig. reducida (ICFEr/ICFElr)</option>
+                  <option value="hfpef">Insuficiencia cardiaca FE conservada (ICFEp)</option>
+                  <option value="cad">Cardiopatía isquémica (post-IAM / angina)</option>
+                  <option value="stroke">Antecedente de ictus o AIT</option>
+                  <option value="pregnancy">Embarazo (HTA crónica o gestacional)</option>
+                  <option value="elderly_frail">Anciano &ge; 85 años o fragilidad moderada-grave</option>
+                  <option value="resistant">HTA resistente (no controlada con 3 fármacos)</option>
+                </select>
+              </div>
+            </div>
+            <div id="tx-sim-output" class="tool-output" data-status="ok">
+              <p><strong>Cargando esquema…</strong></p>
+            </div>
+          </section>
+        </div>
+      </article>
+
+      <!-- CAPÍTULO 14 -->
+      <article class="chapter" id="cap-14" data-cat="tx">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-num">Capítulo 14</span>
+            <span class="chip" data-status="watch">Clase IIa–IIb</span>
+          </div>
+          <h3 class="chapter-title">Hipertensión resistente</h3>
+        </div>
+        <div class="chapter-body">
+          <div class="exec-summary">
+            <p class="callout-title">Resumen ejecutivo</p>
+            <p>Ante una PA no controlada pese a una combinación de tres antihipertensivos (incluyendo un diurético tiazídico o similar) y refuerzo de medidas higiénico-dietéticas, debe descartarse primero la <strong>pseudorresistencia</strong> (mala adherencia y efecto de bata blanca). Confirmada la HTA resistente verdadera, el fármaco adicional de elección es la <strong>espironolactona</strong> a dosis baja (ensayos PATHWAY-2 y ReHOT).</p>
+          </div>
+
+          <div class="algo-steps">
+            <div class="algo-step"><span class="step-badge">1</span><div><strong>Descartar pseudorresistencia y causas secundarias:</strong> verificar adherencia farmacológica con preguntas prudentes al paciente, confirmar con AMPA o MAPA (excluir bata blanca), revisar técnica/manguito y descartar HTA secundaria (especialmente hiperaldosteronismo primario).</div></div>
+            <div class="algo-step"><span class="step-badge">2</span><div><strong>Cuarto fármaco preferente (Clase IIa B):</strong> añadir <strong>espironolactona</strong> a dosis baja al tratamiento de tres fármacos (respaldada por los ensayos PATHWAY-2 y ReHOT).</div></div>
+            <div class="algo-step"><span class="step-badge">3</span><div><strong>Si la espironolactona no es eficaz o no se tolera (Clase IIa B):</strong> sustituir por <strong>eplerenona</strong> (pueden requerirse dosis más altas de <strong>50–200 mg</strong> que en otras indicaciones) o añadir un <strong>betabloqueante</strong> (p. ej., bisoprolol) si no estaba indicado; posteriormente valorar fármacos de acción central (<strong>clonidina</strong>), alfabloqueante (<strong>doxazosina</strong>), <strong>hidralazina</strong> o diurético ahorrador de potasio (<strong>amilorida</strong>).</div></div>
+            <div class="algo-step"><span class="step-badge">4</span><div><strong>Denervación renal por catéter (Clase IIb B):</strong> solo puede considerarse en centros de volumen medio-alto para HTA resistente con triple terapia (o con &lt; 3 fármacos y riesgo CV aumentado, Clase IIb A) tras discusión riesgo-beneficio, evaluación multidisciplinar y preferencia expresa del paciente. <strong>Contraindicada</strong> como 1.ª línea (Clase III C) y si <strong>TFGe &lt; 40 ml/min/1,73 m²</strong> o HTA secundaria (Clase III C).</div></div>
+          </div>
+
+          <div class="callout-grid">
+            <div class="pearl-box">
+              <p class="callout-title">Perla clínica</p>
+              <p>Si el paciente no tolera espironolactona por efectos adversos endocrinos, la eplerenona es la alternativa ARM contemplada, recordando que la literatura comparativa 2024 advierte que pueden precisarse dosis de 50–200 mg para igualar el efecto hipotensor.</p>
+            </div>
+            <div class="error-box">
+              <p class="callout-title">Error frecuente</p>
+              <p>Diagnosticar HTA resistente sin confirmar el cumplimiento terapéutico real ni realizar MAPA/AMPA previa, o derivar a denervación renal a pacientes con TFGe &lt; 40 ml/min/1,73 m² o causas secundarias no estudiadas.</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- CAPÍTULO 15 -->
+      <article class="chapter" id="cap-15" data-cat="special">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-num">Capítulo 15</span>
+            <span class="chip" data-status="alert">Urgencias · Clase I / III</span>
+          </div>
+          <h3 class="chapter-title">Urgencia, emergencia hipertensiva y descenso agudo</h3>
+        </div>
+        <div class="chapter-body">
+          <div class="exec-summary">
+            <p class="callout-title">Resumen ejecutivo</p>
+            <p>Una PA en consulta &ge; 180/110 mmHg obliga a excluir inmediatamente una emergencia hipertensiva, incluyendo exploración oftalmoscópica (Clase I C). El manejo agudo difiere radicalmente según el contexto neurológico u obstétrico: en la hemorragia cerebral está contraindicado el descenso brusco (&gt; 70 mmHg en la primera hora si PAS &ge; 220), mientras que en preeclampsia grave se indica terapia i.v. urgente con labetalol o nicardipino más magnesio.</p>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Escenario agudo</th>
+                  <th>Conducta y objetivos tensionales</th>
+                  <th>Fármacos citados en guías</th>
+                  <th>Evidencia</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>PA &ge; 180/110 mmHg sin daño agudo</strong></td>
+                  <td>Excluir emergencia hipertensiva; realizar oftalmoscopia (&gt; 180/110). Confirmación rápida y ajuste terapéutico ambulatorio estrecho.</td>
+                  <td>Tratamiento oral estándar y seguimiento precoz.</td>
+                  <td>Clase I · C</td>
+                </tr>
+                <tr>
+                  <td><strong>Hemorragia cerebral aguda (&lt; 6 h)</strong></td>
+                  <td>Considerar descenso inmediato a PAS objetivo <strong>140–160 mmHg</strong> para prevenir expansión del hematoma y mejorar pronóstico funcional.</td>
+                  <td>Terapia i.v. titulada cuidadosamente.</td>
+                  <td>Clase IIa · A</td>
+                </tr>
+                <tr>
+                  <td><strong>Hemorragia cerebral con PAS &ge; 220 mmHg</strong></td>
+                  <td><strong>ALERTA:</strong> NO reducir la PAS &gt; 70 mmHg desde el nivel basal durante la primera hora tras iniciar tratamiento.</td>
+                  <td>Monitorización i.v. estricta sin caídas abruptas.</td>
+                  <td>Clase III · B</td>
+                </tr>
+                <tr>
+                  <td><strong>Ictus isquémico o AIT agudo</strong></td>
+                  <td>Si existe indicación de descenso tensional, iniciar tratamiento antihipertensivo <strong>antes del alta hospitalaria</strong> (en la guía 2018: inmediato en AIT, tras varios días en ictus isquémico).</td>
+                  <td>Antihipertensivos orales al estabilizar.</td>
+                  <td>Clase I · B</td>
+                </tr>
+                <tr>
+                  <td><strong>Hipertensión grave en el embarazo (&ge; 160/110)</strong></td>
+                  <td>Considerar <strong>hospitalización inmediata</strong> (Clase IIa C).</td>
+                  <td><strong>Labetalol i.v.</strong>, <strong>metildopa oral</strong> o <strong>nifedipino oral</strong>; <strong>hidralazina i.v.</strong> como 2.ª línea.</td>
+                  <td>Clase I · C</td>
+                </tr>
+                <tr>
+                  <td><strong>Preeclampsia / eclampsia con crisis o edema pulmonar</strong></td>
+                  <td>Control urgente de crisis hipertensiva y prevención convulsiva; si asocia edema pulmonar, vasodilatación venosa/arterial.</td>
+                  <td>Crisis: <strong>labetalol i.v. o nicardipino + magnesio</strong>.<br>Edema pulmonar: <strong>infusión i.v. de nitroglicerina</strong>.</td>
+                  <td>Clase I · C</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="callout-grid">
+            <div class="pearl-box">
+              <p class="callout-title">Perla clínica</p>
+              <p>En una crisis hipertensiva en Atención Primaria con PA &ge; 180/110 mmHg, la clave diagnóstica no es la cifra aislada sino descartar daño agudo de órgano diana (dolor torácico, disnea, focalidad neurológica, retinopatía grave en fondo de ojo, fracaso renal agudo).</p>
+            </div>
+            <div class="error-box">
+              <p class="callout-title">Error frecuente</p>
+              <p>Reducir de forma brusca (&gt; 70 mmHg en 1 hora) una PAS &ge; 220 mmHg en hemorragia cerebral o administrar bloqueadores del SRAA en una gestante.</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- ========================================================= -->
+      <!-- BLOQUE IV: POBLACIONES ESPECIALES Y PREVENCIÓN CV         -->
+      <!-- ========================================================= -->
+      <div class="part-divider">
+        <p class="part-kicker">Bloque IV · Capítulos 16 a 22</p>
+        <h2 class="part-title">Poblaciones Especiales, Comorbilidades y Prevención Cardiovascular Global</h2>
+      </div>
+
+      <!-- CAPÍTULO 16 -->
+      <article class="chapter" id="cap-16" data-cat="special">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-num">Capítulo 16</span>
+            <span class="chip">Clase I–IIb</span>
+          </div>
+          <h3 class="chapter-title">Hipertensión en ancianos, muy ancianos y pacientes frágiles</h3>
+        </div>
+        <div class="chapter-body">
+          <div class="exec-summary">
+            <p class="callout-title">Resumen ejecutivo</p>
+            <p>La edad cronológica por sí sola no debe privar al paciente del beneficio antihipertensivo (ensayos SPRINT &ge; 75 años y HYVET). En menores de 85 años sin fragilidad moderada-grave se aplican los mismos objetivos (120–129 mmHg) que en adultos jóvenes; en mayores de 85 años o con fragilidad moderada-grave se individualiza a metas más laxas (&lt; 140 mmHg) y se vigila sistemáticamente la hipotensión ortostática.</p>
+          </div>
+
+          <ul>
+            <li><strong>Adultos mayores de &lt; 85 años sin fragilidad moderada-grave:</strong> seguir las mismas recomendaciones y objetivo de PAS <strong>120–129 mmHg</strong> si se tolera bien (Clase I A).</li>
+            <li><strong>Adultos &ge; 85 años:</strong> mantener el tratamiento antihipertensivo bien tolerado de por vida (Clase I A). Considerar objetivos sistólicos personalizados más laxos (p. ej., <strong>&lt; 140 mmHg</strong>) (Clase IIa C) y valorar inicio en monoterapia frente a combinación fija inicial (Clase I B).</li>
+            <li><strong>Fragilidad moderada-grave o esperanza de vida &lt; 3 años (a cualquier edad):</strong> considerar objetivos personalizados más laxos (p. ej., &lt; 140 mmHg) (Clase IIb C).</li>
+            <li><strong>Despistaje y manejo de hipotensión ortostática:</strong> medir PA tras 5 min sentado/acostado y a 1 y/o 3 min tras bipedestación antes de iniciar o intensificar fármacos (Clase I B). En pacientes con hipotensión ortostática e hipertensión supina, utilizar medidas no farmacológicas en primera línea y <strong>cambiar los antihipertensivos que empeoren el ortostatismo</strong> por alternativas en lugar de disminuir la intensidad global del tratamiento (Clase I A).</li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- CAPÍTULO 17 -->
+      <article class="chapter" id="cap-17" data-cat="special">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-num">Capítulo 17</span>
+            <span class="chip">Clase I · Nivel A</span>
+          </div>
+          <h3 class="chapter-title">Hipertensión en diabetes mellitus</h3>
+        </div>
+        <div class="chapter-body">
+          <div class="exec-summary">
+            <p class="callout-title">Resumen ejecutivo</p>
+            <p>La DM2 multiplica por 2–4 el riesgo de ECV. En la mayoría de adultos con diabetes y PA confirmada &ge; 130/80 mmHg tras un máximo de 3 meses de estilo de vida se recomienda tratamiento farmacológico, con un objetivo de PAS de <strong>120–129 mmHg</strong> si se tolera (Clase I A). Los IECA/ARA-II, iSGLT2 y finerenona protegen frente a la progresión renal.</p>
+          </div>
+
+          <ul>
+            <li><strong>Umbral de inicio en diabetes:</strong> tras máximo 3 meses de estilo de vida, iniciar antihipertensivos con PA confirmada <strong>&ge; 130/80 mmHg</strong> en consulta (Clase I A). En prediabetes u obesidad, iniciar si &ge; 140/90 mmHg o si 130–139/80–89 mmHg con riesgo &ge; 10 % o alto riesgo (Clase I A).</li>
+            <li><strong>Objetivo de PA en diabetes:</strong> rango de PAS <strong>120–129 mmHg</strong> si se tolera bien (Clase I A) — unificando el objetivo incluso en mayores de 65 años si no hay fragilidad.</li>
+            <li><strong>Nefroprotección en DM2 + ERC (ESC Diabetes 2023):</strong> iniciar precozmente inhibidores del SRAA (IECA como <strong>captopril</strong> o ARA-II como <strong>irbesartán, losartán, telmisartán</strong>; frenan la progresión de microalbuminuria A2 a nefropatía manifiesta), <strong>inhibidores de SGLT2</strong> y <strong>finerenona</strong>. Evitar el doble bloqueo IECA + ARA-II.</li>
+            <li><strong>Control glucémico y riesgo CV:</strong> en DM1 (estudio DCCT/EDIC a 17 y &gt; 30 años), el control glucémico intensivo redujo un 42 % el riesgo CV y las complicaciones microvasculares. En DM2 con IC establecida, evitar <strong>pioglitazona</strong> por retención hídrica y empeoramiento de la IC (ESC Diabetes).</li>
+            <li><strong>Fondo de ojo:</strong> oftalmoscopia indicada en pacientes con hipertensión y diabetes (Clase I C).</li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- CAPÍTULO 18 -->
+      <article class="chapter" id="cap-18" data-cat="special">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-num">Capítulo 18</span>
+            <span class="chip">Clase I–IIa · Nivel A–B</span>
+          </div>
+          <h3 class="chapter-title">Hipertensión y enfermedad renal crónica (ERC)</h3>
+        </div>
+        <div class="chapter-body">
+          <div class="exec-summary">
+            <p class="callout-title">Resumen ejecutivo</p>
+            <p>En pacientes con ERC diabética o no diabética de moderada a grave (TFGe &lt; 60 o RAC &ge; 30) y PA confirmada &ge; 130/80 mmHg, se recomiendan estilo de vida y antihipertensivos (Clase I A), buscando una PAS de 120–129 mmHg cuando la TFGe sea &gt; 30 ml/min/1,73 m². Se incorporan los iSGLT2 como pilar con TFGe &gt; 20 ml/min/1,73 m².</p>
+          </div>
+
+          <ul>
+            <li><strong>Inicio y objetivo tensional:</strong> en ERC moderada-grave con PA &ge; 130/80 mmHg iniciar optimización de estilo de vida y fármacos si se tolera (Clase I A). Si <strong>TFGe &gt; 30 ml/min/1,73 m²</strong>, objetivo de PAS <strong>120–129 mmHg</strong>; si TFGe &le; 30 o trasplante renal, objetivos individualizados (Clase I A).</li>
+            <li><strong>Bloqueadores del SRAA en albuminuria/proteinuria:</strong> los IECA o ARA-II son más eficaces para reducir la albuminuria y deben considerarse en pacientes con HTA y microalbuminuria o proteinuria (Clase IIa B en ESC 2024; recomendados al diagnosticar ERC en DM2 en ESC 2023).</li>
+            <li><strong>Inhibidores de SGLT2:</strong> recomendados en HTA, ERC y <strong>TFGe &gt; 20 ml/min/1,73 m²</strong> para mejorar los resultados renales y cardiovasculares, aportando un efecto antihipertensivo moderado (Clase I A).</li>
+            <li><strong>Seguimiento y prohibiciones:</strong> repetir creatinina, TFGe y RAC al menos 1 vez al año en ERC moderada-grave (Clase I C); monitorizar potasio y función renal al introducir SRAA/ARM. <strong>No</strong> realizar angioplastia de arteria renal sin estenosis hemodinámicamente significativa confirmada (Clase III A), ni denervación renal si TFGe &lt; 40 ml/min/1,73 m² (Clase III C).</li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- CAPÍTULO 19 -->
+      <article class="chapter" id="cap-19" data-cat="special">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-num">Capítulo 19</span>
+            <span class="chip">Clase I · Nivel A</span>
+          </div>
+          <h3 class="chapter-title">Hipertensión y enfermedad cardiovascular establecida</h3>
+        </div>
+        <div class="chapter-body">
+          <div class="exec-summary">
+            <p class="callout-title">Resumen ejecutivo</p>
+            <p>La presencia de cardiopatía isquémica, insuficiencia cardiaca, fibrilación auricular, valvulopatía o enfermedad cerebrovascular condiciona la selección de clases antihipertensivas con beneficio pronóstico añadido más allá del descenso de la PA.</p>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Entidad CV establecida</th>
+                  <th>Fármacos recomendados y metas (ESC 2024 / guías asociadas)</th>
+                  <th>Evidencia y matices clave</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Antecedente de infarto de miocardio</strong></td>
+                  <td><strong>Betabloqueantes + bloqueadores del SRAA</strong> como parte del tratamiento antihipertensivo.</td>
+                  <td>Clase I · A. En IAMCEST evitar AINE (salvo aspirina) y glucocorticoides (Harrison).</td>
+                </tr>
+                <tr>
+                  <td><strong>Angina sintomática</strong></td>
+                  <td><strong>Betabloqueantes y/o BCC</strong> dentro de la pauta antihipertensiva.</td>
+                  <td>Clase I · A.</td>
+                </tr>
+                <tr>
+                  <td><strong>ICFEr / ICFElr</strong></td>
+                  <td><strong>IECA (o ARA-II) o INRA (ARNI) + Betabloqueante + ARM + iSGLT2</strong>.</td>
+                  <td>Clase I · A. Cuádruple terapia modificadora del pronóstico con efecto antihipertensivo.</td>
+                </tr>
+                <tr>
+                  <td><strong>ICFEp sintomática</strong></td>
+                  <td><strong>Inhibidores de SGLT2</strong> (Clase I A); considerar <strong>ARA-II y/o ARM</strong> si PA sobre objetivos (Clase IIb B).</td>
+                  <td>Reducción de hospitalizaciones por IC y descenso moderado de PA.</td>
+                </tr>
+                <tr>
+                  <td><strong>Ictus / AIT previo</strong></td>
+                  <td>Si PA &ge; 130/80 mmHg: objetivo <strong>120–129 mmHg</strong> si se tolera. Régimen de elección: <strong>SRAA + BCC o diurético similar a tiazidas</strong>.</td>
+                  <td>Clase I · A.</td>
+                </tr>
+                <tr>
+                  <td><strong>Fibrilación auricular (FA)</strong></td>
+                  <td>Control estricto de HTA y comorbilidades (IC, DM, obesidad, apnea del sueño) para prevenir recurrencias (ESC FA 2024).</td>
+                  <td>Auscultación manual preferible en consulta si FA; ablación con catéter 1.ª línea en FA paroxística.</td>
+                </tr>
+                <tr>
+                  <td><strong>Valvulopatías / Hipertensión pulmonar</strong></td>
+                  <td>En insuficiencia aórtica vigilar dilatación de raíz aórtica; en estenosis aórtica grave sintomática (gradiente &ge; 40 mmHg, Vmáx &ge; 4,0 m/s, AVA &le; 1,0 cm²) intervención valvular (ESC 2025).</td>
+                  <td>La IC o valvulopatía mitral elevan presión auricular izquierda causando HP del grupo 2 (Harrison).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+
+      <!-- CAPÍTULO 20 -->
+      <article class="chapter" id="cap-20" data-cat="special">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-num">Capítulo 20</span>
+            <span class="chip">Prevención 1.ª y 2.ª</span>
+          </div>
+          <h3 class="chapter-title">Prevención primaria y secundaria integral</h3>
+        </div>
+        <div class="chapter-body">
+          <div class="exec-summary">
+            <p class="callout-title">Resumen ejecutivo</p>
+            <p>La prevención cardiovascular se sustenta en la estimación de riesgo global, la toma de decisiones compartida y el abordaje multifactorial simultáneo de PA, lípidos, glucemia, peso y tabaco. En prevención primaria, el beneficio absoluto es proporcional al riesgo basal; en prevención secundaria (ECVA documentada), el paciente parte de muy alto riesgo y exige metas intensivas.</p>
+          </div>
+
+          <p>En <strong>prevención primaria</strong> (ACC/AHA 2019, ESC 2021, ESC 2024), el uso de herramientas como SCORE2/SCORE2-OP (o PCE en la guía americana) orienta cuándo intensificar medidas higiénico-dietéticas con tratamiento farmacológico de la PA (&ge; 130/80 en alto riesgo) y terapia estatínica (p. ej., riesgo ASCVD a 10 años &ge; 20 %, diabetes entre 40–75 años o LDL-c &ge; 190 mg/dL). En <strong>prevención secundaria</strong> (infarto previo, síndrome coronario, revascularización, ictus o EAP), todos los pacientes requieren control tensional estricto (120–129 mmHg si se tolera), terapia hipolipemiante intensiva, cribado de diabetes y optimización farmacológica cardioprotectora (IECA/ARA-II, betabloqueantes tras IAM, iSGLT2 en IC/ERC).</p>
+        </div>
+      </article>
+
+      <!-- CAPÍTULO 21 -->
+      <article class="chapter" id="cap-21" data-cat="special">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-num">Capítulo 21</span>
+            <span class="chip">Clase I · Nivel A</span>
+          </div>
+          <h3 class="chapter-title">Dislipemia asociada y objetivos de LDL-c</h3>
+        </div>
+        <div class="chapter-body">
+          <div class="exec-summary">
+            <p class="callout-title">Resumen ejecutivo</p>
+            <p>La reducción del colesterol LDL disminuye de manera proporcional el riesgo de eventos ateroescleróticos. Las guías ESC 2021 y ACC/AHA 2019–2026 coinciden en adaptar la intensidad del tratamiento hipolipemiante al riesgo basal, exigiendo en el paciente de muy alto riesgo una reducción de LDL-c &ge; 50 % y un objetivo &lt; 1,4 mmol/L (55 mg/dL), junto con control de adherencia e interacciones farmacológicas.</p>
+          </div>
+
+          <ul>
+            <li><strong>DM2 de muy alto riesgo (ECVA establecida y/o DOMH grave) — ESC 2021:</strong> terapia hipolipemiante intensiva con el doble objetivo de lograr una reducción de LDL-c <strong>&ge; 50 %</strong> y alcanzar un <strong>LDL-c &lt; 1,4 mmol/L (&lt; 55 mg/dL)</strong> (Clase I A). Enfoque escalonado considerando inhibidores de PCSK9 si precisa (ESC 2021).</li>
+            <li><strong>Reducción máxima en prevención primaria / riesgo ASCVD a 10 años &ge; 20 % — ACC/AHA 2019:</strong> emplear una <strong>estatina de alta intensidad</strong> para reducir el LDL-c en <strong>&ge; 50 %</strong> (en el ensayo JUPITER —varones &ge; 50 años y mujeres &ge; 60 años con PCR-us &ge; 2,0 mg/L y LDL-c &lt; 130 mg/dL—, <strong>rosuvastatina 20 mg/día</strong> logró una reducción mediana del 50 % del LDL-c y redujo significativamente los eventos ASCVD a 1,9 años).</li>
+            <li><strong>Diabetes de 40–75 años en prevención primaria — ACC/AHA 2019:</strong> la mayoría tiene riesgo intermedio o alto (PCE &ge; 7,5 %); un metaanálisis de 4 ECA doble ciego mostró una <strong>reducción del 25 % del riesgo ASCVD</strong> con <strong>estatina de intensidad moderada</strong> (sin diferencias entre DM1 y DM2).</li>
+            <li><strong>Hipercolesterolemia primaria grave (LDL-c &ge; 190 mg/dL [&ge; 4,9 mmol/L]) — ACC/AHA 2019:</strong> riesgo elevado de eventos coronarios prematuros y recurrentes (estudio con <strong>pravastatina 40 mg/día</strong> demostró menor incidencia de IAM y muerte CV en varones con LDL-c basal medio 192 &plusmn; 17 mg/dL). Indicar <strong>estatina a la máxima dosis tolerada</strong> y considerar terapias no estatínicas según necesidad.</li>
+            <li><strong>Seguridad, adherencia e interacciones (ACC/AHA 2019 y 2026):</strong> realizar LDL-c de seguimiento para verificar adherencia y adecuación del efecto. Los perfiles farmacocinéticos entre estatinas son heterogéneos y algunas interacciones medicamentosas son específicas de molécula y/o dosis; en pacientes con indicación clínica, los beneficios superan ampliamente los riesgos.</li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- CAPÍTULO 22 -->
+      <article class="chapter" id="cap-22" data-cat="special">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-num">Capítulo 22</span>
+            <span class="chip">Prevención y seguridad</span>
+          </div>
+          <h3 class="chapter-title">Antiagregación y prevención cardiovascular</h3>
+        </div>
+        <div class="chapter-body">
+          <div class="exec-summary">
+            <p class="callout-title">Resumen ejecutivo</p>
+            <p>Las fuentes del cuaderno recogen indicaciones concretas de terapia antiagregante con aspirina en escenarios de alto riesgo trombótico (infarto agudo de miocardio con elevación del ST y prevención de preeclampsia pretérmino de alto riesgo), integrándola dentro de la valoración individualizada riesgo-beneficio del tratamiento antitrombótico.</p>
+          </div>
+
+          <ul>
+            <li><strong>Síndrome coronario agudo / IAMCEST (Harrison):</strong> la <strong>aspirina</strong> es la excepción expresa dentro de los antiinflamatorios: mientras que los AINE no aspirínicos y los glucocorticoides deben evitarse en el IAMCEST (porque alteran la cicatrización, aumentan el riesgo de rotura miocárdica, agrandan la cicatriz y elevan la resistencia vascular coronaria), la antiagregación y la reperfusión mediante ICP primaria (&le; 120 min frente a fibrinólisis) constituyen pilares terapéuticos.</li>
+            <li><strong>Prevención de preeclampsia en gestantes de alto riesgo (ESH/ESC 2024, ref. Rolnik 2017):</strong> se cita la evidencia de aspirina frente a placebo en embarazos con alto riesgo de preeclampsia pretérmino.</li>
+            <li><strong>Evaluación individualizada del beneficio de por vida (ESH 2023 / ESC 2021, ref. Jaspers 2020):</strong> la predicción del beneficio individualizado a lo largo de la vida contempla la terapia antitrombótica junto al descenso lipídico, el control de la PA y el abandono del tabaco.</li>
+          </ul>
+
+          <div class="source-scope-note">
+            <strong>Nota de alcance de las fuentes:</strong> Las pautas detalladas de doble antiagregación (duración con inhibidores P2Y12) o el debate de aspirina en prevención primaria general no figuran desarrolladas en los extractos aportados; consúltense las guías específicas de síndrome coronario y prevención antitrombótica para protocolos pos-stent.
+          </div>
+        </div>
+      </article>
+
+      <!-- ========================================================= -->
+      <!-- BLOQUE V: CONTINUIDAD ASISTENCIAL Y SÍNTESIS PRÁCTICA     -->
+      <!-- ========================================================= -->
+      <div class="part-divider">
+        <p class="part-kicker">Bloque V · Capítulos 23 a 24 + Síntesis Final</p>
+        <h2 class="part-title">Seguimiento Longitudinal, Derivación y Herramientas de Consulta Rápida</h2>
+      </div>
+
+      <!-- CAPÍTULO 23 -->
+      <article class="chapter" id="cap-23" data-cat="care">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-num">Capítulo 23</span>
+            <span class="chip">Clase I · Nivel A–C</span>
+          </div>
+          <h3 class="chapter-title">Seguimiento longitudinal y atención centrada en el paciente en AP</h3>
+        </div>
+        <div class="chapter-body">
+          <div class="exec-summary">
+            <p class="callout-title">Resumen ejecutivo</p>
+            <p>El éxito a largo plazo en Atención Primaria exige sustituir el modelo paternalista por decisiones compartidas, abordar las creencias del paciente sobre la enfermedad (Tabla 7 ESC 2024), fomentar la AMPA domiciliaria, priorizar la pastilla única y trabajar en equipos multidisciplinares con reparto de tareas.</p>
+          </div>
+
+          <ul>
+            <li><strong>Comunicación informada del diagnóstico y riesgo (Clase I C · Tabla 7 ESC 2024):</strong> explicar que la HTA suele ser asintomática pero crónica, que requiere tratamiento diario de por vida para evitar eventos graves como ictus o infarto, explorar preocupaciones sobre efectos adversos y acordar cambios conductuales realistas (teniendo en cuenta diferencias de género).</li>
+            <li><strong>Monitorización continua fuera de consulta (Clase I B–C):</strong> la AMPA permite cuantificar la respuesta terapéutica, guiar la titulación farmacológica, detectar hipotensión sintomática y mejorar la aceptación del diagnóstico y la adherencia.</li>
+            <li><strong>Monitorización analítica longitudinal:</strong> en pacientes con ERC moderada-grave diagnosticada, repetir creatinina sérica, TFGe y RAC en orina <strong>al menos una vez al año</strong> (Clase I C). Repetir LDL-c tras iniciar estatina para confirmar adherencia y eficacia (ACC/AHA 2019).</li>
+            <li><strong>Atención multidisciplinar (Clase I A):</strong> los modelos colaborativos entre medicina de familia, enfermería, farmacia comunitaria y otros profesionales —incluyendo la delegación de tareas protocolizadas— mejoran significativamente las tasas de control tensional.</li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- CAPÍTULO 24 -->
+      <article class="chapter" id="cap-24" data-cat="care">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-num">Capítulo 24</span>
+            <span class="chip">Coordinación AP–Hospital</span>
+          </div>
+          <h3 class="chapter-title">Indicaciones de derivación a Cardiología, Medicina Interna y Nefrología</h3>
+        </div>
+        <div class="chapter-body">
+          <div class="exec-summary">
+            <p class="callout-title">Resumen ejecutivo</p>
+            <p>La mayoría de los hipertensos se diagnostican y controlan íntegramente en Atención Primaria. La derivación al ámbito hospitalario se reserva para emergencias hipertensivas, sospecha de HTA secundaria compleja, HTA resistente verdadera, daño orgánico avanzado o comorbilidades que requieran procedimientos especializados.</p>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Especialidad</th>
+                  <th>Criterios de derivación basados en las guías del cuaderno</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Urgencias Hospitalarias</strong></td>
+                  <td>
+                    • PA &ge; 180/110 mmHg con sospecha o signos de emergencia hipertensiva (dolor torácico, disnea, focalidad neurológica, retinopatía grave).<br>
+                    • HTA grave en el embarazo (&ge; 160/110 mmHg), preeclampsia/eclampsia con crisis hipertensiva o edema pulmonar (hospitalización inmediata).<br>
+                    • Sospecha de IAMCEST para ICP primaria (&lt; 120 min), ictus isquémico o hemorragia cerebral aguda.
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Cardiología</strong></td>
+                  <td>
+                    • Sospecha de cardiopatía estructural, disfunción ventricular, ICFEr/ICFElr/ICFEp compleja o valvulopatía grave (p. ej., estenosis aórtica grave sintomática, insuficiencia aórtica con dilatación de raíz aórtica).<br>
+                    • Diferencia de PAS &gt; 10 mmHg entre brazos sugestiva de coartación aórtica, estenosis subclavia o patología aórtica.<br>
+                    • Fibrilación auricular sintomática candidata a control de ritmo / ablación con catéter o arritmias complejas.
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Medicina Interna / Unidad de HTA</strong></td>
+                  <td>
+                    • Adultos jóvenes (&lt; 40 años) con HTA para estudio exhaustivo de causas secundarias (hiperaldosteronismo primario, feocromocitoma/paraganglioma, displasia fibromuscular, AOS compleja).<br>
+                    • HTA resistente verdadera no controlada pese a triple terapia (evaluación de 4.ª línea y valoración multidisciplinar si se plantea denervación renal en centro de volumen medio-alto).<br>
+                    • HTA con sospecha de enfermedad arterial periférica compleja (ITB &lt; 0,80 o diferencial brazo-pierna marcado) o dislipemia grave refractaria que precise inhibidores de PCSK9.
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Nefrología</strong></td>
+                  <td>
+                    • ERC grave (categorías G4–G5; TFGe &lt; 30 ml/min/1,73 m²) o trasplante renal que requieran objetivos de PA individualizados (Clase I A).<br>
+                    • Proteinuria persistente (A3 &gt; 300 mg/g) o progresión acelerada del deterioro renal pese a bloqueo SRAA + iSGLT2 + finerenona.<br>
+                    • Sospecha de hipertensión renovascular con posible estenosis hemodinámicamente significativa confirmada.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+
+      <!-- ========================================================= -->
+      <!-- ENTREGABLE FINAL 1: ALGORITMO INTEGRAL EN AP              -->
+      <!-- ========================================================= -->
+      <section class="chapter" id="sec-algoritmo">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-num">Síntesis A1</span>
+            <span class="chip" data-status="ok">Algoritmo Integral</span>
+          </div>
+          <h3 class="chapter-title">Algoritmo integral de manejo de la HTA en Atención Primaria (ESC 2024)</h3>
+        </div>
+        <div class="diagram-card">
+          <p class="chart-title">Flujo clínico paso a paso desde el cribado oportunista hasta el control longitudinal</p>
+          <svg class="diagram-svg" viewBox="0 0 860 360" role="img" aria-label="Algoritmo integral de manejo de hipertensión arterial en Atención Primaria">
+            <!-- Step 1: Screening -->
+            <rect x="15" y="20" width="250" height="72" rx="8" fill="var(--surface-container-low)" stroke="var(--primary)" stroke-width="1.5"/>
+            <text x="28" y="44" font-family="Figtree, sans-serif" font-weight="800" font-size="12" fill="var(--on-primary-container)">1. CRIBADO EN CONSULTA (8 PASOS)</text>
+            <text x="28" y="64" font-family="Atkinson Hyperlegible, sans-serif" font-size="11.5" fill="var(--on-surface)">Adulto &ge; 18 a · 3 tomas (media 2 últimas)</text>
+            <text x="28" y="80" font-family="Atkinson Hyperlegible, sans-serif" font-size="11.5" fill="var(--on-surface)">Ambos brazos (1.ª vez) + pulso + ortostatismo</text>
+
+            <!-- Branches down -->
+            <line x1="140" y1="92" x2="140" y2="122" stroke="var(--primary)" stroke-width="2"/>
+            <line x1="140" y1="122" x2="730" y2="122" stroke="var(--primary)" stroke-width="2"/>
+            <line x1="140" y1="122" x2="140" y2="145" stroke="var(--primary)" stroke-width="2"/>
+            <line x1="420" y1="122" x2="420" y2="145" stroke="var(--primary)" stroke-width="2"/>
+            <line x1="730" y1="122" x2="730" y2="145" stroke="var(--error)" stroke-width="2"/>
+
+            <!-- Branch A: < 120/70 -->
+            <rect x="15" y="145" width="245" height="90" rx="8" fill="var(--positive-container)" stroke="var(--positive)" stroke-width="1.5"/>
+            <text x="28" y="168" font-family="Figtree, sans-serif" font-weight="800" font-size="12" fill="var(--secondary)">PA NO ELEVADA (&lt; 120/70)</text>
+            <text x="28" y="188" font-family="Atkinson Hyperlegible, sans-serif" font-size="11.5" fill="var(--on-surface)">• &lt; 40 a: recribar cada &ge; 3 años</text>
+            <text x="28" y="206" font-family="Atkinson Hyperlegible, sans-serif" font-size="11.5" fill="var(--on-surface)">• &ge; 40 a: recribar al menos anual</text>
+            <text x="28" y="224" font-family="Atkinson Hyperlegible, sans-serif" font-size="11.5" fill="var(--on-surface)">• Promover hábitos saludables</text>
+
+            <!-- Branch B: 120-139/70-89 -->
+            <rect x="285" y="145" width="280" height="90" rx="8" fill="var(--surface-container)" stroke="var(--primary)" stroke-width="1.5"/>
+            <text x="298" y="168" font-family="Figtree, sans-serif" font-weight="800" font-size="12" fill="var(--on-primary-container)">PA ELEVADA (120–139 / 70–89)</text>
+            <text x="298" y="188" font-family="Atkinson Hyperlegible, sans-serif" font-size="11.5" fill="var(--on-surface)">• Evaluar condiciones alto riesgo / SCORE2</text>
+            <text x="298" y="206" font-family="Atkinson Hyperlegible, sans-serif" font-size="11.5" fill="var(--on-surface)">• Si riesgo &ge; 10 % (o 5–&lt;10 % + mod.): AMPA/MAPA</text>
+            <text x="298" y="224" font-family="Atkinson Hyperlegible, sans-serif" font-size="11.5" fill="var(--on-surface)">• Si &ge; 130/80 + alto riesgo tras 3m dieta: fármaco</text>
+
+            <!-- Branch C: >= 140/90 -->
+            <rect x="588" y="145" width="258" height="90" rx="8" fill="var(--error-container)" stroke="var(--error)" stroke-width="1.5"/>
+            <text x="600" y="168" font-family="Figtree, sans-serif" font-weight="800" font-size="12" fill="var(--error)">HIPERTENSIÓN (&ge; 140/90)</text>
+            <text x="600" y="188" font-family="Atkinson Hyperlegible, sans-serif" font-size="11.5" fill="var(--on-surface)">• 140–159/90–99: confirmar MAPA/AMPA</text>
+            <text x="600" y="206" font-family="Atkinson Hyperlegible, sans-serif" font-size="11.5" fill="var(--on-surface)">• 160–179/100–109: confirmar en &le; 1 mes</text>
+            <text x="600" y="224" font-family="Atkinson Hyperlegible, sans-serif" font-size="11.5" fill="var(--on-error-container)">• &ge; 180/110: descartar emergencia YA</text>
+
+            <!-- Bottom Treatment & Follow-up bar -->
+            <line x1="420" y1="235" x2="420" y2="262" stroke="var(--primary)" stroke-width="2"/>
+            <line x1="730" y1="235" x2="730" y2="262" stroke="var(--error)" stroke-width="2"/>
+
+            <rect x="15" y="262" width="831" height="84" rx="8" fill="var(--background)" stroke="var(--primary)" stroke-width="2"/>
+            <text x="30" y="286" font-family="Figtree, sans-serif" font-weight="800" font-size="12.5" fill="var(--primary)">2. ESTUDIO INICIAL + TRATAMIENTO ESCALONADO + META 120–129 mmHg (SI TOLERA)</text>
+            <text x="30" y="307" font-family="Atkinson Hyperlegible, sans-serif" font-size="11.5" fill="var(--on-surface)">Estudio: Creatinina, TFGe, RAC, ECG 12 deriv. (Eco/Fondo ojo selectivos) · Estilo de vida: Na &lt; 2g, DASH/Med, ejercicio, peso, tabaco.</text>
+            <text x="30" y="326" font-family="Atkinson Hyperlegible, sans-serif" font-size="11.5" fill="var(--on-surface)">Paso 1: Dual SPC (SRAA + BCC o Diurético) → Paso 2: Triple SPC → Paso 3: + Espironolactona (o Eplerenona 50–200 mg) · Seguimiento AMPA.</text>
+          </svg>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- ENTREGABLE FINAL 2: TABLA-RESUMEN DE FÁRMACOS             -->
+      <!-- ========================================================= -->
+      <section class="chapter" id="sec-farmacos">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-num">Síntesis T1</span>
+            <span class="chip" data-status="info">Vademécum basado en fuentes</span>
+          </div>
+          <h3 class="chapter-title">Tabla-resumen de fármacos antihipertensivos y cardioprotectores</h3>
+        </div>
+
+        <div class="source-scope-note">
+          <strong>Transparencia documental:</strong> Esta tabla recoge estrictamente las clases terapéuticas, moléculas concretas, dosis citadas (p. ej., eplerenona 50–200 mg, rosuvastatina 20 mg, pravastatina 40 mg), ajustes/umbrales de TFGe, contraindicaciones e interacciones presentes en las fuentes del cuaderno. Para dosis individuales en mg no especificadas en los extractos de las guías, consulte la ficha técnica oficial de cada principio activo.
+        </div>
+
+        <div class="toolbar-row" style="margin-bottom: var(--space-md);">
+          <div class="field-group">
+            <label class="field-label" for="drug-filter">Filtrar tabla por clase, fármaco, ERC o embarazo</label>
+            <select id="drug-filter" class="select-control" onchange="filterDrugTable()">
+              <option value="all">Todas las clases y fármacos</option>
+              <option value="first">1.ª línea HTA (IECA, ARA-II, BCC-DHP, Diuréticos)</option>
+              <option value="res">HTA resistente y 2.ª/3.ª línea (ARM, BB, alfa, centrales)</option>
+              <option value="preg">Uso en embarazo y emergencias</option>
+              <option value="cardiorenal">Nefro/cardioprotección y lípidos (iSGLT2, Finerenona, Estatinas)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table id="drug-table">
+            <thead>
+              <tr>
+                <th>Clase / Fármaco citado</th>
+                <th>Indicación y pauta / dosis en fuentes</th>
+                <th>Ajuste / umbral en ERC</th>
+                <th>Contraindicaciones e interacciones clave</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-group="first">
+                <td><strong>IECA</strong><br><span class="kpi-caption">Ej. citado: Captopril</span></td>
+                <td>1.ª línea HTA en terapia combinada dual/triple (SPC) (Clase I A/B); HTA + post-IAM, ICFEr/ICFElr, prevención ictus, DM2 con nefropatía. Posología individual según ficha técnica.</td>
+                <td>Indicado en ERC con albuminuria/proteinuria (Clase IIa B) y DM2 + ERC. Vigilar creatinina y potasio sérico.</td>
+                <td><strong>Contraindicado (Clase III):</strong> Embarazo (Clase III B) y doble bloqueo combinado con ARA-II (Clase III A) por hiperpotasemia e IRA.</td>
+              </tr>
+              <tr data-group="first">
+                <td><strong>ARA-II</strong><br><span class="kpi-caption">Ej. citados: Irbesartán, Losartán, Telmisartán</span></td>
+                <td>1.ª línea HTA (alternativa equivalente a IECA o si intolerancia a IECA) en combinación dual/triple (SPC) (Clase I A/B); ralentiza progresión de microalbuminuria A2 a nefropatía; considerar en ICFEp (Clase IIb B).</td>
+                <td>Indicado en ERC diabética/no diabética con albuminuria; monitorizar TFGe y K+ periódicamente.</td>
+                <td><strong>Contraindicado (Clase III):</strong> Embarazo (Clase III B) y combinación con IECA (Clase III A).</td>
+              </tr>
+              <tr data-group="first">
+                <td><strong>BCC dihidropiridínicos</strong><br><span class="kpi-caption">Ej. citado: Nifedipino LP</span></td>
+                <td>1.ª línea HTA en terapia combinada con bloqueador SRAA (Clase I A/B); angina sintomática (Clase I A); prevención ictus (Clase I A); nifedipino LP es 1.ª línea en embarazo (Clase I C).</td>
+                <td>Útil en todo el espectro de ERC en combinación sin requerir restricción por hiperpotasemia en las fuentes.</td>
+                <td>Valorar ortostatismo en ancianos; evitar fármacos que agraven hipotensión ortostática si existe HTA supina (Clase I A).</td>
+              </tr>
+              <tr data-group="first">
+                <td><strong>Diuréticos tiazídicos y similares</strong><br><span class="kpi-caption">Citados: Clortalidona, Indapamida</span></td>
+                <td>1.ª línea HTA en combinación dual o triple con SRAA y BCC (Clase I A/B); prevención de ictus (Clase I A); combinación preferente en población negra subsahariana (Clase IIa B).</td>
+                <td>La guía subraya eficacia en combinación; vigilar electrolitos y función renal en ERC avanzada.</td>
+                <td>Precaución si hipotensión ortostática sintomática; revisar tolerabilidad metabólica/hidroelectrolítica.</td>
+              </tr>
+              <tr data-group="res">
+                <td><strong>ARM: Espironolactona / Eplerenona</strong></td>
+                <td>HTA resistente (4.º fármaco): <strong>espironolactona en dosis baja</strong> (Clase IIa B; PATHWAY-2). Si ineficaz o intolerancia: <strong>eplerenona 50–200 mg</strong> (dosis mayor que en otras indicaciones). También en ICFEr (Clase I A) e ICFEp (Clase IIb B).</td>
+                <td>Precaución y monitorización estrecha de K+ y función renal, especialmente junto a bloqueadores del SRAA.</td>
+                <td>Riesgo de hiperpotasemia al asociar con IECA/ARA-II o ahorradores de K+.</td>
+              </tr>
+              <tr data-group="res">
+                <td><strong>Betabloqueantes</strong><br><span class="kpi-caption">Citados: Bisoprolol, Labetalol (Atenolol)</span></td>
+                <td>Combinar en cualquier escalón si hay indicación: angina, post-IAM, ICFEr/ICFElr, control de frecuencia (Clase I A); opción en HTA resistente (Clase IIa B). <strong>Labetalol</strong> 1.ª línea oral/i.v. en embarazo (Clase I C).</td>
+                <td>Ajuste clínico según tolerabilidad y frecuencia cardiaca.</td>
+                <td>Evitar <strong>atenolol</strong> en embarazo (asociado a restricción del crecimiento fetal en referencias ESH/ESC). Precaución con bradicardia/bloqueos AV.</td>
+              </tr>
+              <tr data-group="res">
+                <td><strong>Otros agentes en HTA resistente</strong><br><span class="kpi-caption">Amilorida, Doxazosina, Clonidina, Hidralazina</span></td>
+                <td>Alternativas escalonadas tras espironolactona/eplerenona y betabloqueante en HTA resistente (Clase IIa B). Hidralazina i.v. es 2.ª línea en HTA grave del embarazo (Clase I C).</td>
+                <td>Monitorizar K+ con amilorida (ahorrador de potasio), especialmente con SRAA.</td>
+                <td>Riesgo de hipotensión ortostática (alfabloqueantes como doxazosina) e hiperpotasemia (amilorida).</td>
+              </tr>
+              <tr data-group="preg">
+                <td><strong>Fármacos específicos de embarazo y urgencias</strong><br><span class="kpi-caption">Metildopa, Labetalol, Nifedipino, Nicardipino, Mg, Nitroglicerina</span></td>
+                <td>Embarazo 1.ª línea: nifedipino LP, labetalol, metildopa (Clase I C). Preeclampsia con crisis: labetalol i.v. o nicardipino + magnesio (Clase I C); con edema pulmonar: infusión i.v. de nitroglicerina (Clase I C).</td>
+                <td>Valorar función renal materna en preeclampsia/eclampsia.</td>
+                <td><strong>Contraindicados en embarazo:</strong> todos los bloqueadores del SRAA (Clase III B).</td>
+              </tr>
+              <tr data-group="cardiorenal">
+                <td><strong>Inhibidores SGLT2 y Finerenona</strong></td>
+                <td><strong>iSGLT2:</strong> indicados en HTA + ERC (TFGe &gt; 20), ICFEr/ICFElr e ICFEp sintomática por beneficio pronóstico y descenso moderado de PA (Clase I A). <strong>Finerenona:</strong> frena progresión de ERC en DM2 (ESC Diabetes 2023).</td>
+                <td>iSGLT2 indicados explícitamente con <strong>TFGe &gt; 20 ml/min/1,73 m²</strong> (Clase I A).</td>
+                <td>Vigilar potasio sérico con finerenona + bloqueador SRAA; evitar pioglitazona si existe IC (ESC Diabetes).</td>
+              </tr>
+              <tr data-group="cardiorenal">
+                <td><strong>Hipolipemiantes</strong><br><span class="kpi-caption">Rosuvastatina 20 mg, Pravastatina 40 mg, iPCSK9</span></td>
+                <td><strong>Rosuvastatina 20 mg/d</strong> (JUPITER: &minus;50 % LDL-c); <strong>Pravastatina 40 mg/d</strong> (LDL &ge; 190 mg/dL); estatinas moderadas en DM 40–75 a (&minus;25 % riesgo). <strong>iPCSK9</strong> y no estatínicos en escalado de muy alto riesgo / LDL &ge; 190.</td>
+                <td>Evaluar perfil farmacocinético heterogéneo por estatina y dosis (ACC/AHA 2026).</td>
+                <td><strong>Interacciones medicamentosas</strong> específicas de cada estatina y/o dosis (ACC/AHA 2026, Tablas 7–8); beneficios superan ampliamente los riesgos.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- ENTREGABLE FINAL 3: TABLA RÁPIDA DE OBJETIVOS TENSIONALES -->
+      <!-- ========================================================= -->
+      <section class="chapter" id="sec-objetivos-pa">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-num">Síntesis T2</span>
+            <span class="chip" data-status="ok">Metas ESC 2024</span>
+          </div>
+          <h3 class="chapter-title">Tabla rápida de objetivos tensionales</h3>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Grupo clínico</th>
+                <th>Umbral de inicio farmacológico</th>
+                <th>Objetivo de PAS</th>
+                <th>Objetivo de PAD / Matiz</th>
+                <th>Clase / Nivel</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Adultos &lt; 85 años sin fragilidad moderada-grave</strong></td>
+                <td class="num-col">&ge; 140/90 mmHg (inmediato)<br>&ge; 130/80 si alto riesgo (tras 3 m dieta)</td>
+                <td class="num-col">120–129 mmHg</td>
+                <td>70–79 mmHg si PAS en meta pero PAD &ge; 80 (IIb C); o ALARA si mala tolerancia.</td>
+                <td>Clase I · A</td>
+              </tr>
+              <tr>
+                <td><strong>Diabetes mellitus</strong></td>
+                <td class="num-col">&ge; 130/80 mmHg (tras &le; 3 m estilo de vida)</td>
+                <td class="num-col">120–129 mmHg</td>
+                <td>Siempre que el tratamiento sea bien tolerado.</td>
+                <td>Clase I · A</td>
+              </tr>
+              <tr>
+                <td><strong>ERC moderada-grave (TFGe &gt; 30)</strong></td>
+                <td class="num-col">&ge; 130/80 mmHg</td>
+                <td class="num-col">120–129 mmHg</td>
+                <td>Si TFGe &le; 30 o trasplante renal: objetivos individualizados (Clase I A).</td>
+                <td>Clase I · A</td>
+              </tr>
+              <tr>
+                <td><strong>Antecedente de ictus o AIT</strong></td>
+                <td class="num-col">&ge; 130/80 mmHg</td>
+                <td class="num-col">120–129 mmHg</td>
+                <td>Iniciar antes del alta en evento agudo estabilizado (Clase I B).</td>
+                <td>Clase I · A</td>
+              </tr>
+              <tr>
+                <td><strong>Edad &ge; 85 años o hipotensión ortostática previa</strong></td>
+                <td>Individualizar inicio (considerar monoterapia)</td>
+                <td class="num-col">Laxo (p. ej., &lt; 140 mmHg)</td>
+                <td>Mantener tratamiento bien tolerado de por vida tras los 85 años (Clase I A).</td>
+                <td>Clase IIa · C</td>
+              </tr>
+              <tr>
+                <td><strong>Fragilidad moderada-grave o esperanza de vida &lt; 3 años</strong></td>
+                <td>Individualizar según tolerancia</td>
+                <td class="num-col">Laxo (p. ej., &lt; 140 mmHg)</td>
+                <td>Evitar hipotensión ortostática sintomática y caídas.</td>
+                <td>Clase IIb · C</td>
+              </tr>
+              <tr>
+                <td><strong>Embarazo (HTA crónica o gestacional)</strong></td>
+                <td class="num-col">&ge; 140/90 mmHg confirmada</td>
+                <td class="num-col">&lt; 140 mmHg</td>
+                <td>PAD &lt; 90 mmHg pero <strong>no &lt; 80 mmHg</strong>.</td>
+                <td>Clase I · B/C</td>
+              </tr>
+              <tr>
+                <td><strong>Hemorragia cerebral aguda (&lt; 6 h)</strong></td>
+                <td>Descenso inmediato controlado</td>
+                <td class="num-col">140–160 mmHg</td>
+                <td>Si PAS &ge; 220 mmHg, no bajar &gt; 70 mmHg en 1.ª hora (Clase III B).</td>
+                <td>Clase IIa · A</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- ENTREGABLE FINAL 4: TABLA RÁPIDA DE OBJETIVOS LIPÍDICOS   -->
+      <!-- ========================================================= -->
+      <section class="chapter" id="sec-objetivos-ldl">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-num">Síntesis T3</span>
+            <span class="chip" data-status="info">ESC 2021 · ACC/AHA 2019</span>
+          </div>
+          <h3 class="chapter-title">Tabla rápida de objetivos lipídicos según riesgo cardiovascular</h3>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Perfil de riesgo en las fuentes</th>
+                <th>Objetivo de LDL-c / reducción</th>
+                <th>Estrategia farmacológica citada</th>
+                <th>Fuente / Evidencia</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>DM2 de muy alto riesgo (ECVA establecida y/o DOMH grave)</strong></td>
+                <td class="num-col">&lt; 1,4 mmol/L (&lt; 55 mg/dL) y reducción &ge; 50 %</td>
+                <td>Terapia hipolipemiante intensiva escalonada; considerar iPCSK9 si necesario.</td>
+                <td>ESC 2021 (Clase I · A)</td>
+              </tr>
+              <tr>
+                <td><strong>Prevención primaria con riesgo ASCVD a 10 a &ge; 20 % o deseo de reducción máxima</strong></td>
+                <td class="num-col">Reducción de LDL-c &ge; 50 %</td>
+                <td>Estatina de alta intensidad (p. ej., rosuvastatina 20 mg/d en JUPITER logró mediana &minus;50 %).</td>
+                <td>ACC/AHA 2019 (JUPITER / USPSTF)</td>
+              </tr>
+              <tr>
+                <td><strong>Diabetes mellitus (40–75 años) en prevención primaria</strong></td>
+                <td>Reducción significativa de eventos (&minus;25 % en metaanálisis)</td>
+                <td>Estatina de intensidad moderada indicada en DM1 y DM2 (40–75 años).</td>
+                <td>ACC/AHA 2019</td>
+              </tr>
+              <tr>
+                <td><strong>Hipercolesterolemia primaria grave (LDL-c &ge; 190 mg/dL [&ge; 4,9 mmol/L])</strong></td>
+                <td>Máxima reducción factible de LDL-c</td>
+                <td>Estatina a máxima dosis tolerada (pravastatina 40 mg/d demostró &minus;IAM y muerte CV); considerar no estatínicos.</td>
+                <td>ACC/AHA 2019</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- ENTREGABLE FINAL 5: GUÍA DE BOLSILLO INTERACTIVA          -->
+      <!-- ========================================================= -->
+      <section class="chapter" id="sec-bolsillo">
+        <div class="chapter-header">
+          <div class="chapter-meta">
+            <span class="chapter-num">Síntesis GB</span>
+            <span class="chip" data-status="ok">Consulta de 60 segundos</span>
+          </div>
+          <h3 class="chapter-title">Guía de bolsillo de consulta rápida en Atención Primaria</h3>
+        </div>
+
+        <div class="tool-panel">
+          <div class="tool-header">
+            <h4 class="tool-title">Checklist clínico interactivo de primera visita y seguimiento (se guarda en la sesión)</h4>
+            <button type="button" class="btn btn-outline" id="reset-checklist-btn" onclick="resetPocketChecklist(this)">Reiniciar checklist</button>
+          </div>
+          <p id="checklist-progress" class="kpi-caption" style="margin-bottom: var(--space-md);">0 de 8 comprobaciones completadas.</p>
+          <div class="checklist-grid">
+            <label class="check-item"><input type="checkbox" class="pocket-chk" data-id="c1" onchange="savePocketChecklist()"><span><strong>1. Técnica en consulta:</strong> 5 min reposo, manguito adaptado (75–100 % × 35–50 %), 3 tomas (media 2.ª y 3.ª).</span></label>
+            <label class="check-item"><input type="checkbox" class="pocket-chk" data-id="c2" onchange="savePocketChecklist()"><span><strong>2. Ambos brazos + pulso + ortostatismo:</strong> diferenciar &gt; 10 mmHg entre brazos, palpar pulso (FA) y PA al 1–3 min de pie.</span></label>
+            <label class="check-item"><input type="checkbox" class="pocket-chk" data-id="c3" onchange="savePocketChecklist()"><span><strong>3. Confirmación fuera de consulta:</strong> AMPA (&ge; 135/85) o MAPA (24 h &ge; 130/80, día &ge; 135/85, noche &ge; 120/70).</span></label>
+            <label class="check-item"><input type="checkbox" class="pocket-chk" data-id="c4" onchange="savePocketChecklist()"><span><strong>4. Estratificación:</strong> DM, ERC, ECV, DOMH, HF o SCORE2/SCORE2-OP (&ge; 10 % alto riesgo).</span></label>
+            <label class="check-item"><input type="checkbox" class="pocket-chk" data-id="c5" onchange="savePocketChecklist()"><span><strong>5. Analítica y ECG obligatorios:</strong> Creatinina, TFGe, RAC en orina + ECG 12 derivaciones (Sokolow/Cornell).</span></label>
+            <label class="check-item"><input type="checkbox" class="pocket-chk" data-id="c6" onchange="savePocketChecklist()"><span><strong>6. Estilo de vida prescrito:</strong> Na ~2 g/d (5 g sal), K+, dieta DASH/Med, &ge; 150 min/sem ejercicio, IMC 20–25, 0 tabaco.</span></label>
+            <label class="check-item"><input type="checkbox" class="pocket-chk" data-id="c7" onchange="savePocketChecklist()"><span><strong>7. Inicio dual en pastilla única:</strong> SRAA + BCC o Diurético (sin mezclar IECA + ARA-II; sin SRAA en embarazo).</span></label>
+            <label class="check-item"><input type="checkbox" class="pocket-chk" data-id="c8" onchange="savePocketChecklist()"><span><strong>8. Meta 120–129 mmHg y control lipídico:</strong> comprobar tolerancia y objetivo LDL-c (&lt; 55 mg/dL si DM2 muy alto riesgo).</span></label>
+          </div>
+        </div>
+
+        <div class="callout-grid">
+          <div class="pearl-box">
+            <p class="callout-title">Reglas de oro de bolsillo</p>
+            <ul>
+              <li><strong>Cifras mágicas PA:</strong> &lt; 120/70 no elevada · 120–139/70–89 elevada · &ge; 140/90 HTA · &ge; 180/110 descartar emergencia.</li>
+              <li><strong>Meta universal tratada:</strong> PAS 120–129 mmHg (si tolera) · &lt; 140 mmHg si &ge; 85 años, frágil o hipotensión ortostática.</li>
+              <li><strong>Escalera en 3 pasos:</strong> 1) Dual SPC (SRAA+BCC/Diur) &rarr; 2) Triple SPC &rarr; 3) + Espironolactona (o Eplerenona 50–200 mg).</li>
+              <li><strong>Triada nefroprotectora DM2+ERC:</strong> SRAA + iSGLT2 (TFGe &gt; 20) + Finerenona.</li>
+            </ul>
+          </div>
+          <div class="alert-box">
+            <p class="callout-title">Prohibiciones absolutas (Clase III)</p>
+            <ul>
+              <li>NO asociar IECA + ARA-II (Clase III A).</li>
+              <li>NO usar SRAA en embarazo (Clase III B); usar labetalol, nifedipino LP o metildopa.</li>
+              <li>NO bajar PAS &gt; 70 mmHg en la 1.ª hora en hemorragia cerebral con PAS &ge; 220 (Clase III B).</li>
+              <li>NO denervación renal si TFGe &lt; 40 o 1.ª línea (Clase III C), ni angioplastia sin estenosis significativa (Clase III A).</li>
+              <li>NO AINE (salvo aspirina) ni corticoides en IAMCEST (Harrison).</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <footer class="guide-footer">
+    <div class="footer-inner">
+      <p><strong>Fuentes del cuaderno utilizadas exclusivamente en esta guía:</strong> 2024 ESC Guidelines for the management of elevated blood pressure and hypertension (Ehrica / Sociedad Española de Cardiología / European comparison 2024); 2023 ESH Guidelines for the management of arterial hypertension; 2023 ESC Guidelines for the management of cardiovascular disease in patients with diabetes; 2021 ESC Guidelines on cardiovascular disease prevention in clinical practice y análisis metodológico SciELO SCORE2/SCORE2-OP; 2019 ACC/AHA Guideline on the Primary Prevention of Cardiovascular Disease; 2026 ACC/AHA Guideline on the Management of Dyslipidemia; 2024 ESC Fibrilación Auricular; 2025 ESC/EACTS Valvulopatías; 2022 ACC/AHA/HFSA Insuficiencia Cardiaca; Principios de Medicina Interna de Harrison (Diagnóstico y Enfermedad Vascular Coronaria/Periférica); Electrocardiografía Práctica de Wagner/Strauss/Marriott (12.ª ed.).</p>
+    </div>
+  </footer>
+
+</div>
+
+<api-shim></api-shim>
+<script>
+  const APP_STATE_DEFAULT = {
+    checklist: {}
+  };
+  let currentAppState = { checklist: {} };
+  let activeCategory = 'all';
+
+  function getCssToken(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  /* ========================================================= */
+  /* CHAPTER FILTERING & SEARCH                                */
+  /* ========================================================= */
+  function setCategoryFilter(cat, btn) {
+    activeCategory = cat;
+    const pills = document.querySelectorAll('.filter-pills .btn-pill');
+    pills.forEach(function(p) { p.classList.remove('is-selected'); });
+    if (btn) btn.classList.add('is-selected');
+    filterChapters();
+  }
+
+  function filterChapters() {
+    const input = document.getElementById('search-guide');
+    const query = input ? input.value.trim().toLowerCase() : '';
+    const chapters = document.querySelectorAll('article.chapter');
+    let visibleCount = 0;
+
+    chapters.forEach(function(ch) {
+      const cat = ch.getAttribute('data-cat') || 'all';
+      const text = ch.textContent.toLowerCase();
+      const matchesCat = activeCategory === 'all' || cat === activeCategory;
+      const matchesQuery = !query || text.indexOf(query) !== -1;
+      if (matchesCat && matchesQuery) {
+        ch.classList.remove('is-filtered-out');
+        visibleCount += 1;
+      } else {
+        ch.classList.add('is-filtered-out');
+      }
+    });
+
+    const statusEl = document.getElementById('filter-status');
+    if (statusEl) {
+      if (visibleCount === chapters.length && !query && activeCategory === 'all') {
+        statusEl.textContent = `Mostrando los 24 capítulos completos y las herramientas de síntesis clínica.`;
+      } else {
+        statusEl.textContent = `Mostrando ${visibleCount} de ${chapters.length} capítulos según el filtro aplicado.`;
+      }
+    }
+  }
+
+  function resetChapterFilter() {
+    const input = document.getElementById('search-guide');
+    if (input) input.value = '';
+    const firstPill = document.querySelector('.filter-pills .btn-pill[data-cat="all"]');
+    setCategoryFilter('all', firstPill);
+  }
+
+  /* ========================================================= */
+  /* TOOL 1: BP CLASSIFIER & DIAGNOSTIC/TREATMENT DECIDER      */
+  /* ========================================================= */
+  function updateBpTool() {
+    const sysEl = document.getElementById('bp-sys');
+    const diaEl = document.getElementById('bp-dia');
+    const methodEl = document.getElementById('bp-method');
+    const ageEl = document.getElementById('bp-age');
+    const ctxEl = document.getElementById('bp-risk-ctx');
+    const outEl = document.getElementById('bp-tool-output');
+    const markerEl = document.getElementById('bp-marker');
+    if (!sysEl || !diaEl || !methodEl || !ageEl || !ctxEl || !outEl) return;
+
+    const sys = Number(sysEl.value) || 0;
+    const dia = Number(diaEl.value) || 0;
+    const method = methodEl.value;
+    const age = Number(ageEl.value) || 50;
+    const ctx = ctxEl.value;
+
+    // Position marker along 80–200 mmHg visual band
+    if (markerEl) {
+      const clamped = Math.max(80, Math.min(200, sys));
+      const pct = ((clamped - 80) / 120) * 100;
+      markerEl.style.left = `${pct.toFixed(1)}%`;
+    }
+
+    let category = '';
+    let status = 'info';
+    let diagnosticStep = '';
+    let txPlan = '';
+
+    if (method === 'office') {
+      if (sys >= 180 || dia >= 110) {
+        category = `Hipertensión grave (&ge; 180/110 mmHg)`;
+        status = 'alert';
+        diagnosticStep = `Evaluación de emergencia inmediata (Clase I C): descartar daño agudo de órgano diana y realizar oftalmoscopia.`;
+      } else if (sys >= 160 || dia >= 100) {
+        category = `Hipertensión (160–179 / 100–109 mmHg)`;
+        status = 'watch';
+        diagnosticStep = `Confirmar el diagnóstico lo antes posible (&le; 1 mes), preferiblemente mediante AMPA o MAPA (Clase I C).`;
+      } else if (sys >= 140 || dia >= 90) {
+        category = `Hipertensión confirmable (&ge; 140/90 mmHg)`;
+        status = 'watch';
+        diagnosticStep = `Confirmar mediante MAPA y/o AMPA fuera de consulta; si no es viable, repetir medición estandarizada en más de una visita (Clase I B).`;
+      } else if ((sys >= 120 && sys <= 139) || (dia >= 70 && dia <= 89)) {
+        category = `PA elevada (120–139 / 70–89 mmHg)`;
+        status = 'info';
+        if (ctx === 'high_score' || ctx === 'high_cond') {
+          diagnosticStep = `Paciente con riesgo CV aumentado: confirmar la PA fuera de consulta mediante MAPA o AMPA (Clase I B).`;
+        } else {
+          diagnosticStep = `Estratificar riesgo con SCORE2/SCORE2-OP (si 40–89 años) y buscar modificadores/DOMH; cribado oportunista anual.`;
+        }
+      } else {
+        category = `PA no elevada (&lt; 120/70 mmHg)`;
+        status = 'ok';
+        diagnosticStep = age >= 40
+          ? `Adulto &ge; 40 años: repetir cribado oportunista al menos 1 vez al año (Clase IIa).`
+          : `Adulto &lt; 40 años: repetir cribado oportunista al menos cada 3 años (Clase IIa).`;
+      }
+    } else if (method === 'ampa') {
+      if (sys >= 135 || dia >= 85) {
+        category = `Hipertensión confirmada por AMPA (&ge; 135/85 mmHg)`;
+        status = 'watch';
+        diagnosticStep = `Equivalente a PA &ge; 140/90 mmHg en consulta. Iniciar estudio inicial (TFGe, RAC, ECG 12 derivaciones).`;
+      } else if ((sys >= 120 && sys <= 134) || (dia >= 70 && dia <= 84)) {
+        category = `PA elevada confirmada por AMPA (120–134 / 70–84 mmHg)`;
+        status = 'info';
+        diagnosticStep = `Umbral idéntico a consulta en su límite inferior (120/70 mmHg). Valorar riesgo CV global.`;
+      } else {
+        category = `PA no elevada en AMPA (&lt; 120/70 mmHg)`;
+        status = 'ok';
+        diagnosticStep = `Si la PA en consulta fue alta, sospeche efecto de bata blanca.`;
+      }
+    } else {
+      const thresholds = {
+        mapa24: { s: 130, d: 80, label: `MAPA 24 h (&ge; 130/80 mmHg)` },
+        mapaday: { s: 135, d: 85, label: `MAPA diurna (&ge; 135/85 mmHg)` },
+        mapanight: { s: 120, d: 70, label: `MAPA nocturna (&ge; 120/70 mmHg)` }
+      }[method];
+      if (sys >= thresholds.s || dia >= thresholds.d) {
+        category = `Hipertensión confirmada por ${thresholds.label}`;
+        status = 'watch';
+        diagnosticStep = `Verificar calidad de registro (&ge; 70 % lecturas válidas y diario de sueño).`;
+      } else {
+        category = `Por debajo del umbral diagnóstico de HTA en ${thresholds.label}`;
+        status = 'ok';
+        diagnosticStep = `Evaluar PA diurna, nocturna y de 24 h conjuntamente para descartar HTA nocturna aislada.`;
+      }
+    }
+
+    const targetText = (ctx === 'frail' || age >= 85)
+      ? `Objetivo personalizado más laxo (p. ej., PAS &lt; 140 mmHg, Clase IIa/IIb C) y valorar monoterapia prudente.`
+      : `Objetivo terapéutico general: PAS <strong>120–129 mmHg</strong> si se tolera bien (Clase I A; ALARA si mala tolerancia).`;
+
+    if (sys >= 140 || dia >= 90 || (method === 'ampa' && (sys >= 135 || dia >= 85))) {
+      txPlan = `<strong>Manejo:</strong> Estilo de vida + inicio inmediato de tratamiento farmacológico (preferiblemente combinación dual en pastilla única: SRAA + BCC o diurético, Clase I A/B). ${targetText}`;
+    } else if (sys >= 130 || dia >= 80) {
+      if (ctx === 'high_score' || ctx === 'high_cond') {
+        txPlan = `<strong>Manejo:</strong> Alto riesgo CV con PA &ge; 130/80 mmHg: tras un máximo de 3 meses de intervención en el estilo de vida, iniciar fármaco antihipertensivo (Clase I A). ${targetText}`;
+      } else {
+        txPlan = `<strong>Manejo:</strong> Riesgo bajo/moderado (&lt; 10 %): optimizar cambios en el estilo de vida (Clase I B) y reevaluar riesgo.`;
+      }
+    } else {
+      txPlan = `<strong>Manejo:</strong> Mantener hábitos cardiosaludables; no está indicado iniciar tratamiento farmacológico antihipertensivo solo por cifra tensional.`;
+    }
+
+    outEl.setAttribute('data-status', status);
+    outEl.innerHTML = `
+      <p style="margin: 0 0 var(--space-xs);"><strong>Categoría:</strong> ${category}</p>
+      <p style="margin: 0 0 var(--space-xs);"><strong>Conducta diagnóstica:</strong> ${diagnosticStep}</p>
+      <p style="margin: 0;">${txPlan}</p>
+    `;
+  }
+
+  /* ========================================================= */
+  /* TOOL 2: SCORE2 / RISK STRATIFICATION SIMULATOR            */
+  /* ========================================================= */
+  function syncRiskSlider(val) {
+    const numEl = document.getElementById('risk-score-num');
+    const lblEl = document.getElementById('risk-score-readout');
+    if (numEl) numEl.value = val;
+    if (lblEl) lblEl.textContent = val;
+    updateRiskTool();
+  }
+
+  function syncRiskNumber(val) {
+    const clamped = Math.max(0, Math.min(30, Number(val) || 0));
+    const sliderEl = document.getElementById('risk-score-val');
+    const lblEl = document.getElementById('risk-score-readout');
+    if (sliderEl) sliderEl.value = clamped;
+    if (lblEl) lblEl.textContent = clamped;
+    updateRiskTool();
+  }
+
+  function updateRiskTool() {
+    const ageEl = document.getElementById('risk-age-grp');
+    const directEl = document.getElementById('risk-direct');
+    const scoreEl = document.getElementById('risk-score-num');
+    const modEl = document.getElementById('risk-mod');
+    const outEl = document.getElementById('risk-tool-output');
+    if (!ageEl || !directEl || !scoreEl || !modEl || !outEl) return;
+
+    const ageGrp = ageEl.value;
+    const direct = directEl.value;
+    const score = Number(scoreEl.value) || 0;
+    const hasMod = modEl.value === 'yes';
+
+    let tier = '';
+    let status = 'info';
+    let bpAction = '';
+    let lipidAction = '';
+
+    if (direct === 'ascvd' || direct === 'dm_very_high') {
+      tier = `Riesgo Muy Alto / Riesgo Aumentado Directo (sin necesidad de SCORE2)`;
+      status = 'alert';
+      bpAction = `Confirmar PA fuera de consulta si está en 120–139/70–89 mmHg; si &ge; 130/80 mmHg tras &le; 3 m de dieta, iniciar fármacos hacia meta PAS 120–129 mmHg (Clase I A).`;
+      lipidAction = direct === 'dm_very_high'
+        ? `DM2 de muy alto riesgo (ESC 2021, Clase I A): terapia hipolipemiante intensiva para lograr <strong>reducción &ge; 50 % y LDL-c &lt; 1,4 mmol/L (55 mg/dL)</strong>.`
+        : `ECVA establecida: prevención secundaria intensiva con estatina de alta intensidad (&ge; 50 % descenso LDL-c) y control estricto de factores.`;
+    } else if (direct === 'ckd_mod_sev' || direct === 'dm_no_tod' || direct === 'fh_190') {
+      tier = `Riesgo Aumentado Directo por Condición Clínica (ESC 2024 Clase I B)`;
+      status = 'watch';
+      bpAction = `Si PA &ge; 130/80 mmHg confirmada tras máx. 3 m de estilo de vida, iniciar antihipertensivos hacia meta PAS 120–129 mmHg (en ERC si TFGe &gt; 30).`;
+      if (direct === 'dm_no_tod') {
+        lipidAction = `En DM de 40–75 años: indicada al menos <strong>estatina de intensidad moderada</strong> (&minus;25 % riesgo ASCVD, ACC/AHA 2019); intensificar según riesgo global.`;
+      } else if (direct === 'fh_190') {
+        lipidAction = `En LDL-c &ge; 190 mg/dL: indicar <strong>estatina a máxima dosis tolerada</strong> y valorar terapia no estatínica (ACC/AHA 2019).`;
+      } else {
+        lipidAction = `ERC moderada-grave: considerar iSGLT2 si TFGe &gt; 20 (Clase I A) y SRAA si albuminuria; evaluar perfil lipídico en riesgo alto/muy alto.`;
+      }
+    } else if (ageGrp === 'under40') {
+      tier = `Menor de 40 años (SCORE2 no aplicable; evaluar DOMH y causas secundarias)`;
+      status = 'info';
+      bpAction = `Si PA elevada (120–139/70–89), buscar DOMH (ECG, RAC, TFGe) para decidir inicio; si HTA confirmada (&ge; 140/90), cribado exhaustivo de HTA secundaria (Clase I B).`;
+      lipidAction = `Evaluar antecedentes familiares y descartar hipercolesterolemia primaria grave (LDL-c &ge; 190 mg/dL).`;
+    } else {
+      if (score >= 10) {
+        tier = `Riesgo Aumentado por ${ageGrp === '70+' ? 'SCORE2-OP' : 'SCORE2'} &ge; 10 % (ESC 2024 Clase I B)`;
+        status = 'watch';
+        bpAction = `Con PA elevada &ge; 130/80 mmHg tras 3 meses de estilo de vida, iniciar fármaco antihipertensivo (Clase I A).`;
+        lipidAction = score >= 20
+          ? `Con riesgo &ge; 20 % (ACC/AHA 2019), estatina de alta intensidad para reducir LDL-c &ge; 50 %.`
+          : `Valorar terapia hipolipemiante según umbrales específicos por edad de SCORE2/SCORE2-OP.`;
+      } else if (score >= 5 && hasMod) {
+        tier = `Riesgo Reclasificado (SCORE2 5–&lt;10 % + modificadores/DOMH positivos)`;
+        status = 'watch';
+        bpAction = `Confirmar PA fuera de consulta (AMPA/MAPA) y valorar tratamiento farmacológico si PA &ge; 130/80 mmHg tras dieta.`;
+        lipidAction = `Los modificadores (p. ej. placa carotídea &gt; 1,5 mm o CAC) respaldan intensificar prevención primaria.`;
+      } else {
+        tier = `Riesgo Bajo / Moderado (${score} % a 10 años)`;
+        status = 'ok';
+        bpAction = `En PA elevada (120–139/70–89 mmHg): optimizar cambios en el estilo de vida (Clase I B) sin fármacos de entrada.`;
+        lipidAction = `Promover dieta cardiosaludable (&lt; 10 % grasas saturadas) y control periódico.`;
+      }
+    }
+
+    outEl.setAttribute('data-status', status);
+    outEl.innerHTML = `
+      <p style="margin: 0 0 var(--space-xs);"><strong>Clasificación:</strong> ${tier}</p>
+      <p style="margin: 0 0 var(--space-xs);"><strong>Decisión en PA:</strong> ${bpAction}</p>
+      <p style="margin: 0;"><strong>Enfoque lipídico / cardiorrenal:</strong> ${lipidAction}</p>
+    `;
+  }
+
+  /* ========================================================= */
+  /* TOOL 3: ABI & INTER-ARM DIFFERENTIAL CALCULATOR           */
+  /* ========================================================= */
+  function updateAbiTool() {
+    const ar = Number(document.getElementById('abi-arm-r')?.value) || 0;
+    const al = Number(document.getElementById('abi-arm-l')?.value) || 0;
+    const lr = Number(document.getElementById('abi-leg-r')?.value) || 0;
+    const ll = Number(document.getElementById('abi-leg-l')?.value) || 0;
+    const outEl = document.getElementById('abi-tool-output');
+    if (!outEl) return;
+
+    const maxArm = Math.max(ar, al);
+    const diffArm = Math.abs(ar - al);
+    if (maxArm <= 0) {
+      outEl.innerHTML = `<p>Introduzca valores válidos de PAS braquial.</p>`;
+      return;
+    }
+    const abiR = lr / maxArm;
+    const abiL = ll / maxArm;
+    const minAbi = Math.min(abiR, abiL);
+    const maxAbi = Math.max(abiR, abiL);
+
+    function interpAbi(val) {
+      if (val < 0.80) return `EAP confirmada (&lt; 0,80, independiente de síntomas)`;
+      if (val < 0.90) return `Sugestivo de isquemia / LEAD (&lt; 0,90)`;
+      if (val <= 1.40) return `Normal (0,90–1,40)`;
+      return `Arterias poco compresibles / calcinosis medial (&gt; 1,40)`;
+    }
+
+    let status = 'ok';
+    if (diffArm > 10 || minAbi < 0.90 || maxAbi > 1.40) status = 'watch';
+    if (minAbi < 0.80 || diffArm > 20) status = 'alert';
+
+    const armMsg = diffArm > 10
+      ? `<strong>Alerta interbraquial (${diffArm} mmHg &gt; 10 mmHg):</strong> sospechar estenosis subclavia, coartación aórtica, estenosis aórtica supravalvular o disección aórtica; usar el brazo de lectura más alta (${maxArm} mmHg) para futuras tomas (Clase I B).`
+      : `Diferencia interbraquial normal (${diffArm} mmHg &le; 10 mmHg). Brazo de referencia: ${maxArm} mmHg.`;
+
+    outEl.setAttribute('data-status', status);
+    outEl.innerHTML = `
+      <p style="margin: 0 0 var(--space-xs);">${armMsg}</p>
+      <p style="margin: 0 0 var(--space-xs);"><strong>ITB Derecho:</strong> ${abiR.toFixed(2)} &rarr; ${interpAbi(abiR)}</p>
+      <p style="margin: 0;"><strong>ITB Izquierdo:</strong> ${abiL.toFixed(2)} &rarr; ${interpAbi(abiL)}</p>
+    `;
+  }
+
+  /* ========================================================= */
+  /* TOOL 4: STEPPED THERAPY SIMULATOR                         */
+  /* ========================================================= */
+  function updateTxSimulator() {
+    const sel = document.getElementById('tx-profile');
+    const out = document.getElementById('tx-sim-output');
+    if (!sel || !out) return;
+
+    const plans = {
+      general: {
+        status: 'ok',
+        title: `HTA confirmada (&ge; 140/90 mmHg) sin comorbilidad específica`,
+        body: `<strong>Paso 1 (Clase I B):</strong> Combinación dual en pastilla única (SPC) de <strong>SRAA (IECA o ARA-II) + BCC-DHP o Diurético tiazídico/similar</strong>.<br><strong>Paso 2 (Clase I B):</strong> Triple terapia en SPC: <strong>SRAA + BCC-DHP + Diurético tiazídico/similar</strong>.<br><strong>Meta:</strong> PAS 120–129 mmHg si tolera (Clase I A).`
+      },
+      elevated_high: {
+        status: 'info',
+        title: `PA elevada (130–139/80–89 mmHg) con alto riesgo CV`,
+        body: `<strong>Paso 1 (Clase I A):</strong> Optimizar estilo de vida hasta 3 meses; si persiste &ge; 130/80, iniciar farmacoterapia (excepción donde puede iniciarse monoterapia antes de combinar).<br><strong>Meta:</strong> PAS 120–129 mmHg si tolera.`
+      },
+      diabetes: {
+        status: 'ok',
+        title: `Diabetes mellitus con PA &ge; 130/80 mmHg`,
+        body: `<strong>Inicio (Clase I A):</strong> Tras máx. 3 meses de dieta/ejercicio si PA &ge; 130/80, iniciar SRAA (IECA como captopril o ARA-II como irbesartán/losartán/telmisartán en nefropatía) + BCC o diurético.<br><strong>Nefroprotección DM2+ERC:</strong> asociar <strong>iSGLT2</strong> y <strong>finerenona</strong>. Evitar doble bloqueo SRAA. Meta PAS <strong>120–129 mmHg</strong>.`
+      },
+      ckd: {
+        status: 'watch',
+        title: `Enfermedad renal crónica moderada-grave`,
+        body: `<strong>Inicio (Clase I A):</strong> Con PA &ge; 130/80 mmHg, estilo de vida + bloqueador SRAA (preferente si albuminuria/proteinuria, Clase IIa B) + BCC/diurético.<br><strong>iSGLT2 (Clase I A):</strong> añadir si <strong>TFGe &gt; 20 ml/min/1,73 m²</strong>.<br><strong>Meta:</strong> PAS <strong>120–129 mmHg si TFGe &gt; 30</strong>; individualizar si TFGe &le; 30 o trasplante.`
+      },
+      hfref: {
+        status: 'ok',
+        title: `Insuficiencia cardiaca con FE reducida / ligeramente reducida`,
+        body: `<strong>Esquema pronóstico (Clase I A):</strong> <strong>IECA (o ARA-II) o INRA + Betabloqueante + ARM + iSGLT2</strong>.<br>Evitar pioglitazona (si DM2 concomitante) y AINE.`
+      },
+      hfpef: {
+        status: 'ok',
+        title: `Insuficiencia cardiaca con FE conservada sintomática`,
+        body: `<strong>Pilar básico (Clase I A):</strong> <strong>Inhibidores de SGLT2</strong> (mejoran resultados y reducen moderadamente la PA).<br><strong>Si PA por encima del objetivo (Clase IIb B):</strong> considerar <strong>ARA-II y/o ARM</strong> para reducir hospitalizaciones y PA.`
+      },
+      cad: {
+        status: 'ok',
+        title: `Cardiopatía isquémica (post-IAM o angina sintomática)`,
+        body: `<strong>Post-IAM (Clase I A):</strong> Betabloqueante + bloqueador del SRAA.<br><strong>Angina sintomática (Clase I A):</strong> Betabloqueante y/o BCC.<br><strong>Recordatorio IAMCEST:</strong> aspirina indicada; evitar glucocorticoides y otros AINE (Harrison).`
+      },
+      stroke: {
+        status: 'ok',
+        title: `Prevención secundaria tras ictus o AIT`,
+        body: `<strong>Combinación preferente (Clase I A):</strong> Bloqueador del SRAA + BCC o diurético similar a tiazidas (clortalidona/indapamida).<br><strong>Meta:</strong> 120–129 mmHg si PA &ge; 130/80 y buena tolerancia.`
+      },
+      pregnancy: {
+        status: 'alert',
+        title: `Embarazo (HTA crónica o gestacional)`,
+        body: `<strong>1.ª línea (Clase I C):</strong> <strong>Nifedipino LP</strong>, <strong>labetalol</strong> o <strong>metildopa</strong>.<br><strong>Prohibido (Clase III B):</strong> bloqueadores del SRAA (IECA/ARA-II). Evitar atenolol.<br><strong>Meta:</strong> &lt; 140/90 mmHg sin bajar PAD &lt; 80 mmHg (Clase I C).`
+      },
+      elderly_frail: {
+        status: 'watch',
+        title: `Anciano &ge; 85 años, fragilidad moderada-grave u ortostatismo`,
+        body: `<strong>Inicio prudente (Clase I B):</strong> excepción a la terapia dual inicial obligatoria; valorar monoterapia y descartar hipotensión ortostática (1 y 3 min).<br><strong>Meta:</strong> laxo personalizado (p. ej., &lt; 140 mmHg, Clase IIa/IIb C). Si HTA supina + ortostatismo, cambiar fármacos agravantes en vez de reducir intensidad global (Clase I A).`
+      },
+      resistant: {
+        status: 'alert',
+        title: `HTA resistente (no controlada con 3 fármacos)`,
+        body: `<strong>1)</strong> Confirmar adherencia y MAPA/AMPA (excluir pseudorresistencia).<br><strong>2) 4.º fármaco (Clase IIa B):</strong> añadir <strong>espironolactona dosis baja</strong>.<br><strong>3) Alternativas (Clase IIa B):</strong> <strong>eplerenona (50–200 mg)</strong>, betabloqueante (bisoprolol), clonidina, doxazosina, hidralazina o amilorida.<br><strong>4)</strong> Denervación renal solo en centros expertos si TFGe &ge; 40 y HTA primaria (Clase IIb B).`
+      }
+    };
+
+    const p = plans[sel.value] || plans.general;
+    out.setAttribute('data-status', p.status);
+    out.innerHTML = `<p style="margin: 0 0 var(--space-xs);"><strong>${p.title}</strong></p><p style="margin: 0;">${p.body}</p>`;
+  }
+
+  /* ========================================================= */
+  /* DRUG TABLE FILTER                                         */
+  /* ========================================================= */
+  function filterDrugTable() {
+    const sel = document.getElementById('drug-filter');
+    const table = document.getElementById('drug-table');
+    if (!sel || !table) return;
+    const val = sel.value;
+    const rows = table.querySelectorAll('tbody tr');
+    rows.forEach(function(r) {
+      const grp = r.getAttribute('data-group');
+      r.style.display = (val === 'all' || grp === val) ? '' : 'none';
+    });
+  }
+
+  /* ========================================================= */
+  /* POCKET CHECKLIST & STATE PERSISTENCE                      */
+  /* ========================================================= */
+  function updateChecklistProgress() {
+    const chks = document.querySelectorAll('.pocket-chk');
+    let checked = 0;
+    chks.forEach(function(c) { if (c.checked) checked += 1; });
+    const prog = document.getElementById('checklist-progress');
+    if (prog) {
+      prog.textContent = `${checked} de ${chks.length} comprobaciones completadas.`;
+    }
+  }
+
+  async function savePocketChecklist() {
+    const chks = document.querySelectorAll('.pocket-chk');
+    const map = {};
+    chks.forEach(function(c) {
+      const id = c.getAttribute('data-id');
+      if (id) map[id] = Boolean(c.checked);
+    });
+    currentAppState.checklist = map;
+    updateChecklistProgress();
+    if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+      try {
+        await window.notebookAppApi.setAppState(currentAppState);
+      } catch (err) {
+        console.warn('State save skipped:', err);
+      }
+    }
+  }
+
+  async function resetPocketChecklist(btn) {
+    if (btn && btn.dataset.armed !== 'true') {
+      btn.dataset.armed = 'true';
+      btn.textContent = `Confirmar reinicio`;
+      return;
+    }
+    if (btn) {
+      btn.dataset.armed = 'false';
+      btn.textContent = `Reiniciar checklist`;
+    }
+    const chks = document.querySelectorAll('.pocket-chk');
+    chks.forEach(function(c) { c.checked = false; });
+    await savePocketChecklist();
+  }
+
+  function applyLoadedState(state) {
+    if (!state || typeof state !== 'object') return;
+    const map = state.checklist || {};
+    currentAppState.checklist = map;
+    const chks = document.querySelectorAll('.pocket-chk');
+    chks.forEach(function(c) {
+      const id = c.getAttribute('data-id');
+      if (id && Object.prototype.hasOwnProperty.call(map, id)) {
+        c.checked = Boolean(map[id]);
+      }
+    });
+    updateChecklistProgress();
+  }
+
+  /* ========================================================= */
+  /* CHARTS (Chart.js)                                         */
+  /* ========================================================= */
+  function initCharts() {
+    if (typeof Chart === 'undefined') return;
+    const c1 = getCssToken('--data-1');
+    const c2 = getCssToken('--data-2');
+    const c3 = getCssToken('--data-3');
+    const c4 = getCssToken('--data-4');
+    const cGrid = getCssToken('--outline-variant');
+    const cText = getCssToken('--on-surface-variant');
+    const fontLabel = getCssToken('--font-label');
+
+    const ctxLife = document.getElementById('chart-bp-lifecycle');
+    if (ctxLife) {
+      new Chart(ctxLife, {
+        type: 'line',
+        data: {
+          labels: [`25 años`, `35 años`, `45 años`, `55 años`, `65 años`, `75 años`, `85 años`],
+          datasets: [
+            {
+              label: `PAS (ascenso progresivo continuo)`,
+              data: [116, 120, 126, 134, 142, 148, 152],
+              borderColor: c1,
+              backgroundColor: c1,
+              borderWidth: 2.5,
+              tension: 0.3,
+              pointRadius: 4
+            },
+            {
+              label: `PAD (sube hasta 50–60 a, luego meseta/descenso leve)`,
+              data: [74, 78, 82, 83, 81, 77, 74],
+              borderColor: c2,
+              backgroundColor: c2,
+              borderWidth: 2.5,
+              tension: 0.3,
+              pointRadius: 4
+            },
+            {
+              label: `Presión de pulso (PAS − PAD, ↑ con la edad)`,
+              data: [42, 42, 44, 51, 61, 71, 78],
+              borderColor: c3,
+              backgroundColor: c3,
+              borderWidth: 2,
+              borderDash: [5, 5],
+              tension: 0.3,
+              pointRadius: 3
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top', labels: { color: cText, font: { family: fontLabel, weight: '600' } } }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: cText } },
+            y: {
+              min: 30,
+              max: 170,
+              grid: { color: cGrid },
+              ticks: { color: cText, callback: function(v) { return `${v} mmHg`; } }
+            }
+          }
+        }
+      });
+    }
+
+    const ctxInt = document.getElementById('chart-interventions');
+    if (ctxInt) {
+      new Chart(ctxInt, {
+        type: 'bar',
+        data: {
+          labels: [
+            `Rosuvastatina 20 mg (↓ LDL-c, JUPITER)`,
+            `Control glucémico DM1 17 a (↓ riesgo CV, EDIC)`,
+            `Estatina moderada DM 40–75 a (↓ ASCVD)`,
+            `Dieta rica en potasio (↓ riesgo ictus, RR 0,76)`,
+            `Reducción de sal −2,5 g/d (↓ eventos ECVA)`,
+            `Grasas poliinsaturadas por saturadas (↓ EC)`,
+            `Hidratos integrales por saturadas (↓ EC)`
+          ],
+          datasets: [{
+            label: `Reducción relativa documentada (%)`,
+            data: [50, 42, 25, 24, 20, 15, 9],
+            backgroundColor: [c1, c4, c2, c2, c1, c3, c3],
+            borderRadius: 4
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            x: {
+              min: 0,
+              max: 60,
+              grid: { color: cGrid },
+              ticks: { color: cText, callback: function(v) { return `-${v}%`; } }
+            },
+            y: { grid: { display: false }, ticks: { color: cText } }
+          }
+        }
+      });
+    }
+  }
+
+  /* ========================================================= */
+  /* ACTIVE TOC HIGHLIGHT ON SCROLL                            */
+  /* ========================================================= */
+  function initScrollSpy() {
+    if (typeof IntersectionObserver === 'undefined') return;
+    const sections = document.querySelectorAll('article.chapter, section.chapter');
+    const links = document.querySelectorAll('.toc-sidebar .toc-link');
+    const observer = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (entry.isIntersecting) {
+          const id = entry.target.getAttribute('id');
+          links.forEach(function(l) {
+            l.classList.toggle('is-active', l.getAttribute('href') === `#${id}`);
+          });
+        }
+      });
+    }, { rootMargin: '-15% 0px -70% 0px', threshold: 0.05 });
+
+    sections.forEach(function(s) { observer.observe(s); });
+  }
+
+  /* ========================================================= */
+  /* INIT                                                      */
+  /* ========================================================= */
+  document.addEventListener('DOMContentLoaded', async function() {
+    updateBpTool();
+    updateRiskTool();
+    updateAbiTool();
+    updateTxSimulator();
+    initCharts();
+    initScrollSpy();
+
+    if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+      try {
+        const saved = await window.notebookAppApi.getAppState();
+        if (saved) applyLoadedState(saved);
+      } catch (err) {
+        console.warn('State load skipped:', err);
+      }
+      if (typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+  });
+</script>
+</body>
+</html>

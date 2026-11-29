@@ -1,0 +1,2877 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="vitals">
+  <title>Guía Clínica de Infecciones Comunitarias — Consulta Rápida a Pie de Cama</title>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Figtree:wght@300..900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Vitals) */
+      --background: #ffffff;
+      --surface-container-low: #f1f7f8;
+      --surface-container: #e3f1f3;
+      --surface-container-high: #d5e9ec;
+
+      /* Text */
+      --on-surface: #1b2b33;
+      --on-surface-variant: #46585f;
+
+      /* Rules */
+      --outline: #7b9198;
+      --outline-variant: #d5e3e5;
+
+      /* Accents */
+      --primary: #0f7c8a;
+      --primary-hover: #0b636e;
+      --on-primary: #ffffff;
+      --primary-container: #e3f1f3;
+      --on-primary-container: #0a5560;
+      --secondary: #1d5e3a;
+      --tertiary: #2e7d4f;
+      --error: #b3261e;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #0f7c8a;
+      --data-2: #2e7d4f;
+      --data-3: #b86e00;
+      --data-4: #5c5fb0;
+      --data-context: #b8c7ca;
+
+      /* Semantic & containers */
+      --positive: #2e7d4f;
+      --positive-container: #e9f5ee;
+      --warning: #b86e00;
+      --warning-container: #fdf4e4;
+      --on-warning-container: #6b4000;
+      --error-container: #fbeae9;
+      --focus: #0f7c8a;
+
+      /* Fonts */
+      --font-headline: 'Figtree', sans-serif;
+      --font-body: 'Atkinson Hyperlegible', sans-serif;
+      --font-label: 'Figtree', sans-serif;
+
+      /* Shape */
+      --rounded: 0.625rem;
+      --rounded-lg: 0.875rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --top-bar: 6px solid var(--primary);
+      --status-bar-width: 4px;
+      --card-border: 1px solid var(--outline-variant);
+      --card-lift: 0 1px 2px rgb(27 43 51 / 0.05), 0 6px 16px rgb(27 43 51 / 0.05);
+
+      /* Type scale (Dashboard / clinical reference with >=16px body for legibility) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.35rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.55vw, 1.55rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.2rem);
+      --body-size: clamp(1rem, 0.96rem + 0.15vw, 1.0625rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; }
+    header { position: static !important; }
+
+    body {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      border-top: var(--top-bar);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Layout shell */
+    .page-grid {
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1360px;
+      margin: 0 auto;
+      overflow: visible;
+      align-items: start;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Header masthead */
+    .masthead {
+      background: var(--background);
+      border-bottom: var(--card-border);
+      padding: var(--space-lg) var(--space-lg) var(--space-md);
+    }
+    .masthead-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .masthead-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+    }
+    .kicker {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-xs) 0;
+    }
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--display-size);
+      letter-spacing: -0.015em;
+      line-height: 1.08;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .lede {
+      font-size: 1.05rem;
+      line-height: 1.55;
+      color: var(--on-surface-variant);
+      max-width: 72ch;
+      margin: var(--space-sm) 0 0 0;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: grid;
+      grid-template-columns: minmax(240px, 1.1fr) minmax(0, 1.5fr);
+      gap: var(--space-md);
+      align-items: end;
+      padding-top: var(--space-sm);
+      border-top: 1px solid var(--outline-variant);
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+    .search-row {
+      display: flex;
+      gap: var(--space-sm);
+      align-items: stretch;
+    }
+    .input-control, .select-control {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      transition: border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .select-control {
+      padding-right: var(--space-xl);
+    }
+    .input-control:focus, .select-control:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary-container);
+      outline: none;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.9375rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      text-decoration: none;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline {
+      background: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-outline:hover { background: var(--surface-container-low); }
+    .btn-ghost {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+    .btn-ghost:hover { background: var(--surface-container); }
+
+    /* Filter chips */
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .pill-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .pill-btn:hover {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+    }
+    .pill-btn[aria-pressed="true"], .pill-btn.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Sidebar TOC */
+    .sidebar-nav {
+      position: sticky;
+      top: var(--space-md);
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      max-height: calc(100vh - var(--space-xl));
+      overflow-y: auto;
+      box-shadow: var(--card-lift);
+    }
+    .sidebar-title {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-sm) 0;
+      padding-bottom: var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .toc-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.875rem;
+      line-height: 1.3;
+      border-left: 3px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .toc-link:hover {
+      background: var(--surface-container-low);
+      color: var(--primary);
+    }
+    .toc-link.active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-left-color: var(--primary);
+    }
+    .toc-num {
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      flex-shrink: 0;
+    }
+
+    /* Mobile quick nav (hidden on desktop) */
+    .mobile-toc {
+      display: none;
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+    .mobile-toc-scroll {
+      display: flex;
+      gap: var(--space-sm);
+      overflow-x: auto;
+      padding-bottom: var(--space-xs);
+    }
+    .mobile-toc-chip {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.875rem;
+      border: 1px solid var(--outline-variant);
+    }
+
+    /* Main content column */
+    .main-column {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xl);
+    }
+
+    /* Status Cards (Vitals Treatment 1) */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .status-card {
+      background: var(--background);
+      border: var(--card-border);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      box-shadow: var(--card-lift);
+    }
+    .status-card[data-status="ok"] { border-left-color: var(--tertiary); }
+    .status-card[data-status="warn"] { border-left-color: var(--warning); }
+    .status-card[data-status="alert"] { border-left-color: var(--error); }
+
+    .kpi-label {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-xs) 0;
+    }
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: 1.5rem;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-xs) 0;
+    }
+    .kpi-caption {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Reassurance & status chips (Vitals Treatment 4) */
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      background: var(--positive-container);
+      color: var(--secondary);
+      line-height: 1.3;
+    }
+    .chip[data-status="info"] {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .chip[data-status="warn"] {
+      background: var(--warning-container);
+      color: var(--on-warning-container);
+    }
+    .chip[data-status="alert"] {
+      background: var(--error-container);
+      color: var(--error);
+    }
+
+    /* Callouts */
+    .callout {
+      background: var(--primary-container);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      color: var(--on-primary-container);
+    }
+    .callout[data-status="warn"] {
+      background: var(--warning-container);
+      border-left-color: var(--warning);
+      color: var(--on-warning-container);
+    }
+    .callout[data-status="alert"] {
+      background: var(--error-container);
+      border-left-color: var(--error);
+      color: var(--error);
+    }
+    .callout[data-status="ok"] {
+      background: var(--positive-container);
+      border-left-color: var(--tertiary);
+      color: var(--secondary);
+    }
+    .callout-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1rem;
+      margin: 0 0 var(--space-xs) 0;
+    }
+
+    /* Section panels */
+    .panel {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--card-lift);
+      scroll-margin-top: var(--space-lg);
+    }
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      margin-bottom: var(--space-lg);
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--headline-size);
+      letter-spacing: -0.015em;
+      line-height: 1.15;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .section-subtitle {
+      font-size: 0.95rem;
+      color: var(--on-surface-variant);
+      margin: var(--space-xs) 0 0 0;
+      max-width: 65ch;
+    }
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Interactive Tabs inside Tool Panels (not page-level nav) */
+    .tool-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+      margin-bottom: var(--space-lg);
+    }
+    .tool-tab {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: transparent;
+      border: 0;
+      border-bottom: 3px solid transparent;
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.9375rem;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .tool-tab:hover { color: var(--on-surface); }
+    .tool-tab[aria-selected="true"] {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+    .tool-pane { display: none; }
+    .tool-pane.active { display: block; }
+
+    /* Calculator split layout */
+    .calc-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.9fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .check-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .check-item:hover { background: var(--surface-container); }
+    .check-item input[type="checkbox"], .check-item input[type="radio"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+    .check-text strong {
+      display: block;
+      font-family: var(--font-label);
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+    }
+    .check-text span {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--on-surface-variant);
+    }
+
+    .calc-result-box {
+      position: sticky;
+      top: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    /* Slider + Number sync row */
+    .biomarker-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .slider-pair {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 92px;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .range-input {
+      width: 100%;
+      accent-color: var(--primary);
+      min-height: 44px;
+    }
+
+    /* Clinical chapter structured grid */
+    .chapter-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .clinical-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .clinical-block {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+    .clinical-block.full-span {
+      grid-column: 1 / -1;
+    }
+    .block-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--primary);
+      margin: 0 0 var(--space-sm) 0;
+    }
+    .clinical-block ul, .clinical-block ol {
+      margin: 0;
+      padding-left: var(--space-lg);
+    }
+    .clinical-block li + li {
+      margin-top: var(--space-xs);
+    }
+    .clinical-block p {
+      margin: 0 0 var(--space-sm) 0;
+      max-width: 65ch;
+    }
+    .clinical-block p:last-child { margin-bottom: 0; }
+
+    /* Pearls & Pitfalls row */
+    .pearls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      background: var(--background);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9375rem;
+    }
+    thead th {
+      background: var(--surface-container-low);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: top;
+      color: var(--on-surface);
+    }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: var(--surface-container-low); }
+    .num { font-variant-numeric: tabular-nums; font-family: var(--font-label); font-weight: 600; }
+
+    /* Charts SVG */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .chart-card {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+    .chart-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-xs) 0;
+    }
+    .chart-caption {
+      font-size: 0.85rem;
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-md) 0;
+    }
+    .chart-svg {
+      width: 100%;
+      height: auto;
+      min-height: 210px;
+      display: block;
+    }
+
+    /* Algorithm flow builder */
+    .algo-steps {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .algo-question-card {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+    .algo-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-top: var(--space-sm);
+    }
+
+    /* Collapsible secondary details */
+    details.clinical-details {
+      margin-top: var(--space-md);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      background: var(--background);
+    }
+    details.clinical-details summary {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-weight: 600;
+      color: var(--primary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      list-style: none;
+    }
+    details.clinical-details summary::-webkit-details-marker { display: none; }
+    details.clinical-details[open] summary {
+      border-bottom: 1px solid var(--outline-variant);
+      background: var(--surface-container-low);
+    }
+    .details-body {
+      padding: var(--space-md);
+    }
+
+    /* Hidden search state */
+    .is-hidden { display: none !important; }
+    .search-status {
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Bibliography */
+    .bib-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+      gap: var(--space-sm) var(--space-lg);
+      padding-left: var(--space-lg);
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--on-surface-variant);
+    }
+    .bib-list li { padding: var(--space-xs) 0; }
+
+    /* Responsive adjustments */
+    @media (max-width: 960px) {
+      .page-grid { grid-template-columns: 1fr; }
+      aside.sidebar-wrap { display: none; }
+      .mobile-toc { display: block; }
+      .calc-grid { grid-template-columns: 1fr; }
+      .toolbar { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid { grid-template-columns: 1fr; padding: var(--space-sm); gap: var(--space-md); }
+      aside.sidebar-wrap { display: none; }
+      .masthead { padding: var(--space-md); }
+      .panel { padding: var(--space-md); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    .portfolio-back-bar {
+      width: 100%;
+      flex: 0 0 100%;
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--outline-variant);
+    }
+
+    .portfolio-back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      color: var(--on-primary-container);
+      font-family: 'Figtree', sans-serif;
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-decoration: none;
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .portfolio-back-link:hover {
+      background: var(--surface-container);
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .portfolio-author-tag {
+      font-family: 'Figtree', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="portfolio-back-bar">
+        <a class="portfolio-back-link" href="index.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+          Volver al Portafolio
+        </a>
+        <span class="portfolio-author-tag">DIEGO GOMEZ | Médico de Familia &amp; SST</span>
+      </div>
+      <div class="masthead-top">
+        <div>
+          <p class="kicker">Consulta Clínica a Pie de Cama · Atención Primaria, Urgencias, Medicina Interna y UCI</p>
+          <h1 class="title">Guía Clínica de Infecciones Comunitarias</h1>
+          <p class="lede">
+            Referencia práctica basada estrictamente en las guías clínicas y documentos del cuaderno (IDSA/ATS, ESCMID, NICE, Semergen, SACYL, Comunidad de Madrid, Global Alliance, OMS y Harrison). Incluye calculadoras de gravedad, algoritmos interactivos, tablas de dosificación y ajuste renal.
+          </p>
+        </div>
+        <div class="chip-row">
+          <span class="chip" data-status="info">13 Entidades Clínicas</span>
+          <span class="chip">Trazabilidad Directa a Fuentes</span>
+        </div>
+      </div>
+
+      <div class="toolbar" role="search" aria-label="Filtros y búsqueda clínica">
+        <div class="field-group">
+          <label class="field-label" for="global-search">Buscar síndrome, patógeno, antibiótico o escala</label>
+          <div class="search-row">
+            <input type="search" id="global-search" class="input-control" placeholder="Ej. Ceftriaxona, CURB-65, EPOC, pielonefritis, MRSA…" oninput="applyFilters()">
+            <button type="button" class="btn btn-ghost" onclick="resetFilters()">Limpiar</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label" id="setting-filter-label">Filtrar por nivel asistencial o ámbito</span>
+          <div class="filter-pills" role="group" aria-labelledby="setting-filter-label">
+            <button type="button" class="pill-btn active" data-setting="all" aria-pressed="true" onclick="setSettingFilter('all', this)">Todos</button>
+            <button type="button" class="pill-btn" data-setting="ap" aria-pressed="false" onclick="setSettingFilter('ap', this)">Atención Primaria</button>
+            <button type="button" class="pill-btn" data-setting="urg" aria-pressed="false" onclick="setSettingFilter('urg', this)">Urgencias (SUH)</button>
+            <button type="button" class="pill-btn" data-setting="hosp" aria-pressed="false" onclick="setSettingFilter('hosp', this)">Planta / UCI</button>
+            <button type="button" class="pill-btn" data-setting="esp" aria-pressed="false" onclick="setSettingFilter('esp', this)">Especiales</button>
+          </div>
+        </div>
+      </div>
+      <p id="filter-status-msg" class="search-status" aria-live="polite">Mostrando todas las secciones y herramientas clínicas disponibles.</p>
+    </div>
+  </header>
+
+  <div class="page-grid">
+    <aside class="sidebar-wrap" aria-label="Navegación clínica">
+      <nav class="sidebar-nav">
+        <h2 class="sidebar-title">Herramientas Rápidas</h2>
+        <ul class="toc-list">
+          <li><a class="toc-link active" href="#herramientas-scores" onclick="highlightToc(this)"><span>Calculadoras y Scores</span><span class="toc-num">5</span></a></li>
+          <li><a class="toc-link" href="#algoritmos-clinicos" onclick="highlightToc(this)"><span>Algoritmos Interactivos</span><span class="toc-num">4</span></a></li>
+          <li><a class="toc-link" href="#vademecum-renal" onclick="highlightToc(this)"><span>Dosis y Ajuste Renal</span><span class="toc-num">Rx</span></a></li>
+          <li><a class="toc-link" href="#graficos-evidencia" onclick="highlightToc(this)"><span>Evidencia Cuantitativa</span><span class="toc-num">3</span></a></li>
+        </ul>
+
+        <h2 class="sidebar-title" style="margin-top: var(--space-md);">13 Entidades Clínicas</h2>
+        <ul class="toc-list">
+          <li><a class="toc-link" href="#cap-1" onclick="highlightToc(this)"><span>1. Principios generales</span><span class="toc-num">01</span></a></li>
+          <li><a class="toc-link" href="#cap-2" onclick="highlightToc(this)"><span>2. Sepsis y shock séptico</span><span class="toc-num">02</span></a></li>
+          <li><a class="toc-link" href="#cap-3" onclick="highlightToc(this)"><span>3. Neumonía comunitaria (NAC)</span><span class="toc-num">03</span></a></li>
+          <li><a class="toc-link" href="#cap-4" onclick="highlightToc(this)"><span>4. Respiratorias altas</span><span class="toc-num">04</span></a></li>
+          <li><a class="toc-link" href="#cap-5" onclick="highlightToc(this)"><span>5. Exacerbación EPOC</span><span class="toc-num">05</span></a></li>
+          <li><a class="toc-link" href="#cap-6" onclick="highlightToc(this)"><span>6. ITU y pielonefritis</span><span class="toc-num">06</span></a></li>
+          <li><a class="toc-link" href="#cap-7" onclick="highlightToc(this)"><span>7. Piel y partes blandas</span><span class="toc-num">07</span></a></li>
+          <li><a class="toc-link" href="#cap-8" onclick="highlightToc(this)"><span>8. GEA e intraabdominales</span><span class="toc-num">08</span></a></li>
+          <li><a class="toc-link" href="#cap-9" onclick="highlightToc(this)"><span>9. Meningitis y encefalitis</span><span class="toc-num">09</span></a></li>
+          <li><a class="toc-link" href="#cap-10" onclick="highlightToc(this)"><span>10. Endocarditis infecciosa</span><span class="toc-num">10</span></a></li>
+          <li><a class="toc-link" href="#cap-11" onclick="highlightToc(this)"><span>11. Fiebre sin foco</span><span class="toc-num">11</span></a></li>
+          <li><a class="toc-link" href="#cap-12" onclick="highlightToc(this)"><span>12. Inmunodeprimidos</span><span class="toc-num">12</span></a></li>
+          <li><a class="toc-link" href="#cap-13" onclick="highlightToc(this)"><span>13. Embarazo, pediatría, vejez</span><span class="toc-num">13</span></a></li>
+          <li><a class="toc-link" href="#bibliografia" onclick="highlightToc(this)"><span>Fuentes y Bibliografía</span><span class="toc-num">Ref</span></a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main class="main-column">
+      <!-- Mobile TOC -->
+      <nav class="mobile-toc" aria-label="Acceso rápido móvil">
+        <p class="kicker">Salto rápido a pie de cama</p>
+        <div class="mobile-toc-scroll">
+          <a class="mobile-toc-chip" href="#herramientas-scores">Scores</a>
+          <a class="mobile-toc-chip" href="#algoritmos-clinicos">Algoritmos</a>
+          <a class="mobile-toc-chip" href="#vademecum-renal">Dosis / ClCr</a>
+          <a class="mobile-toc-chip" href="#cap-1">1. Valoración</a>
+          <a class="mobile-toc-chip" href="#cap-2">2. Sepsis</a>
+          <a class="mobile-toc-chip" href="#cap-3">3. NAC</a>
+          <a class="mobile-toc-chip" href="#cap-4">4. Vías Altas</a>
+          <a class="mobile-toc-chip" href="#cap-5">5. EPOC</a>
+          <a class="mobile-toc-chip" href="#cap-6">6. ITU</a>
+          <a class="mobile-toc-chip" href="#cap-7">7. IPPB</a>
+          <a class="mobile-toc-chip" href="#cap-8">8. IIA/CDI</a>
+          <a class="mobile-toc-chip" href="#cap-9">9. Meningitis</a>
+          <a class="mobile-toc-chip" href="#cap-10">10. Endocarditis</a>
+          <a class="mobile-toc-chip" href="#cap-11">11. Fiebre s/foco</a>
+          <a class="mobile-toc-chip" href="#cap-12">12. Inmunodep.</a>
+          <a class="mobile-toc-chip" href="#cap-13">13. Especiales</a>
+        </div>
+      </nav>
+
+      <!-- Top-line Clinical Stewardship KPIs -->
+      <section aria-label="Principios clave de actuación inmediata">
+        <div class="kpi-grid">
+          <article class="status-card" data-status="alert">
+            <p class="kpi-label">Sepsis y Gravedad</p>
+            <p class="kpi-value">1ª dosis inmediata</p>
+            <p class="kpi-caption">Administrar el antibiótico en el propio SUH lo más precozmente posible; control quirúrgico ≤ 6 h en IIA crítica.</p>
+          </article>
+          <article class="status-card" data-status="info">
+            <p class="kpi-label">Diagnóstico Rápido</p>
+            <p class="kpi-value">10,9 h vs 37,9 h</p>
+            <p class="kpi-caption">El panel molecular BC-GN acelera la identificación en bacteriemia G− y reduce mortalidad a 30 días en 11,1%.</p>
+          </article>
+          <article class="status-card" data-status="ok">
+            <p class="kpi-label">Prescripción Prudente</p>
+            <p class="kpi-value">Pautas cortas (5 d)</p>
+            <p class="kpi-caption">En EPOC no grave y celulitis leve, 5 días son igual de eficaces. Evitar antibióticos en bronquitis aguda.</p>
+          </article>
+          <article class="status-card" data-status="warn">
+            <p class="kpi-label">Impacto Ecológico</p>
+            <p class="kpi-value">~5 M muertes/año</p>
+            <p class="kpi-caption">Reservar amoxicilina/clavulánico, quinolonas y cefalosporinas 3ª gen para evitar <em>C. difficile</em> y RAM.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- INTERACTIVE CALCULATORS HUB -->
+      <section id="herramientas-scores" class="panel filterable-section" data-settings="ap urg hosp">
+        <div class="section-header">
+          <div>
+            <p class="kicker">Herramientas Interactivas a Pie de Cama</p>
+            <h2 class="section-title">Calculadoras de Gravedad, Sepsis, Biomarcadores y Estabilidad</h2>
+            <p class="section-subtitle">Cálculo instantáneo en tiempo real según los parámetros exactos de las guías NICE, SACYL, Neumosur, IDSA/ATS y Berri.</p>
+          </div>
+          <div class="chip-row">
+            <span class="chip" data-status="info">Cálculo en tiempo real</span>
+          </div>
+        </div>
+
+        <div class="tool-tabs" role="tablist" aria-label="Calculadoras clínicas">
+          <button type="button" class="tool-tab" role="tab" id="tab-btn-curb" aria-selected="true" aria-controls="tab-curb" onclick="switchCalcTab('curb')">CRB-65 / CURB-65 + Confusión</button>
+          <button type="button" class="tool-tab" role="tab" id="tab-btn-nacgrave" aria-selected="false" aria-controls="tab-nacgrave" onclick="switchCalcTab('nacgrave')">NAC Grave (ATS/IDSA) y PSI</button>
+          <button type="button" class="tool-tab" role="tab" id="tab-btn-sepsis" aria-selected="false" aria-controls="tab-sepsis" onclick="switchCalcTab('sepsis')">Sepsis y Biomarcadores (PCT/proADM)</button>
+          <button type="button" class="tool-tab" role="tab" id="tab-btn-halm" aria-selected="false" aria-controls="tab-halm" onclick="switchCalcTab('halm')">Estabilidad Halm (IV → VO)</button>
+        </div>
+
+        <!-- TAB 1: CRB-65 & CURB-65 -->
+        <div id="tab-curb" class="tool-pane active" role="tabpanel" aria-labelledby="tab-btn-curb">
+          <div class="calc-grid">
+            <div>
+              <div class="field-group" style="margin-bottom: var(--space-md);">
+                <label class="field-label" for="curb-mode">Ámbito asistencial de la escala</label>
+                <select id="curb-mode" class="select-control" onchange="calcCurb()">
+                  <option value="curb65">CURB-65 (Urgencias / Hospital — incluye Urea sérica)</option>
+                  <option value="crb65">CRB-65 (Atención Primaria — sin analítica)</option>
+                </select>
+              </div>
+              <div class="check-list">
+                <label class="check-item">
+                  <input type="checkbox" id="curb-c" onchange="calcCurb()">
+                  <span class="check-text">
+                    <strong>C — Confusión mental de nueva aparición</strong>
+                    <span>Desorientación en tiempo, espacio o persona (o &lt; 6/10 en el cuestionario de 10 ítems).</span>
+                  </span>
+                </label>
+                <label class="check-item" id="curb-u-row">
+                  <input type="checkbox" id="curb-u" onchange="calcCurb()">
+                  <span class="check-text">
+                    <strong>U — Urea elevada</strong>
+                    <span>Urea &gt; 7 mmol/L (&gt; 44 mg/dl) en analítica urgente.</span>
+                  </span>
+                </label>
+                <label class="check-item">
+                  <input type="checkbox" id="curb-r" onchange="calcCurb()">
+                  <span class="check-text">
+                    <strong>R — Frecuencia respiratoria ≥ 30 rpm</strong>
+                    <span>Taquipnea grave en la valoración inicial.</span>
+                  </span>
+                </label>
+                <label class="check-item">
+                  <input type="checkbox" id="curb-b" onchange="calcCurb()">
+                  <span class="check-text">
+                    <strong>B — Presión arterial baja</strong>
+                    <span>TAS &lt; 90 mmHg o TAD ≤ 60 mmHg (el mejor predictor hemodinámico es la TAS).</span>
+                  </span>
+                </label>
+                <label class="check-item">
+                  <input type="checkbox" id="curb-65" onchange="calcCurb()">
+                  <span class="check-text">
+                    <strong>65 — Edad ≥ 65 años</strong>
+                    <span>Factor pronóstico independiente en la escala.</span>
+                  </span>
+                </label>
+              </div>
+
+              <details class="clinical-details">
+                <summary><span>Cuestionario rápido de confusión mental (10 ítems — Capítulo NAC Berri)</span><span>Abrir test</span></summary>
+                <div class="details-body">
+                  <p style="margin-top:0; font-size:0.9rem; color: var(--on-surface-variant);">
+                    Marque las respuestas <strong>correctas</strong> del paciente (1 punto cada una). Si obtiene <strong>&lt; 6 puntos</strong>, se determina confusión y puede marcar automáticamente el criterio C arriba.
+                  </p>
+                  <div class="check-list" id="confusion-items">
+                    <label class="check-item"><input type="checkbox" class="conf-q" checked onchange="calcConfusion()"><span class="check-text"><strong>1. Edad exacta</strong></span></label>
+                    <label class="check-item"><input type="checkbox" class="conf-q" checked onchange="calcConfusion()"><span class="check-text"><strong>2. Hora aproximada</strong></span></label>
+                    <label class="check-item"><input type="checkbox" class="conf-q" checked onchange="calcConfusion()"><span class="check-text"><strong>3. Dirección (repetir al final)</strong></span></label>
+                    <label class="check-item"><input type="checkbox" class="conf-q" checked onchange="calcConfusion()"><span class="check-text"><strong>4. Año actual</strong></span></label>
+                    <label class="check-item"><input type="checkbox" class="conf-q" checked onchange="calcConfusion()"><span class="check-text"><strong>5. Nombre del centro donde se atiende</strong></span></label>
+                    <label class="check-item"><input type="checkbox" class="conf-q" checked onchange="calcConfusion()"><span class="check-text"><strong>6. Reconocer a 2 personas (médico, enfermera)</strong></span></label>
+                    <label class="check-item"><input type="checkbox" class="conf-q" checked onchange="calcConfusion()"><span class="check-text"><strong>7. Día del cumpleaños</strong></span></label>
+                    <label class="check-item"><input type="checkbox" class="conf-q" checked onchange="calcConfusion()"><span class="check-text"><strong>8. Año de inicio de la guerra civil</strong></span></label>
+                    <label class="check-item"><input type="checkbox" class="conf-q" checked onchange="calcConfusion()"><span class="check-text"><strong>9. Nombre del Rey o Presidente del gobierno</strong></span></label>
+                    <label class="check-item"><input type="checkbox" class="conf-q" checked onchange="calcConfusion()"><span class="check-text"><strong>10. Contar desde 20 hasta 1</strong></span></label>
+                  </div>
+                  <p id="confusion-result" style="margin-top: var(--space-sm); font-weight: 700;">Puntuación: 10/10 — Sin confusión (≥ 6 puntos).</p>
+                </div>
+              </details>
+            </div>
+
+            <div class="calc-result-box">
+              <div class="status-card" id="curb-result-card" data-status="ok">
+                <p class="kpi-label" id="curb-result-label">Puntuación CURB-65</p>
+                <p class="kpi-value" id="curb-score-val">0 / 5 puntos</p>
+                <p class="kpi-caption" id="curb-mort-val">Riesgo bajo · Mortalidad estimada a 30 días: 1,5%.</p>
+              </div>
+              <div class="callout" id="curb-action-box" data-status="ok">
+                <h3 class="callout-title" id="curb-action-title">Conducta recomendada</h3>
+                <p id="curb-action-text" style="margin:0;">Manejo ambulatorio si no existen hipoxemia (SatO2 &lt; 90%), derrame pleural, intolerancia oral, comorbilidad descompensada ni criterios sociales adversos. El juicio clínico siempre prevalece sobre la escala.</p>
+              </div>
+              <button type="button" class="btn btn-outline" onclick="resetCurb()">Reiniciar calculadora</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: NAC GRAVE (ATS/IDSA) & PSI -->
+        <div id="tab-nacgrave" class="tool-pane" role="tabpanel" aria-labelledby="tab-btn-nacgrave">
+          <div class="calc-grid">
+            <div>
+              <h3 style="margin:0 0 var(--space-sm) 0; font-family:var(--font-headline);">Criterios de NAC Grave (ATS/IDSA — Neumosur / INFURG-SEMES)</h3>
+              <p class="kicker">Criterios mayores (≥ 1 indica UCI)</p>
+              <div class="check-list" style="margin-bottom: var(--space-md);">
+                <label class="check-item"><input type="checkbox" class="ats-maj" onchange="calcAtsIdsa()"><span class="check-text"><strong>Shock séptico con necesidad de fármacos vasoactivos</strong></span></label>
+                <label class="check-item"><input type="checkbox" class="ats-maj" onchange="calcAtsIdsa()"><span class="check-text"><strong>Insuficiencia / fallo respiratorio con necesidad de ventilación mecánica</strong></span></label>
+              </div>
+
+              <p class="kicker">Criterios menores (≥ 3 indican NAC grave / valorar UCI)</p>
+              <div class="check-list">
+                <label class="check-item"><input type="checkbox" class="ats-min" onchange="calcAtsIdsa()"><span class="check-text"><strong>Frecuencia respiratoria ≥ 30 rpm</strong></span></label>
+                <label class="check-item"><input type="checkbox" class="ats-min" onchange="calcAtsIdsa()"><span class="check-text"><strong>PaO2 / FiO2 ≤ 250</strong></span></label>
+                <label class="check-item"><input type="checkbox" class="ats-min" onchange="calcAtsIdsa()"><span class="check-text"><strong>Infiltrados multilobares en radiografía</strong></span></label>
+                <label class="check-item"><input type="checkbox" class="ats-min" onchange="calcAtsIdsa()"><span class="check-text"><strong>Confusión / desorientación</strong></span></label>
+                <label class="check-item"><input type="checkbox" class="ats-min" onchange="calcAtsIdsa()"><span class="check-text"><strong>Urea ≥ 45 mg/dl (BUN ≥ 20 mg/dl)</strong></span></label>
+                <label class="check-item"><input type="checkbox" class="ats-min" onchange="calcAtsIdsa()"><span class="check-text"><strong>Leucopenia &lt; 4.000 /mm³</strong></span></label>
+                <label class="check-item"><input type="checkbox" class="ats-min" onchange="calcAtsIdsa()"><span class="check-text"><strong>Trombocitopenia &lt; 100.000 /mm³</strong></span></label>
+                <label class="check-item"><input type="checkbox" class="ats-min" onchange="calcAtsIdsa()"><span class="check-text"><strong>Hipotermia &lt; 36 ºC</strong></span></label>
+                <label class="check-item"><input type="checkbox" class="ats-min" onchange="calcAtsIdsa()"><span class="check-text"><strong>Hipotensión que requiere administración agresiva de fluidos</strong></span></label>
+              </div>
+            </div>
+
+            <div class="calc-result-box">
+              <div class="status-card" id="ats-result-card" data-status="ok">
+                <p class="kpi-label">Estratificación ATS/IDSA</p>
+                <p class="kpi-value" id="ats-score-val">0 Mayores · 0 Menores</p>
+                <p class="kpi-caption" id="ats-summary-val">No cumple criterios de NAC grave ATS/IDSA.</p>
+              </div>
+
+              <div class="clinical-block">
+                <h3 class="block-title">Escala PSI (Fine) — Clases y Laboratorio Disponible</h3>
+                <div class="field-group" style="margin-bottom: var(--space-sm);">
+                  <label class="field-label" for="psi-class-select">Seleccionar clase PSI estimada (Neumosur Tabla 2)</label>
+                  <select id="psi-class-select" class="select-control" onchange="updatePsiInfo()">
+                    <option value="1">Clase I (&lt; 50 años, sin comorbilidad ni signos de alarma)</option>
+                    <option value="2">Clase II (≤ 70 puntos)</option>
+                    <option value="3">Clase III (71–90 puntos)</option>
+                    <option value="4">Clase IV (91–130 puntos)</option>
+                    <option value="5">Clase V (&gt; 130 puntos)</option>
+                  </select>
+                </div>
+                <p id="psi-class-out" style="font-weight:700; color:var(--primary); margin-bottom:var(--space-sm);">Destino recomendado: Tratamiento ambulatorio.</p>
+                <p style="font-size:0.85rem; color:var(--on-surface-variant);">
+                  <strong>Puntos analíticos/radiológicos de Fine (Neumosur):</strong> pH &lt;7,35 (+30), BUN &gt;30 mg/dl (+20), Na &lt;130 mEq/L (+20), Glucosa &gt;250 mg/dl (+10), Hto &lt;30% (+10), PaO2 &lt;60 mmHg (+10), Derrame pleural (+10). <em>Nota: los puntos demográficos y de comorbilidad completos de la Tabla 2 están truncados en los extractos del cuaderno.</em>
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: SEPSIS & BIOMARCADORES -->
+        <div id="tab-sepsis" class="tool-pane" role="tabpanel" aria-labelledby="tab-btn-sepsis">
+          <div class="calc-grid">
+            <div>
+              <div class="callout" data-status="warn" style="margin-bottom: var(--space-md);">
+                <h3 class="callout-title">Aviso de Trazabilidad (qSOFA / SOFA vs Biomarcadores y Signos Vitales)</h3>
+                <p style="margin:0;">Las guías del cuaderno (Berri, NICE 2023, ESCMID, Global Alliance) exigen descartar sepsis de inmediato mediante constantes vitales, lactato, coagulación, PCT y proADM. Los extractos no incluyen las tablas completas de puntuación numérica de qSOFA ni SOFA, por lo que esta calculadora evalúa los <strong>umbrales exactos de signos vitales y biomarcadores</strong> presentes en las fuentes.</p>
+              </div>
+
+              <div class="biomarker-grid">
+                <div class="field-group">
+                  <label class="field-label" for="num-pct">Procalcitonina (PCT) sérica [ng/ml]</label>
+                  <div class="slider-pair">
+                    <input type="range" id="slider-pct" class="range-input" min="0" max="15" step="0.1" value="0.3" oninput="syncPctFromSlider(this.value)">
+                    <input type="number" id="num-pct" class="input-control" min="0" max="100" step="0.1" value="0.3" oninput="syncPctFromNumber(this.value)">
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="num-proadm">Proadrenomedulina (proADM) [nmol/l]</label>
+                  <div class="slider-pair">
+                    <input type="range" id="slider-proadm" class="range-input" min="0" max="3" step="0.05" value="0.60" oninput="syncProadmFromSlider(this.value)">
+                    <input type="number" id="num-proadm" class="input-control" min="0" max="20" step="0.05" value="0.60" oninput="syncProadmFromNumber(this.value)">
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="num-pcr">Proteína C Reactiva (PCR) [mg/L]</label>
+                  <div class="slider-pair">
+                    <input type="range" id="slider-pcr" class="range-input" min="0" max="250" step="5" value="35" oninput="syncPcrFromSlider(this.value)">
+                    <input type="number" id="num-pcr" class="input-control" min="0" max="500" step="1" value="35" oninput="syncPcrFromNumber(this.value)">
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="num-tas">Tensión arterial sistólica (TAS) [mmHg]</label>
+                  <div class="slider-pair">
+                    <input type="range" id="slider-tas" class="range-input" min="60" max="180" step="2" value="120" oninput="syncTasFromSlider(this.value)">
+                    <input type="number" id="num-tas" class="input-control" min="40" max="260" step="1" value="120" oninput="syncTasFromNumber(this.value)">
+                  </div>
+                </div>
+              </div>
+
+              <div class="check-list" style="margin-top: var(--space-md);">
+                <label class="check-item"><input type="checkbox" id="sep-fr" onchange="calcBiomarkers()"><span class="check-text"><strong>Taquipnea grave: FR ≥ 30 rpm</strong> (predictor individual de mortalidad)</span></label>
+                <label class="check-item"><input type="checkbox" id="sep-fc" onchange="calcBiomarkers()"><span class="check-text"><strong>Taquicardia: FC ≥ 120 lpm</strong> (predictor individual de mortalidad)</span></label>
+                <label class="check-item"><input type="checkbox" id="sep-temp" onchange="calcBiomarkers()"><span class="check-text"><strong>Fiebre alta &gt; 38,3 ºC o hipotermia &lt; 36 ºC</strong></span></label>
+                <label class="check-item"><input type="checkbox" id="sep-cons" onchange="calcBiomarkers()"><span class="check-text"><strong>Alteración del nivel de consciencia / signos de hipoperfusión periférica</strong></span></label>
+              </div>
+            </div>
+
+            <div class="calc-result-box">
+              <div class="status-card" id="bio-status-card" data-status="ok">
+                <p class="kpi-label">Interpretación Integrada (Berri / Happy Audit)</p>
+                <p class="kpi-value" id="bio-headline">Riesgo bajo / manejo ambulatorio</p>
+                <p class="kpi-caption" id="bio-detail">proADM &lt; 0,75 nmol/l y PCT &lt; 0,5 ng/ml. PCR &lt; 50 mg/L en AP sugiere etiología no bacteriana (no anula juicio clínico).</p>
+              </div>
+              <div class="clinical-block">
+                <h3 class="block-title">Desglose de Umbrales</h3>
+                <ul id="bio-bullets" style="font-size:0.9rem;">
+                  <li><strong>PCT:</strong> Orientación atípica/baja (&lt; 0,5 ng/ml).</li>
+                  <li><strong>proADM:</strong> &lt; 0,75 nmol/l — posibilidad de tratamiento domiciliario.</li>
+                  <li><strong>Estabilidad hemodinámica:</strong> TAS conservada.</li>
+                </ul>
+              </div>
+              <p style="font-size:0.85rem; color:var(--on-surface-variant); margin:0;">
+                <em>Nota ATS/IDSA (INFURG-SEMES):</em> La guía ATS/IDSA se posiciona en contra de usar la PCT de forma aislada para decidir si prescribir o no antibiótico inicial en NAC, aunque Modi &amp; Kovacs señalan su utilidad para desescalada rápida.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: ESTABILIDAD HALM ET AL. -->
+        <div id="tab-halm" class="tool-pane" role="tabpanel" aria-labelledby="tab-btn-halm">
+          <div class="calc-grid">
+            <div>
+              <p style="margin-top:0;">Marque los criterios cumplidos por el paciente hospitalizado (<strong>Tabla 10 de Halm et al.</strong>, Capítulo NAC Berri). Al alcanzar los 7 criterios, puede instaurarse <strong>terapia secuencial a vía oral</strong>, lo que reduce la estancia hospitalaria sin aumentar riesgos.</p>
+              <div class="check-list">
+                <label class="check-item"><input type="checkbox" class="halm-c" onchange="calcHalm()"><span class="check-text"><strong>1. Frecuencia cardíaca &lt; 100 lpm</strong></span></label>
+                <label class="check-item"><input type="checkbox" class="halm-c" onchange="calcHalm()"><span class="check-text"><strong>2. Frecuencia respiratoria &lt; 24 rpm</strong></span></label>
+                <label class="check-item"><input type="checkbox" class="halm-c" onchange="calcHalm()"><span class="check-text"><strong>3. Temperatura axilar &lt; 37,2 ºC</strong> (NICE 2023 sugiere retrasar el alta si &gt; 37,5 ºC)</span></label>
+                <label class="check-item"><input type="checkbox" class="halm-c" onchange="calcHalm()"><span class="check-text"><strong>4. Tensión arterial sistólica &gt; 90 mmHg</strong></span></label>
+                <label class="check-item"><input type="checkbox" class="halm-c" onchange="calcHalm()"><span class="check-text"><strong>5. Saturación de O2 &gt; 90%</strong></span></label>
+                <label class="check-item"><input type="checkbox" class="halm-c" onchange="calcHalm()"><span class="check-text"><strong>6. Buen nivel de conciencia</strong></span></label>
+                <label class="check-item"><input type="checkbox" class="halm-c" onchange="calcHalm()"><span class="check-text"><strong>7. Tolerancia adecuada a la vía oral</strong></span></label>
+              </div>
+            </div>
+            <div class="calc-result-box">
+              <div class="status-card" id="halm-card" data-status="warn">
+                <p class="kpi-label">Criterios de Estabilidad de Halm</p>
+                <p class="kpi-value" id="halm-val">0 / 7 criterios</p>
+                <p class="kpi-caption" id="halm-desc">Aún no cumple estabilidad clínica completa; mantener vía intravenosa y reevaluar.</p>
+              </div>
+              <div class="callout" data-status="info">
+                <h3 class="callout-title">Regla de Bacteriemia y Selección Oral</h3>
+                <p style="margin:0; font-size:0.9rem;">La presencia de bacteriemia <strong>no parece ser un factor determinante para prolongar la vía IV</strong> una vez alcanzados los 7 criterios. Ajustar la vía oral al antibiograma si hay aislamiento; si no, continuar con el mismo fármaco o equivalente en espectro (p. ej., amoxicilina-clavulánico, quinolonas, macrólidos o clindamicina).</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- INTERACTIVE CLINICAL ALGORITHMS -->
+      <section id="algoritmos-clinicos" class="panel filterable-section" data-settings="ap urg hosp">
+        <div class="section-header">
+          <div>
+            <p class="kicker">Árboles de Decisión Paso a Paso</p>
+            <h2 class="section-title">Algoritmos Interactivos de Decisión Clínica</h2>
+            <p class="section-subtitle">Seleccione el síndrome clínico y responda al perfil del paciente para obtener la conducta diagnóstica, criterios de derivación y pauta de 1ª elección.</p>
+          </div>
+        </div>
+
+        <div class="tool-tabs" role="tablist" aria-label="Algoritmos clínicos">
+          <button type="button" class="tool-tab" role="tab" id="algo-tab-nac" aria-selected="true" onclick="switchAlgo('nac')">1. NAC (AP / Urgencias)</button>
+          <button type="button" class="tool-tab" role="tab" id="algo-tab-epoc" aria-selected="false" onclick="switchAlgo('epoc')">2. Agudización EPOC</button>
+          <button type="button" class="tool-tab" role="tab" id="algo-tab-itu" aria-selected="false" onclick="switchAlgo('itu')">3. ITU y Pielonefritis</button>
+          <button type="button" class="tool-tab" role="tab" id="algo-tab-ippb" aria-selected="false" onclick="switchAlgo('ippb')">4. Celulitis / Partes Blandas</button>
+        </div>
+
+        <!-- ALGO 1: NAC -->
+        <div id="algo-pane-nac" class="tool-pane active">
+          <div class="calc-grid">
+            <div class="algo-steps">
+              <div class="field-group">
+                <label class="field-label" for="algo-nac-dest">Situación clínica y destino del paciente</label>
+                <select id="algo-nac-dest" class="select-control" onchange="runAlgoNac()">
+                  <option value="ap_young">Ambulatorio: adulto &lt; 65 años sin enfermedades crónicas</option>
+                  <option value="ap_comorb">Ambulatorio: ≥ 65 años o comorbilidad (DM, IC, EPOC) — riesgo H. influenzae</option>
+                  <option value="ap_atyp">Ambulatorio: sospecha de cuadro atípico (Mycoplasma / Chlamydophila)</option>
+                  <option value="ap_allergy">Ambulatorio: alergia a betalactámicos o fallo a 48–72 h</option>
+                  <option value="hosp_std">Ingreso hospitalario (planta/UCE) sin sospecha de Pseudomonas</option>
+                  <option value="hosp_legionella">Ingreso con antigenuria positiva para Legionella spp.</option>
+                  <option value="hosp_pneumo_bact">Ingreso en planta grave + antigenuria positiva a neumococo (sospecha bacteriemia)</option>
+                  <option value="hosp_pseudo">Sospecha de Pseudomonas spp. o SARM (aislamiento previo, ATB/ingreso &lt;90d, EPOC muy grave)</option>
+                </select>
+              </div>
+              <div class="algo-question-card">
+                <p class="kicker" style="margin:0;">Comprobación de temporada epidémica</p>
+                <label class="check-item" style="margin-top:var(--space-sm); background:var(--background);">
+                  <input type="checkbox" id="algo-nac-flu" onchange="runAlgoNac()">
+                  <span class="check-text">
+                    <strong>Temporada epidémica de gripe (sospecha de Influenza)</strong>
+                    <span>Descartar mediante test de diagnóstico rápido (implica tratamiento antiviral si positivo y aislamiento al ingreso).</span>
+                  </span>
+                </label>
+              </div>
+            </div>
+            <div class="status-card" id="algo-nac-out" data-status="info">
+              <p class="kpi-label">Pauta y Pruebas Recomendadas (SACYL / Berri / INFURG-SEMES)</p>
+              <p class="kpi-value" id="algo-nac-regimen" style="font-size:1.25rem;">Amoxicilina 1 g/8 h v.o. (5–7 días)</p>
+              <div id="algo-nac-details" style="font-size:0.9375rem;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ALGO 2: EPOC -->
+        <div id="algo-pane-epoc" class="tool-pane">
+          <div class="calc-grid">
+            <div class="algo-steps">
+              <div class="field-group">
+                <label class="field-label" for="algo-epoc-sev">Gravedad basal de la EPOC</label>
+                <select id="algo-epoc-sev" class="select-control" onchange="runAlgoEpoc()">
+                  <option value="leve">EPOC Leve (FEV1 ≥ 80%)</option>
+                  <option value="mod_grave">EPOC Moderada (FEV1 50–79%) o Grave (FEV1 30–49%) o comorbilidad significativa</option>
+                  <option value="muy_grave">EPOC Muy Grave (FEV1 &lt; 30%)</option>
+                </select>
+              </div>
+              <div class="algo-question-card">
+                <p class="kicker">Criterios cardinales de Anthonisen</p>
+                <div class="check-list">
+                  <label class="check-item" style="background:var(--background);"><input type="checkbox" id="epoc-c1" onchange="runAlgoEpoc()"><span class="check-text"><strong>1. Aumento de disnea basal</strong></span></label>
+                  <label class="check-item" style="background:var(--background);"><input type="checkbox" id="epoc-c2" onchange="runAlgoEpoc()"><span class="check-text"><strong>2. Aumento del volumen del esputo</strong></span></label>
+                  <label class="check-item" style="background:var(--background);"><input type="checkbox" id="epoc-c3" onchange="runAlgoEpoc()"><span class="check-text"><strong>3. Aumento de la purulencia del esputo</strong></span></label>
+                </div>
+              </div>
+              <div class="algo-question-card">
+                <p class="kicker">Sospecha de <em>Pseudomonas aeruginosa</em> y derivación</p>
+                <div class="check-list">
+                  <label class="check-item" style="background:var(--background);"><input type="checkbox" id="epoc-pseudo" onchange="runAlgoEpoc()"><span class="check-text"><strong>Riesgo de P. aeruginosa</strong><span>FEV1 &lt;30%, ingresos previos, &gt;4 ciclos ATB/año o ATB últimos 3 meses, bronquiectasias, corticoides prolongados o aislamiento previo.</span></span></label>
+                  <label class="check-item" style="background:var(--background);"><input type="checkbox" id="epoc-hosp" onchange="runAlgoEpoc()"><span class="check-text"><strong>Criterios de derivación hospitalaria</strong><span>Disnea severa, musculatura accesoria, FR ≥30, SatO2 &lt;90%, edemas periféricos, O2 basal, amenaza vital o sin mejoría en 72 h.</span></span></label>
+                </div>
+              </div>
+            </div>
+            <div class="status-card" id="algo-epoc-out" data-status="ok">
+              <p class="kpi-label">Decisión Terapéutica (Comunidad de Madrid / Semergen)</p>
+              <p class="kpi-value" id="algo-epoc-title" style="font-size:1.2rem;">No precisa antibiótico de entrada</p>
+              <div id="algo-epoc-body" style="font-size:0.9375rem;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ALGO 3: ITU -->
+        <div id="algo-pane-itu" class="tool-pane">
+          <div class="calc-grid">
+            <div class="field-group">
+              <label class="field-label" for="algo-itu-profile">Perfil clínico de infección urinaria (Guía Comunidad de Madrid 4ª ed.)</label>
+              <select id="algo-itu-profile" class="select-control" onchange="runAlgoItu()">
+                <option value="asint_no_emb">Bacteriuria asintomática (paciente no embarazada)</option>
+                <option value="asint_emb">Bacteriuria asintomática en EMBARAZO</option>
+                <option value="varon">ITU en varón (sospecha comunitaria o prostatitis)</option>
+                <option value="complicada">ITU inferior complicada (inmunodepresión, anomalía vía, DM mal controlada, IR, litiasis)</option>
+                <option value="pielo_joven">Pielonefritis aguda en mujer joven, NO embarazada y buen estado general</option>
+                <option value="pielo_otra">Pielonefritis en embarazada, varón, anciano o afectación estado general</option>
+                <option value="sonda">Infección sintomática asociada a sondaje vesical</option>
+                <option value="recurrente">ITU recurrente en mujer sin anomalía (≥2 en 6 meses o ≥3 en 1 año)</option>
+              </select>
+            </div>
+            <div class="status-card" id="algo-itu-out" data-status="info">
+              <p class="kpi-label">Manejo, Cultivo y Antibiótico Empírico</p>
+              <p class="kpi-value" id="algo-itu-title" style="font-size:1.2rem;"></p>
+              <div id="algo-itu-body" style="font-size:0.9375rem;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ALGO 4: IPPB -->
+        <div id="algo-pane-ippb" class="tool-pane">
+          <div class="calc-grid">
+            <div class="field-group">
+              <label class="field-label" for="algo-ippb-profile">Presentación clínica cutánea y de partes blandas (IDSA 2014 / RedEMC)</label>
+              <select id="algo-ippb-profile" class="select-control" onchange="runAlgoIppb()">
+                <option value="cel_leve">Celulitis/erisipela leve no purulenta (sin SIRS ni inestabilidad)</option>
+                <option value="cel_mod">Celulitis moderada no purulenta (con signos sistémicos)</option>
+                <option value="cel_sarm">Celulitis grave o riesgo SARM (trauma penetrante, ADVP, drenaje purulento, colonización SARM, SIRS)</option>
+                <option value="cel_inmuno">Celulitis en paciente severamente inmunocomprometido / neutropénico</option>
+                <option value="fascitis_mixta">Sospecha de fascitis necrotizante por patógenos mixtos</option>
+                <option value="fascitis_gabhs">Fascitis necrotizante por Streptococcus grupo A (GABHS)</option>
+                <option value="fascitis_sa">Fascitis necrotizante por Staphylococcus aureus</option>
+              </select>
+            </div>
+            <div class="status-card" id="algo-ippb-out" data-status="info">
+              <p class="kpi-label">Abordaje Diagnóstico y Terapéutico (IDSA / RedEMC)</p>
+              <p class="kpi-value" id="algo-ippb-title" style="font-size:1.2rem;"></p>
+              <div id="algo-ippb-body" style="font-size:0.9375rem;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- QUANTITATIVE EVIDENCE CHARTS (VITALS SVG) -->
+      <section id="graficos-evidencia" class="panel filterable-section" data-settings="urg hosp">
+        <div class="section-header">
+          <div>
+            <p class="kicker">Datos Cuantitativos de las Fuentes</p>
+            <h2 class="section-title">Estratificación Pronóstica, Biomarcadores y Diagnóstico Rápido</h2>
+            <p class="section-subtitle">Visualización directa de cifras clínicas reportadas en Neumosur, Berri (Capítulo NAC) y Walker et al. (Frontiers).</p>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <!-- Chart 1: CURB-65 & Sepsis -->
+          <div class="chart-card">
+            <h3 class="chart-title">La mortalidad a 30 días en NAC sube 14 veces de CURB-65 bajo a alto</h3>
+            <p class="chart-caption">Mortalidad (%) según puntuación CURB-65 (Neumosur) y tasa de bacteriemia (%) por estadio de sepsis (Berri).</p>
+            <svg class="chart-svg" viewBox="0 0 420 220" role="img" aria-label="Gráfico de mortalidad CURB-65 y bacteriemia en sepsis">
+              <!-- Horizontal gridlines -->
+              <line x1="48" y1="30" x2="400" y2="30" stroke="var(--outline-variant)" stroke-width="1" />
+              <line x1="48" y1="75" x2="400" y2="75" stroke="var(--outline-variant)" stroke-width="1" />
+              <line x1="48" y1="120" x2="400" y2="120" stroke="var(--outline-variant)" stroke-width="1" />
+              <line x1="48" y1="165" x2="400" y2="165" stroke="var(--outline)" stroke-width="1" />
+              <!-- Y Labels -->
+              <text x="40" y="34" text-anchor="end" font-size="11" fill="var(--on-surface-variant)" font-family="var(--font-label)">50%</text>
+              <text x="40" y="79" text-anchor="end" font-size="11" fill="var(--on-surface-variant)" font-family="var(--font-label)">33%</text>
+              <text x="40" y="124" text-anchor="end" font-size="11" fill="var(--on-surface-variant)" font-family="var(--font-label)">16%</text>
+              <text x="40" y="169" text-anchor="end" font-size="11" fill="var(--on-surface-variant)" font-family="var(--font-label)">0%</text>
+
+              <!-- CURB-65 bars (scale: 50% = 135px => 2.7px per 1%) -->
+              <rect x="62" y="161" width="38" height="4" rx="3" fill="var(--data-2)" />
+              <text x="81" y="154" text-anchor="middle" font-size="11" font-weight="700" fill="var(--secondary)" font-family="var(--font-label)">1,5%</text>
+              <text x="81" y="184" text-anchor="middle" font-size="10" fill="var(--on-surface-variant)" font-family="var(--font-label)">CURB 0-1</text>
+
+              <rect x="112" y="140" width="38" height="25" rx="3" fill="var(--data-3)" />
+              <text x="131" y="133" text-anchor="middle" font-size="11" font-weight="700" fill="var(--on-warning-container)" font-family="var(--font-label)">9,2%</text>
+              <text x="131" y="184" text-anchor="middle" font-size="10" fill="var(--on-surface-variant)" font-family="var(--font-label)">CURB 2</text>
+
+              <rect x="162" y="106" width="38" height="59" rx="3" fill="var(--error)" />
+              <text x="181" y="99" text-anchor="middle" font-size="11" font-weight="700" fill="var(--error)" font-family="var(--font-label)">22%</text>
+              <text x="181" y="184" text-anchor="middle" font-size="10" fill="var(--on-surface-variant)" font-family="var(--font-label)">CURB 3-5</text>
+
+              <!-- Divider -->
+              <line x1="218" y1="25" x2="218" y2="170" stroke="var(--outline-variant)" stroke-dasharray="3 3" />
+
+              <!-- Bacteriemia ranges (midpoints with range whiskers) -->
+              <!-- Sepsis 17-31% (45.9 to 83.7px from 165) -->
+              <rect x="234" y="100" width="38" height="65" rx="3" fill="var(--data-1)" opacity="0.85" />
+              <line x1="253" y1="81" x2="253" y2="119" stroke="var(--on-surface)" stroke-width="2" />
+              <text x="253" y="74" text-anchor="middle" font-size="10" font-weight="700" fill="var(--primary)" font-family="var(--font-label)">17–31%</text>
+              <text x="253" y="184" text-anchor="middle" font-size="10" fill="var(--on-surface-variant)" font-family="var(--font-label)">Sepsis</text>
+
+              <!-- Sepsis grave 25-35% -->
+              <rect x="292" y="84" width="38" height="81" rx="3" fill="var(--data-4)" opacity="0.85" />
+              <line x1="311" y1="70" x2="311" y2="97" stroke="var(--on-surface)" stroke-width="2" />
+              <text x="311" y="63" text-anchor="middle" font-size="10" font-weight="700" fill="var(--data-4)" font-family="var(--font-label)">25–35%</text>
+              <text x="311" y="184" text-anchor="middle" font-size="10" fill="var(--on-surface-variant)" font-family="var(--font-label)">S. Grave</text>
+
+              <!-- Shock septico 30-45% -->
+              <rect x="350" y="64" width="38" height="101" rx="3" fill="var(--error)" opacity="0.88" />
+              <line x1="369" y1="43" x2="369" y2="84" stroke="var(--on-surface)" stroke-width="2" />
+              <text x="369" y="36" text-anchor="middle" font-size="10" font-weight="700" fill="var(--error)" font-family="var(--font-label)">30–45%</text>
+              <text x="369" y="184" text-anchor="middle" font-size="10" fill="var(--on-surface-variant)" font-family="var(--font-label)">Shock</text>
+
+              <text x="122" y="206" text-anchor="middle" font-size="10" font-weight="600" fill="var(--on-surface)" font-family="var(--font-label)">Mortalidad NAC 30 días</text>
+              <text x="311" y="206" text-anchor="middle" font-size="10" font-weight="600" fill="var(--on-surface)" font-family="var(--font-label)">Rango bacteriemia</text>
+            </svg>
+          </div>
+
+          <!-- Chart 2: BC-GN impact -->
+          <div class="chart-card">
+            <h3 class="chart-title">El ensayo rápido BC-GN recorta 27 h la identificación y baja la mortalidad</h3>
+            <p class="chart-caption">Estudio antes-después en bacteriemia por gramnegativos (Walker et al., 98 vs 97 pacientes).</p>
+            <svg class="chart-svg" viewBox="0 0 420 220" role="img" aria-label="Impacto del test molecular BC-GN frente a cultivo convencional">
+              <line x1="48" y1="30" x2="400" y2="30" stroke="var(--outline-variant)" stroke-width="1" />
+              <line x1="48" y1="75" x2="400" y2="75" stroke="var(--outline-variant)" stroke-width="1" />
+              <line x1="48" y1="120" x2="400" y2="120" stroke="var(--outline-variant)" stroke-width="1" />
+              <line x1="48" y1="165" x2="400" y2="165" stroke="var(--outline)" stroke-width="1" />
+
+              <!-- Pair 1: Tiempo a identificacion (h) -> max 40h = 135px -->
+              <rect x="68" y="37" width="32" height="128" rx="3" fill="var(--data-context)" />
+              <text x="84" y="30" text-anchor="middle" font-size="11" font-weight="700" fill="var(--on-surface-variant)" font-family="var(--font-label)">37,9h</text>
+              <rect x="104" y="128" width="32" height="37" rx="3" fill="var(--data-1)" />
+              <text x="120" y="121" text-anchor="middle" font-size="11" font-weight="700" fill="var(--primary)" font-family="var(--font-label)">10,9h</text>
+              <text x="102" y="185" text-anchor="middle" font-size="10" fill="var(--on-surface-variant)" font-family="var(--font-label)">Tiempo ID (h)</text>
+
+              <!-- Pair 2: Mortalidad MDR (%) -> 12/19 = 63.2% vs 1/8 = 12.5% (scale 70% = 135px) -->
+              <rect x="178" y="43" width="32" height="122" rx="3" fill="var(--data-context)" />
+              <text x="194" y="36" text-anchor="middle" font-size="11" font-weight="700" fill="var(--on-surface-variant)" font-family="var(--font-label)">63,2%</text>
+              <rect x="214" y="141" width="32" height="24" rx="3" fill="var(--data-2)" />
+              <text x="230" y="134" text-anchor="middle" font-size="11" font-weight="700" fill="var(--secondary)" font-family="var(--font-label)">12,5%</text>
+              <text x="212" y="185" text-anchor="middle" font-size="10" fill="var(--on-surface-variant)" font-family="var(--font-label)">Mort. MDR (12/19 vs 1/8)</text>
+
+              <!-- Pair 3: Impacto clinico adicional -->
+              <rect x="295" y="55" width="100" height="46" rx="6" fill="var(--positive-container)" stroke="var(--tertiary)" stroke-width="1" />
+              <text x="345" y="74" text-anchor="middle" font-size="13" font-weight="800" fill="var(--secondary)" font-family="var(--font-headline)">−4,2 días</text>
+              <text x="345" y="90" text-anchor="middle" font-size="10" fill="var(--secondary)" font-family="var(--font-label)">Estancia UCI (p=0,033)</text>
+
+              <rect x="295" y="110" width="100" height="46" rx="6" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="1" />
+              <text x="345" y="129" text-anchor="middle" font-size="13" font-weight="800" fill="var(--on-primary-container)" font-family="var(--font-headline)">−11,1%</text>
+              <text x="345" y="145" text-anchor="middle" font-size="10" fill="var(--on-primary-container)" font-family="var(--font-label)">Mortalidad 30d (p=0,037)</text>
+
+              <!-- Legend -->
+              <rect x="68" y="198" width="10" height="10" rx="2" fill="var(--data-context)" />
+              <text x="84" y="207" font-size="10" fill="var(--on-surface-variant)" font-family="var(--font-label)">Pre-BC-GN</text>
+              <rect x="155" y="198" width="10" height="10" rx="2" fill="var(--data-1)" />
+              <text x="171" y="207" font-size="10" fill="var(--on-surface-variant)" font-family="var(--font-label)">Post-BC-GN (98% precisión)</text>
+            </svg>
+          </div>
+
+          <!-- Chart 3: Reference range band Vitals style for proADM & PCT -->
+          <div class="chart-card">
+            <h3 class="chart-title">Bandas de decisión de proADM y Procalcitonina (PCT)</h3>
+            <p class="chart-caption">Rangos de seguridad domiciliaria (banda verde), observación y alerta de sepsis grave (Berri).</p>
+            <svg class="chart-svg" viewBox="0 0 420 220" role="img" aria-label="Bandas de referencia de proADM y Procalcitonina">
+              <!-- proADM bar with green target band -->
+              <text x="12" y="34" font-size="12" font-weight="700" fill="var(--on-surface)" font-family="var(--font-headline)">proADM (nmol/l)</text>
+              <rect x="12" y="44" width="110" height="32" rx="4" fill="var(--tertiary)" fill-opacity="0.16" stroke="var(--tertiary)" />
+              <text x="67" y="64" text-anchor="middle" font-size="11" font-weight="700" fill="var(--secondary)" font-family="var(--font-label)">&lt; 0,75: Domicilio</text>
+
+              <rect x="126" y="44" width="120" height="32" rx="4" fill="var(--data-3)" fill-opacity="0.16" stroke="var(--data-3)" />
+              <text x="186" y="64" text-anchor="middle" font-size="11" font-weight="700" fill="var(--on-warning-container)" font-family="var(--font-label)">0,75–1,5: Observación</text>
+
+              <rect x="250" y="44" width="158" height="32" rx="4" fill="var(--error)" fill-opacity="0.14" stroke="var(--error)" />
+              <text x="329" y="64" text-anchor="middle" font-size="11" font-weight="700" fill="var(--error)" font-family="var(--font-label)">&gt; 1,5: Ingreso / ↑ Mort.</text>
+
+              <!-- PCT bar with reference bands -->
+              <text x="12" y="114" font-size="12" font-weight="700" fill="var(--on-surface)" font-family="var(--font-headline)">Procalcitonina PCT (ng/ml)</text>
+              <rect x="12" y="124" width="90" height="38" rx="4" fill="var(--tertiary)" fill-opacity="0.16" stroke="var(--tertiary)" />
+              <text x="57" y="140" text-anchor="middle" font-size="10" font-weight="700" fill="var(--secondary)" font-family="var(--font-label)">0,05–0,5</text>
+              <text x="57" y="153" text-anchor="middle" font-size="9" fill="var(--secondary)" font-family="var(--font-label)">Atípica/baja</text>
+
+              <rect x="106" y="124" width="82" height="38" rx="4" fill="var(--primary)" fill-opacity="0.14" stroke="var(--primary)" />
+              <text x="147" y="140" text-anchor="middle" font-size="10" font-weight="700" fill="var(--on-primary-container)" font-family="var(--font-label)">&gt; 0,5</text>
+              <text x="147" y="153" text-anchor="middle" font-size="9" fill="var(--on-primary-container)" font-family="var(--font-label)">Típica piógena</text>
+
+              <rect x="192" y="124" width="102" height="38" rx="4" fill="var(--data-3)" fill-opacity="0.16" stroke="var(--data-3)" />
+              <text x="243" y="140" text-anchor="middle" font-size="10" font-weight="700" fill="var(--on-warning-container)" font-family="var(--font-label)">&gt; 1–2 ng/ml</text>
+              <text x="243" y="153" text-anchor="middle" font-size="9" fill="var(--on-warning-container)" font-family="var(--font-label)">Sepsis &gt;90% / Ingreso</text>
+
+              <rect x="298" y="124" width="110" height="38" rx="4" fill="var(--error)" fill-opacity="0.14" stroke="var(--error)" />
+              <text x="353" y="140" text-anchor="middle" font-size="10" font-weight="700" fill="var(--error)" font-family="var(--font-label)">&gt; 5 y &gt; 10</text>
+              <text x="353" y="153" text-anchor="middle" font-size="9" fill="var(--error)" font-family="var(--font-label)">Shock / ↑↑ Mort.</text>
+
+              <text x="12" y="192" font-size="10" fill="var(--on-surface-variant)" font-family="var(--font-label)">La PCT sérica se eleva a las 4 h del inicio bacteriano (no en infección vírica).</text>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- VADEMECUM & RENAL ADJUSTMENT -->
+      <section id="vademecum-renal" class="panel filterable-section" data-settings="ap urg hosp esp">
+        <div class="section-header">
+          <div>
+            <p class="kicker">Farmacología Clínica y Seguridad</p>
+            <h2 class="section-title">Posología en Adultos, Pediatría, Ajuste Renal y Alertas de Seguridad</h2>
+            <p class="section-subtitle">Dosis exactas extraídas de las guías (Madrid, SACYL, Berri, RedEMC, IDSA) y Tabla 16 de ajustes por aclaramiento de creatinina (ClCr).</p>
+          </div>
+        </div>
+
+        <div class="callout" data-status="warn" style="margin-bottom: var(--space-md);">
+          <h3 class="callout-title">Cobertura de Ajuste Hepático y Pediátrico en las Fuentes</h3>
+          <p style="margin:0;">Las fuentes del cuaderno detallan los ajustes por <strong>insuficiencia renal y diálisis (Tabla 16)</strong> para fármacos seleccionados, pero <strong>no incluyen tablas sistemáticas de ajuste en insuficiencia hepática ni dosificación pediátrica por mg/kg/día</strong> (salvo esquemas concretos en meningitis y vacunación infantil). Verifique la ficha técnica antes de prescribir en hepatopatía grave o pediatría.</p>
+        </div>
+
+        <div class="field-group" style="max-width: 420px; margin-bottom: var(--space-md);">
+          <label class="field-label" for="drug-search">Filtrar tabla de antimicrobianos</label>
+          <input type="search" id="drug-search" class="input-control" placeholder="Buscar fármaco, indicación o ClCr…" oninput="filterDrugTable()">
+        </div>
+
+        <div class="table-wrap">
+          <table id="drug-table">
+            <thead>
+              <tr>
+                <th>Antimicrobiano</th>
+                <th>Vía y Dosis Estándar Adulto (según entidad)</th>
+                <th>Ajuste Renal (ClCr mL/min) / Diálisis (Tabla 16)</th>
+                <th>Pediatría / Alertas y Seguridad</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Amoxicilina</strong></td>
+                <td>NAC AP &lt;65a: 1 g / 8 h v.o. (5–7 d).</td>
+                <td>No detallado en fragmento de Tabla 16.</td>
+                <td>En España solo ~5% resistencia neumocócica.</td>
+              </tr>
+              <tr>
+                <td><strong>Amoxicilina / Ác. clavulánico</strong></td>
+                <td>NAC AP ≥65a/comorb: 875/125 mg/8 h o 2.000/125 mg/12 h (5–7 d). EPOC: 875/125 mg/8 h (5–7 d). ITU complicada / Pielonefritis / Sondaje: 500/125 mg/8 h (7–10 d).</td>
+                <td>No detallado en fragmento de Tabla 16.</td>
+                <td><span class="chip" data-status="warn">Mayor espectro anaerobicida</span> Aumenta riesgo de <em>C. difficile</em>, resistencias y candidiasis vaginal; reservar en igualdad de condiciones.</td>
+              </tr>
+              <tr>
+                <td><strong>Ampicilina / Sulbactam</strong></td>
+                <td>Fascitis necrotizante mixta (combinado con clindamicina + ciprofloxacino).</td>
+                <td>ClCr &gt;30: 1,5–3 g IV c/6–8 h · ClCr 15–30: 1,5–3 g c/12 h · ClCr &lt;15: 1,5–3 g c/24 h. H/D: Sí suplemento.</td>
+                <td>Ajuste obligado con ClCr ≤30 mL/min.</td>
+              </tr>
+              <tr>
+                <td><strong>Azitromicina</strong></td>
+                <td>NAC atípica AP: 500 mg/24 h v.o. (3 d). NAC ingreso / <em>Legionella</em>: 500 mg/24 h IV (3–5 d; 10–14 d si <em>Legionella</em>).</td>
+                <td>No requiere ajuste renal (IV/PO: 250–500 mg c/24 h). H/D: No · P/D: No.</td>
+                <td>Asociar a betalactámico IV en NAC ingresada o neumococo con bacteriemia.</td>
+              </tr>
+              <tr>
+                <td><strong>Cefazolina</strong></td>
+                <td>Infecciones por grampositivos sensibles (Tabla 16).</td>
+                <td>ClCr &gt;55: 1 g IV c/8 h · 35–54: 1 g c/8–12 h · 11–34: 500 mg–1 g c/12 h · &lt;10: 500 mg–1 g c/24 h. H/D: Sí · P/D: No.</td>
+                <td>Cefalosporina de 1ª generación (opción en fascitis por <em>S. aureus</em> sensible).</td>
+              </tr>
+              <tr>
+                <td><strong>Cefditoren</strong></td>
+                <td>EPOC moderada/grave sin sospecha <em>P. aeruginosa</em>: 200 mg / 12 h v.o. (5–7 d).</td>
+                <td>No incluido en el fragmento de Tabla 16.</td>
+                <td>Espectro más adecuado en E-EPOC según Semergen junto a quinolonas y amox-clav.</td>
+              </tr>
+              <tr>
+                <td><strong>Cefixima</strong></td>
+                <td>ITU varón / Pielonefritis joven: 200 mg/12 h v.o. (7–14 d; prostatitis 400 mg/12 h × 2 d fuera de ficha). Sondaje: 400 mg/24 h (7–14 d).</td>
+                <td>ClCr &gt;60: 400 mg c/24 h · 21–59: 300 mg c/24 h · &lt;20: 200 mg c/24 h. H/D: Sí suplemento.</td>
+                <td><span class="chip" data-status="warn">Cefalosporina 3ª gen</span> Riesgo de <em>C. difficile</em>, resistencias y candidiasis vaginal.</td>
+              </tr>
+              <tr>
+                <td><strong>Cefuroxima axetilo</strong></td>
+                <td>ITU inferior complicada: 500 mg / 12 h v.o. (7 d).</td>
+                <td>No detallado en fragmento de Tabla 16.</td>
+                <td>En NAC moderada hospitalaria (alergia penicilina): opción parenteral alternativa con claritromicina (BTS).</td>
+              </tr>
+              <tr>
+                <td><strong>Ceftriaxona / Cefotaxima</strong></td>
+                <td>NAC ingreso: Ceftriaxona 2 g/24 h IV o Cefotaxima 2 g/8 h IV (+ macrólido o quinolona). Meningitis bacteriana: combinada con Vancomicina.</td>
+                <td>No incluido en el fragmento de Tabla 16.</td>
+                <td><strong>Pediatría ≥1 mes (meningitis):</strong> Cefotaxima o Ceftriaxona + Vancomicina (IDSA).</td>
+              </tr>
+              <tr>
+                <td><strong>Ciprofloxacino</strong></td>
+                <td>EPOC con riesgo <em>P. aeruginosa</em>: 750 mg/12 h v.o. (7 d). ITU varón/complicada (alternativa): 500 mg/12 h v.o. (7–14 d).</td>
+                <td>No incluido en el fragmento de Tabla 16.</td>
+                <td><span class="chip" data-status="warn">Quinolona</span> Riesgo <em>C. difficile</em>, resistencias y candidiasis vaginal. En neutropenia bajo riesgo IPPB: + Amox-clav.</td>
+              </tr>
+              <tr>
+                <td><strong>Levofloxacino</strong></td>
+                <td>NAC AP alergia/fallo: 500 mg/24 h v.o. (5–7 d). EPOC mod/grave: 500 mg/24 h (3–5 d). NAC ingreso / <em>Legionella</em>: 500 mg/12 h IV/VO (primeras 24–72 h; 10–14 d en <em>Legionella</em>).</td>
+                <td>No incluido en el fragmento de Tabla 16.</td>
+                <td>En infección por <em>P. aeruginosa</em> requiere dosis altas (750 mg/d según IDSA SSTI).</td>
+              </tr>
+              <tr>
+                <td><strong>Moxifloxacino</strong></td>
+                <td>NAC ambulatoria o ingreso (alternativa): 400 mg/24 h v.o./IV (5–7 d; 10–14 d si <em>Legionella</em>).</td>
+                <td>No incluido en el fragmento de Tabla 16.</td>
+                <td>Buena cobertura neumocócica y atípica; riesgo de clase de fluoroquinolonas.</td>
+              </tr>
+              <tr>
+                <td><strong>Fosfomicina trometamol / Cotrimoxazol</strong></td>
+                <td>Profilaxis ITU recurrente (según antibiograma): Fosfomicina 3 g dosis única; Cotrimoxazol 40/200 mg dosis única. ITU varón sensible: Cotrimoxazol preferente.</td>
+                <td>No incluidos en el fragmento de Tabla 16.</td>
+                <td><strong>Alerta AEMPS:</strong> NO emplear nitrofurantoína en pautas de profilaxis de ITU recurrente.</td>
+              </tr>
+              <tr>
+                <td><strong>Vancomicina / Linezolid</strong></td>
+                <td>Celulitis grave/SARM, NAV con riesgo SARM, Meningitis bacteriana empírica (+ Cefalosporina 3ª).</td>
+                <td>No incluidos en el fragmento de Tabla 16.</td>
+                <td><span class="chip" data-status="alert">Alerta neutropenia</span> Linezolid se asocia a retraso en recuperación de neutrófilos (ANC) en neutropénicos con IPPB (IDSA).</td>
+              </tr>
+              <tr>
+                <td><strong>Ertapenem / Meropenem / Imipenem</strong></td>
+                <td>IIA con riesgo BLEE/inestable; IPPB en inmunodeprimido grave (+ Vancomicina).</td>
+                <td>No incluidos en el fragmento de Tabla 16.</td>
+                <td>Ertapenem (Grupo 1): cubre BLEE y anaerobios pero NO <em>P. aeruginosa</em>. Grupo 2 (Imipenem/Meropenem/Doripenem): sí cubren <em>P. aeruginosa</em>; Imipenem además cubre <em>Enterococcus</em> amp-S.</td>
+              </tr>
+              <tr>
+                <td><strong>Bezlotoxumab</strong></td>
+                <td>Co-intervención junto a antibiótico estándar (SOC) en CDI recurrente &lt;6 meses (o primario de alto riesgo).</td>
+                <td>Anticuerpo monoclonal anti-toxina B.</td>
+                <td><span class="chip" data-status="alert">Alerta FDA</span> En pacientes con antecedentes de insuficiencia cardíaca congestiva (ICC), reservar solo si el beneficio supera el riesgo.</td>
+              </tr>
+              <tr>
+                <td><strong>Cefdinir / Cefpodoxima / Cefprozil</strong></td>
+                <td>Regímenes orales recogidos en Tabla 16 de ajustes renales.</td>
+                <td>Cefdinir: &gt;30 → 300 mg/12 h o 600 mg/24 h; &lt;30 → 300 mg/24 h (H/D: Sí).<br>Cefpodoxima: &gt;30 → 100–400 mg/12 h; 10–29 → c/24 h; &lt;10 → 3×/sem (H/D: No).<br>Cefprozil: &gt;30 → 500 mg/12–24 h; &lt;30 → 250 mg/12 h (H/D: Sí).</td>
+                <td>Atovacuona (750 mg bid) y Atovacuona/proguanil (1 g/400 mg/24 h) no precisan ajuste renal.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 13 CLINICAL CHAPTERS -->
+      <!-- CHAPTER 1 -->
+      <article id="cap-1" class="panel filterable-section" data-settings="ap urg hosp esp">
+        <div class="section-header">
+          <div>
+            <p class="kicker">Capítulo 01 · Fundamentos Transversales</p>
+            <h2 class="section-title">1. Principios Generales de Valoración del Paciente Infeccioso</h2>
+          </div>
+          <div class="chip-row">
+            <span class="chip" data-status="info">AP · Urgencias · Planta</span>
+            <span class="chip">Stewardship &amp; One Health</span>
+          </div>
+        </div>
+        <div class="clinical-grid">
+          <div class="clinical-block">
+            <h3 class="block-title">Anamnesis y Exploración Sistemática</h3>
+            <ul>
+              <li><strong>Constantes vitales inmediatas:</strong> PA (la TAS es el mejor predictor hemodinámico independiente), FC, FR, Tª, SatO2 por pulsioximetría y nivel de consciencia.</li>
+              <li><strong>Estado basal:</strong> hidratación, perfusión periférica, nutrición, trabajo respiratorio (disnea, taquipnea, cianosis, musculatura accesoria, respiración paradójica), edemas y comorbilidades.</li>
+              <li><strong>Riesgo de multirresistencia:</strong> aislamiento previo, antibioterapia en los últimos 3–6 meses (o &lt;90 días), ingreso hospitalario previo, inmunosupresión, edad &gt;65 años y alcoholismo.</li>
+            </ul>
+          </div>
+          <div class="clinical-block">
+            <h3 class="block-title">Diagnóstico Microbiológico y Biomarcadores</h3>
+            <ul>
+              <li><strong>Hemocultivos:</strong> 2 muestras antes del antibiótico en pacientes que ingresan o con cuadro grave.</li>
+              <li><strong>Esputo válido (Murray IV–V):</strong> &lt;10 células escamosas y &gt;25 PMN/campo a 100×; transporte al laboratorio &lt;30 min y previo al antibiótico.</li>
+              <li><strong>Biomarcadores:</strong> PCT (&gt;0,5 bacteriana típica; &gt;1 sepsis &gt;90%; &gt;5 sepsis grave/shock), PCR (&lt;50 mg/L en AP orienta a no bacteriana) y proADM (&lt;0,75 domicilio; 0,75–1,5 observación; &gt;1,5 ingreso).</li>
+              <li><strong>Ensayos rápidos (BC-GN):</strong> en bacteriemias G− acortan identificación (10,9 h vs 37,9 h) y reducen mortalidad y estancia en UCI.</li>
+            </ul>
+          </div>
+          <div class="clinical-block full-span">
+            <h3 class="block-title">Uso Prudente de Antimicrobianos, Desescalada y Toma de Decisiones Compartida</h3>
+            <p>
+              La resistencia a los antimicrobianos (RAM) contribuye a casi <strong>5 millones de defunciones anuales</strong> (OMS) y podría superar los <strong>10 millones/año en 2050</strong> (ECODES). La prescripción dirigida por diagnóstico evita tratar procesos víricos o colonizaciones. Una vez obtenidos los cultivos, realizar <strong>desescalada terapéutica</strong> (reducción de espectro o número de fármacos sin aumentar mortalidad) y pasar a vía oral con criterios de estabilidad de Halm. Implicar al paciente y cuidadores mediante <em>toma de decisiones compartida</em> (NICE), explicando duración probable y signos de alarma.
+            </p>
+          </div>
+        </div>
+        <div class="pearls-grid">
+          <div class="callout" data-status="ok">
+            <h3 class="callout-title">Perlas Clínicas</h3>
+            <p style="margin:0;">Un diagnóstico microbiológico precoz y fiable y la distinción entre <em>colonización</em> e <em>infección</em> (especialmente en vía aérea y sonda vesical) son pilares clave para frenar la selección de cepas resistentes.</p>
+          </div>
+          <div class="callout" data-status="alert">
+            <h3 class="callout-title">Errores Frecuentes</h3>
+            <p style="margin:0;">Sustituir el juicio clínico por un valor aislado de PCR o PCT; tomar muestras microbiológicas tras iniciar antibióticos; prescribir amoxicilina-clavulánico o quinolonas cuando existe alternativa de menor impacto ecológico.</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- CHAPTER 2 -->
+      <article id="cap-2" class="panel filterable-section" data-settings="ap urg hosp">
+        <div class="section-header">
+          <div>
+            <p class="kicker">Capítulo 02 · Emergencia Tiempo-Dependiente</p>
+            <h2 class="section-title">2. Identificación Precoz de Sepsis y Shock Séptico</h2>
+          </div>
+          <div class="chip-row">
+            <span class="chip" data-status="alert">Urgencias · UCI · AP</span>
+          </div>
+        </div>
+        <div class="clinical-grid">
+          <div class="clinical-block">
+            <h3 class="block-title">Cribado Inicial y Predictores Dinámicos</h3>
+            <ul>
+              <li><strong>Regla NICE 2023:</strong> ante toda sospecha de infección respiratoria aguda o sistémica, descartar sepsis desde el primer contacto (presencial o telemedicina).</li>
+              <li><strong>Signos vitales de alarma:</strong> TAS &lt;90 mmHg (mejor predictor hemodinámico independiente de mortalidad a 30d y VM/inotrópicos), FR ≥30 rpm, FC ≥120 lpm, Tª &gt;38,3 ºC o hipotermia &lt;36 ºC, alteración mental, cianosis o hipoperfusión periférica.</li>
+              <li><strong>Progresión dinámica:</strong> la tasa de bacteriemia aumenta de 17–31% en sepsis a 25–35% en sepsis grave y 30–45% en shock séptico.</li>
+            </ul>
+          </div>
+          <div class="clinical-block">
+            <h3 class="block-title">Pruebas Obligadas y Conducta Inmediata</h3>
+            <ul>
+              <li><strong>Analítica de sepsis (Berri):</strong> hemograma, bioquímica básica, gasometría arterial (si SatO2 ≤93% o FR &gt;20), <strong>lactato</strong>, <strong>coagulación elemental</strong>, <strong>PCT</strong> y <strong>proADM</strong>, junto a 2 hemocultivos previos al antibiótico.</li>
+              <li><strong>Tratamiento inmediato:</strong> administrar la primera dosis de antibiótico intravenoso de amplio espectro <strong>de forma inmediata en el propio SUH</strong> en sepsis grave o shock séptico (reduce mortalidad y estancia).</li>
+              <li><strong>Control del foco (IIA crítica):</strong> un retraso quirúrgico &gt;6 h desde el inicio de sepsis empeora el pronóstico; en shock séptico, valorar exploración precoz incluso con imagen dudosa.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="pearls-grid">
+          <div class="callout" data-status="ok">
+            <h3 class="callout-title">Seguimiento y Perlas</h3>
+            <p style="margin:0;">La situación de sepsis es un proceso dinámico: el paciente debe ser <strong>reevaluado a las 8–12–24 horas</strong> en observación de Urgencias, UCE o UCI. Un valor de PCT &gt;1 ng/ml obliga a considerar sepsis con &gt;90% de probabilidad.</p>
+          </div>
+          <div class="callout" data-status="warn">
+            <h3 class="callout-title">Limitación Documental (qSOFA / SOFA)</h3>
+            <p style="margin:0;">Las recomendaciones de hemocultivos ESCMID excluyen explícitamente a pacientes con sepsis/shock séptico (donde siempre están indicados). Las tablas numéricas completas de qSOFA y SOFA no constan en los extractos del cuaderno.</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- CHAPTER 3 -->
+      <article id="cap-3" class="panel filterable-section" data-settings="ap urg hosp">
+        <div class="section-header">
+          <div>
+            <p class="kicker">Capítulo 03 · Infección Parenquimatosa Pulmonar</p>
+            <h2 class="section-title">3. Neumonía Adquirida en la Comunidad (NAC)</h2>
+          </div>
+          <div class="chip-row">
+            <span class="chip" data-status="info">AP · Urgencias · Planta · UCI</span>
+            <a href="#herramientas-scores" class="chip" data-status="ok" style="text-decoration:none;">Abrir CURB-65 / ATS</a>
+          </div>
+        </div>
+        <div class="clinical-grid">
+          <div class="clinical-block">
+            <h3 class="block-title">Definición, Etiología y Factores de Riesgo</h3>
+            <p>Proceso inflamatorio agudo del parénquima pulmonar de origen infeccioso y adquisición extrahospitalaria (no presente ni en incubación &gt;48 h tras ingreso hospitalario).</p>
+            <ul>
+              <li><strong>Típica:</strong> <em>Streptococcus pneumoniae</em> (principal), <em>Haemophilus influenzae</em> (ancianos y comorbilidades).</li>
+              <li><strong>Atípica:</strong> <em>Mycoplasma pneumoniae</em> (el más frecuente), <em>Chlamydophila pneumoniae</em>, <em>C. psittaci</em>, <em>Coxiella burnetii</em>, <em>Legionella pneumophila</em>.</li>
+              <li><strong>Virus:</strong> Influenza, VRS, adenovirus (causa directa o sobreinfección bacteriana).</li>
+              <li><strong>Riesgo MDR (<em>P. aeruginosa</em> / SARM):</strong> aislamiento previo, antibiótico en &lt;90 días (o &gt;7 d amplio espectro en último mes), ingreso en últimos 90 días, EPOC grave/muy grave, &gt;4 ciclos/año, fibrosis quística, bronquiectasias, SIDA &lt;50 CD4, neutropenia, corticoides &gt;1 mes.</li>
+            </ul>
+          </div>
+          <div class="clinical-block">
+            <h3 class="block-title">Clínica, Diagnóstico y Diferencial</h3>
+            <ul>
+              <li><strong>Clínica:</strong> fiebre &gt;38 ºC, tos, expectoración, dolor pleurítico, disnea, taquicardia (&gt;100 lpm) y crepitantes gruesos o soplo tubárico. Síndrome típico (agudo, escalofríos, condensación) vs atípico (subagudo, tos irritativa, síntomas extrarrespiratorios).</li>
+              <li><strong>Diagnóstico de certeza:</strong> clínica respiratoria + <strong>infiltrado pulmonar reciente</strong> en Rx de tórax (PA y lateral; realizar en &lt;4 h tras llegada al hospital según NICE 2023).</li>
+              <li><strong>Diagnóstico diferencial:</strong> infección de vías respiratorias altas, bronquitis aguda, agudización de EPOC sin condensación, complicaciones como empiema o neoplasia subyacente.</li>
+            </ul>
+          </div>
+          <div class="clinical-block">
+            <h3 class="block-title">Pruebas Complementarias según Nivel</h3>
+            <ul>
+              <li><strong>Ambulatorio / baja gravedad:</strong> no se recomiendan estudios microbiológicos rutinarios (NICE 2023 / INFURG-SEMES / Neumosur), salvo sospecha epidemiológica infrecuente o test rápido de gripe en epidemia.</li>
+              <li><strong>Ingreso hospitalario (moderada–alta):</strong> Rx tórax, hemograma, bioquímica básica (glucosa, iones, urea, creatinina, GOT/GPT, bilirrubina), ECG, gasometría (si SatO2 ≤93% o FR &gt;20), <strong>2 hemocultivos</strong>, <strong>cultivo/Gram de esputo</strong> (si calidad adecuada y sin ATB previo) y <strong>antigenuria de neumococo y <em>Legionella</em></strong>.</li>
+              <li><strong>Derrame pleural significativo:</strong> toracocentesis (pH, bioquímica, células, Gram, cultivo, Ag neumococo y ADA).</li>
+            </ul>
+          </div>
+          <div class="clinical-block">
+            <h3 class="block-title">Gravedad, Ingreso y Tratamiento</h3>
+            <ul>
+              <li><strong>Ingreso:</strong> CURB-65 &gt;1 (mortalidad 9,2% en score 2; 22% en 3–5), PSI III (observación) o IV–V (ingreso), hipoxemia (SatO2 &lt;90% o PaO2 &lt;60 mmHg), neumonía multifocal bilateral, intolerancia oral, o criterios ATS/IDSA / SCAP de UCI.</li>
+              <li><strong>Empírico AP (SACYL):</strong> &lt;65 años sin crónicas → Amoxicilina 1 g/8 h v.o. (5–7 d). ≥65 años o comorb. → Amoxicilina/clavulánico 875/125 mg/8 h o 2.000/125 mg/12 h (5–7 d). Atípicos → Azitromicina 500 mg/24 h (3 d) o Claritromicina 500 mg/12 h (5–7 d). Alergia/fallo → Levofloxacino 500 mg/24 h o Moxifloxacino 400 mg/24 h (5–7 d).</li>
+              <li><strong>Empírico Hospitalario (Berri):</strong> Ceftriaxona 2 g/24 h IV o Cefotaxima 2 g/8 h IV + Azitromicina 500 mg/24 h IV (3–5 d) o fluoroquinolona IV.</li>
+              <li><strong>Dirigido:</strong> <em>Legionella</em> (10–14 d con levofloxacino/moxifloxacino/macrólido); neumococo con bacteriemia (betalactámico + macrólido IV). Terapia secuencial IV → VO con criterios de Halm.</li>
+            </ul>
+          </div>
+        </div>
+        <details class="clinical-details">
+          <summary><span>Tabla 1 (Semergen): Vacunas antineumocócicas autorizadas en España</span><span>Ver serotipos</span></summary>
+          <div class="details-body">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Vacuna</th><th>Indicación</th><th>Serotipos incluidos</th><th>Año</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>VNP23 (Pneumovax 23)</strong></td><td>&gt; 2 años</td><td>1, 2, 3, 4, 5, 6B, 7F, 8, 9N, 9V, 10A, 11A, 12F, 14, 15B, 17F, 18C, 19F, 19A, 20, 22F, 23F, 33F</td><td class="num">2001</td></tr>
+                  <tr><td><strong>VNC10 (Synflorix)</strong></td><td>6 semanas a 5 años</td><td>1, 4, 5, 6B, 7F, 9V, 14, 18C, 19F, 23F (extracto cita 1, 5, 6B, 7F, 9V, 14 y 23F)</td><td class="num">2009</td></tr>
+                  <tr><td><strong>VNC13 (Prevenar 13)</strong></td><td>&gt; 6 semanas</td><td>1, 3, 4, 5, 6A, 6B, 7F, 9V, 14, 18C, 19A, 19F, 23F</td><td class="num">2009</td></tr>
+                  <tr><td><strong>VNC15 (Vaxneuvance)</strong></td><td>&gt; 18 años*</td><td>1, 3, 4, 5, 6A, 6B, 7F, 9V, 14, 18C, 19A, 19F, 22F, 23F, 33F</td><td class="num">2022</td></tr>
+                  <tr><td><strong>VNC20 (Apexxnar)</strong></td><td>&gt; 18 años*</td><td>1, 3, 4, 5, 6A, 6B, 7F, 8, 9V, 10A, 11A, 12F, 14, 15B, 18C, 19A, 19F, 22F, 23F, 33F</td><td class="num">2022</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </details>
+        <div class="pearls-grid">
+          <div class="callout" data-status="ok">
+            <h3 class="callout-title">Seguimiento y Perlas</h3>
+            <p style="margin:0;">Control clínico a las <strong>48–72 h</strong> (la fiebre es el mejor índice de respuesta). Retrasar el alta hospitalaria si persiste Tª &gt;37,5 ºC (NICE 2023). Programar Rx de tórax a las <strong>6 semanas</strong> en pacientes con síntomas persistentes o alto riesgo de neoplasia (&gt;50 años y fumadores — BTS 2009).</p>
+          </div>
+          <div class="callout" data-status="alert">
+            <h3 class="callout-title">Errores Frecuentes</h3>
+            <p style="margin:0;">Retrasar el ingreso en UCI cuando hay criterios de gravedad (aumenta mortalidad); prescribir glucocorticoides de rutina en NAC sin otra indicación (desaconsejado por NICE 2023); no solicitar cultivo de esputo para <em>Legionella</em> ante antigenuria positiva (necesario para tipificación epidemiológica).</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- CHAPTER 4 -->
+      <article id="cap-4" class="panel filterable-section" data-settings="ap urg">
+        <div class="section-header">
+          <div>
+            <p class="kicker">Capítulo 04 · Atención Primaria y Urgencias</p>
+            <h2 class="section-title">4. Infecciones Respiratorias Altas y Bronquitis Aguda</h2>
+          </div>
+          <div class="chip-row">
+            <span class="chip" data-status="ok">Uso Racional de Antibióticos</span>
+          </div>
+        </div>
+        <div class="clinical-grid">
+          <div class="clinical-block">
+            <h3 class="block-title">Faringoamigdalitis Aguda (Lineamientos)</h3>
+            <ul>
+              <li><strong>Etiología:</strong> diferenciación clave entre origen viral (mayoritario) y bacteriano por <em>Streptococcus</em> beta-hemolítico grupo A.</li>
+              <li><strong>Algoritmo diagnóstico:</strong> aplicar prueba de detección rápida de antígeno estreptocócico / evaluación clínica. Si el resultado es <strong>positivo</strong> → requiere tratamiento antibiótico. Si es <strong>negativo</strong> → diagnosticar enfermedad de origen viral y <strong>no prescribir antibiótico</strong>.</li>
+            </ul>
+          </div>
+          <div class="clinical-block">
+            <h3 class="block-title">Bronquitis Aguda e IRA en AP (Semergen / Happy Audit / NICE 2023)</h3>
+            <ul>
+              <li><strong>Bronquitis aguda en adulto inmunocompetente:</strong> las guías <strong>NO recomiendan inicialmente antibióticos</strong>, ni de forma rutinaria antitusivos, expectorantes, inhaladores ni antiinflamatorios.</li>
+              <li><strong>Test rápido de PCR (Happy Audit):</strong> una PCR &lt;50 mg/L indica que la etiología probablemente no es bacteriana (sin anular nunca los hallazgos clínicos).</li>
+              <li><strong>Primer contacto (NICE 2023):</strong> descartar sepsis, educar sobre duración probable y signos de alarma para reconsulta (empeoramiento rápido, ausencia de mejoría o recaídas).</li>
+            </ul>
+          </div>
+        </div>
+        <div class="pearls-grid">
+          <div class="callout" data-status="ok">
+            <h3 class="callout-title">Perla Clínica</h3>
+            <p style="margin:0;">Las guías sobre bronquitis aguda y faringoamigdalitis coinciden en que la identificación rápida del origen viral evita toxicidad farmacológica y selección de resistencias comunitarias sin empeorar la evolución.</p>
+          </div>
+          <div class="callout" data-status="alert">
+            <h3 class="callout-title">Error Frecuente</h3>
+            <p style="margin:0;">Prescribir antibióticos en bronquitis aguda no complicada o en faringitis con test rápido negativo. (Nota: los esquemas posológicos concretos de faringoamigdalitis no aparecen desplegados en los extractos del documento incluido).</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- CHAPTER 5 -->
+      <article id="cap-5" class="panel filterable-section" data-settings="ap urg hosp">
+        <div class="section-header">
+          <div>
+            <p class="kicker">Capítulo 05 · Patología Respiratoria Crónica</p>
+            <h2 class="section-title">5. Exacerbación Infecciosa de EPOC (E-EPOC)</h2>
+          </div>
+          <div class="chip-row">
+            <span class="chip" data-status="info">AP · Urgencias · Hospitalización</span>
+            <a href="#algoritmos-clinicos" class="chip" data-status="ok" style="text-decoration:none;">Algoritmo EPOC</a>
+          </div>
+        </div>
+        <div class="clinical-grid">
+          <div class="clinical-block">
+            <h3 class="block-title">Definición, Etiología y Resistencias</h3>
+            <p>Empeoramiento agudo y sostenido del estado clínico que supera la variabilidad diaria y requiere cambio terapéutico (SEPAR/GOLD). El 50–75% son infecciosas y ~50% bacterianas:</p>
+            <ul>
+              <li><strong>Patógenos habituales:</strong> <em>Haemophilus influenzae</em> (~25% cepas productoras de β-lactamasas en España), <em>Streptococcus pneumoniae</em> (solo ~5% resistencia a amoxicilina en España), <em>Moraxella catarrhalis</em> (casi siempre β-lactamasa +).</li>
+              <li><strong>EPOC grave / agudizador frecuente:</strong> <em>Pseudomonas aeruginosa</em> y enterobacterias gramnegativas (<em>E. coli</em>, <em>K. pneumoniae</em>).</li>
+            </ul>
+          </div>
+          <div class="clinical-block">
+            <h3 class="block-title">Indicación de Antibiótico (Criterios de Anthonisen)</h3>
+            <ul>
+              <li><strong>Criterios cardinales:</strong> (1) aumento de disnea basal, (2) aumento de volumen del esputo, (3) aumento de purulencia del esputo.</li>
+              <li><strong>EPOC leve:</strong> antibiótico solo si cumple los <strong>3 criterios</strong>.</li>
+              <li><strong>EPOC moderada–grave:</strong> con <strong>2 criterios siendo uno la purulencia</strong> (o si requiere asistencia ventilatoria / cursa con neumonía).</li>
+              <li><strong>EPOC muy grave:</strong> con cualquier síntoma cardinal.</li>
+              <li><strong>Cultivo de esputo:</strong> en exacerbaciones frecuentes, limitación grave del flujo o sospecha de <em>P. aeruginosa</em>.</li>
+            </ul>
+          </div>
+          <div class="clinical-block">
+            <h3 class="block-title">Criterios de Derivación Hospitalaria (Guía Madrid)</h3>
+            <ul>
+              <li>Disnea severa o uso de musculatura accesoria; FR ≥30 rpm; SatO2 &lt;90% (Happy Audit: &lt;92% o taquipnea &gt;20/min, fruncir labios).</li>
+              <li>Oxigenoterapia basal previa, edemas periféricos o comorbilidad cardíaca/grave en riesgo de descompensación.</li>
+              <li>Imposibilidad de tratamiento domiciliario, amenaza vital (confusión, inestabilidad hemodinámica) o <strong>ausencia de mejoría tras 72 h</strong> de manejo ambulatorio.</li>
+            </ul>
+          </div>
+          <div class="clinical-block">
+            <h3 class="block-title">Tratamiento Antibiótico y Soporte</h3>
+            <ul>
+              <li><strong>Sin sospecha de <em>P. aeruginosa</em> (Madrid/Semergen):</strong> Cefditoren 200 mg/12 h (5–7 d), Levofloxacino 500 mg/24 h (3–5 d) o Amoxicilina/clavulánico 875/125 mg/8 h (5–7 d). Pautas cortas de 5 días igual de eficaces en EPOC no grave.</li>
+              <li><strong>Sospecha de <em>P. aeruginosa</em> / mixta MDR:</strong> Ciprofloxacino 750 mg/12 h v.o. (7 d). En exacerbaciones graves/bronquiectasias por <em>Pseudomonas</em>: biterapia IV (betalactámico + aminoglucósido) 14–21 días.</li>
+              <li><strong>Soporte (Semergen):</strong> O2 al 24–28% (objetivo SaO2 88–92%), optimizar broncodilatadores, prednisona 0,5 mg/kg/d (máx 45 mg/d: ≤5 d moderada, ≤14 d grave) y HBPM profiláctica si encamamiento ≥3 d.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="pearls-grid">
+          <div class="callout" data-status="ok">
+            <h3 class="callout-title">Seguimiento y Perlas</h3>
+            <p style="margin:0;">Revisar evolución clínica en <strong>48–72 horas</strong> en todos los casos. En edades avanzadas o comorbilidad cardíaca, priorizar antibióticos que consigan descenso rápido de la carga bacteriana para acortar la desestabilización (Semergen).</p>
+          </div>
+          <div class="callout" data-status="alert">
+            <h3 class="callout-title">Errores Frecuentes</h3>
+            <p style="margin:0;">Tratar con antibióticos todas las exacerbaciones leves sin purulencia ni 3 criterios de Anthonisen; no investigar <em>P. aeruginosa</em> en pacientes con FEV1 &lt;30%, bronquiectasias o ≥4 tandas previas de antibióticos; administrar O2 sin objetivo controlado (88–92%).</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- CHAPTER 6 -->
+      <article id="cap-6" class="panel filterable-section" data-settings="ap urg hosp esp">
+        <div class="section-header">
+          <div>
+            <p class="kicker">Capítulo 06 · Tracto Urinario</p>
+            <h2 class="section-title">6. Infecciones Urinarias (ITU) y Pielonefritis</h2>
+          </div>
+          <div class="chip-row">
+            <span class="chip" data-status="info">AP · Urgencias · Urología</span>
+            <a href="#algoritmos-clinicos" class="chip" data-status="ok" style="text-decoration:none;">Algoritmo ITU</a>
+          </div>
+        </div>
+        <div class="clinical-grid">
+          <div class="clinical-block">
+            <h3 class="block-title">Espectro Clínico y Microbiología</h3>
+            <ul>
+              <li><strong>Cistitis no complicada (Harrison):</strong> disuria, polaquiuria, urgencia y dolor suprapúbico sin fiebre ni dolor lumbar.</li>
+              <li><strong>Patógenos habituales:</strong> <em>E. coli</em> (predominante), <em>K. pneumoniae</em>, <em>P. mirabilis</em>, <em>Enterococcus</em> spp., <em>S. agalactiae</em>. Asociados a litiasis: <em>Proteus</em>, <em>Corynebacterium urealyticum</em>, <em>Providencia stuartii</em>. En varón y sonda: añadir <em>Pseudomonas</em>, <em>Serratia</em>, <em>Morganella</em>.</li>
+              <li><strong>ITU complicada en todo caso:</strong> inmunodepresión, intervención urológica reciente, anomalía anatómica o funcional. Valorar también en DM mal controlada, IR, infección en el último mes, clínica &gt;1 semana, <em>Proteus</em> o anciano con multimorbilidad.</li>
+            </ul>
+          </div>
+          <div class="clinical-block">
+            <h3 class="block-title">Diagnóstico y Manejo de Sondaje</h3>
+            <ul>
+              <li><strong>Tira reactiva / sedimento (Harrison):</strong> útiles en el punto de atención sobre todo para <em>descartar</em> ITU cuando el diagnóstico clínico no es claro.</li>
+              <li><strong>Urocultivo obligatorio:</strong> siempre en ITU en varón, ITU inferior complicada, pielonefritis aguda (previo y a las 2 semanas post-tratamiento) y sondaje vesical sintomático.</li>
+              <li><strong>Bacteriuria asintomática:</strong> <strong>NO realizar urocultivo rutinario ni tratar</strong>, excepto en embarazo y casos especiales. En sonda vesical sintomática (&gt;7 días), <strong>reemplazar la sonda</strong> antes de iniciar el antibiótico.</li>
+            </ul>
+          </div>
+          <div class="clinical-block full-span">
+            <h3 class="block-title">Tratamiento Empírico, Dirigido y Profilaxis (Guía Comunidad de Madrid 4ª ed.)</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Entidad clínica</th><th>1ª Elección Empírica / Dirigida</th><th>Alternativa / Duración</th><th>Seguimiento y Observaciones</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td><strong>ITU en varón</strong></td>
+                    <td>Empírico: Cefixima 200 mg/12 h (si prostatitis: 400 mg/12 h × 2 d fuera de ficha). Tras cultivo sensible: <strong>Cotrimoxazol</strong> preferente.</td>
+                    <td>Ciprofloxacino 500 mg/12 h (7–14 d) si alternativa tras cultivo.</td>
+                    <td>Derivar al hospital para terapia IV si afectación del estado general.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>ITU inferior complicada</strong></td>
+                    <td>Cefuroxima axetilo 500 mg/12 h (7 d) o Amoxicilina/clavulánico 500/125 mg/8 h (7–10 d).</td>
+                    <td>Ciprofloxacino 500 mg/12 h (7 d).</td>
+                    <td>Urocultivo de control 1–2 semanas post-tratamiento.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Pielonefritis aguda (mujer joven, no embarazada, buen estado)</strong></td>
+                    <td>Cefixima 200 mg/12 h (7 d) o Amoxicilina/clavulánico 500/125 mg/8 h (7–10 d).</td>
+                    <td>Resto de pielonefritis: <strong>derivar al hospital</strong>.</td>
+                    <td>Control clínico en <strong>48–72 h</strong> y urocultivo a las 2 semanas. (Fiebre puede tardar 5–7 d en ceder; si persiste, descartar absceso/obstrucción).</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Asociada a sondaje vesical</strong></td>
+                    <td>Cefixima 400 mg/24 h (7–14 d) o Amoxicilina/clavulánico 500/125 mg/8 h (7 d).</td>
+                    <td>Valorar ingreso según situación clínica.</td>
+                    <td>Mantener circuito cerrado, bolsa por debajo de vejiga, higiene estricta. &gt;2 patógenos no suele ser valorable.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>ITU recurrente (≥2/6m o ≥3/1a)</strong></td>
+                    <td>Autotratamiento si nivel adecuado, o profilaxis postcoital / continua (6–12 m) según antibiograma: Fosfomicina 3 g DU o Cotrimoxazol 40/200 mg DU.</td>
+                    <td>Valorar cremas vaginales de estrógenos (1/noche) si atrofia. Evitar espermicidas/diafragma.</td>
+                    <td><strong>NO usar nitrofurantoína en profilaxis</strong> (AEMPS). Recaída en ≤2 semanas sugiere misma cepa. Arándanos sin consenso para recomendarlos como única profilaxis.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- CHAPTER 7 -->
+      <article id="cap-7" class="panel filterable-section" data-settings="ap urg hosp esp">
+        <div class="section-header">
+          <div>
+            <p class="kicker">Capítulo 07 · Piel y Partes Blandas</p>
+            <h2 class="section-title">7. Infecciones Cutáneas y de Partes Blandas (IPPB / SSTI)</h2>
+          </div>
+          <div class="chip-row">
+            <span class="chip" data-status="info">IDSA 2014 · RedEMC</span>
+          </div>
+        </div>
+        <div class="clinical-grid">
+          <div class="clinical-block">
+            <h3 class="block-title">Erisipela y Celulitis (IDSA 2014)</h3>
+            <ul>
+              <li><strong>Diagnóstico:</strong> cultivos de sangre, aspirados, biopsias o frotis <strong>NO recomendados de rutina</strong> en casos típicos. Sí obtener hemocultivos y examen microscópico/cultivo en quimioterapia, neutropenia, inmunodeficiencia celular grave, inmersión o mordeduras animales.</li>
+              <li><strong>Leve (sin signos sistémicos):</strong> manejo ambulatorio con agente anti-estreptocócico durante <strong>5 días</strong> (prolongar si no mejora).</li>
+              <li><strong>Moderada (signos sistémicos):</strong> antibiótico sistémico; valorar añadir cobertura frente a MSSA.</li>
+              <li><strong>Grave o riesgo SARM</strong> (trauma penetrante, SARM previo/nasal, ADVP, drenaje purulento, SIRS): Vancomicina u otro agente activo frente a SARM y estreptococos.</li>
+              <li><strong>Medidas locales:</strong> elevación de la extremidad, tratamiento del edema y examen/tratamiento de espacios interdigitales (fisuras/maceración) para prevenir recurrencias.</li>
+            </ul>
+          </div>
+          <div class="clinical-block">
+            <h3 class="block-title">Fascitis Necrotizante (RedEMC Tabla 8) y Descolonización</h3>
+            <ul>
+              <li><strong>Polimicrobiana / mixta:</strong> Ampicilina/sulbactam + Clindamicina + Ciprofloxacino (o Piperacilina/tazobactam, carbapenem, fluoroquinolona, cefalosporina 3ª gen o Ceftazidima/avibactam + antianaerobio).</li>
+              <li><strong>Por <em>Streptococcus</em> grupo A (GABHS):</strong> Penicilina + Clindamicina (o glucopéptidos, Linezolid, Tigeciclina, Daptomicina o Dalbavancina).</li>
+              <li><strong>Por <em>S. aureus</em>:</strong> Oxacilina, cefalosporina de 1ª generación o glucopéptido.</li>
+              <li><strong>Hospitalización obligada:</strong> sospecha de infección profunda/necrotizante, mala adherencia, inmunosupresión grave, SIRS, confusión o inestabilidad hemodinámica.</li>
+              <li><strong>Descolonización SARM (Septimus):</strong> mupirocina intranasal reduce infecciones (RR 0,55), pero en SARM-AC (USA300) con colonización inguinal/perirrectal requiere higiene y baño con clorhexidina (CHG).</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- CHAPTER 8 -->
+      <article id="cap-8" class="panel filterable-section" data-settings="urg hosp">
+        <div class="section-header">
+          <div>
+            <p class="kicker">Capítulo 08 · Abdomen y Tracto Digestivo</p>
+            <h2 class="section-title">8. Gastroenteritis e Infecciones Intraabdominales (IIA / CDI)</h2>
+          </div>
+          <div class="chip-row">
+            <span class="chip" data-status="warn">Cobertura Parcial en Fuentes</span>
+          </div>
+        </div>
+        <div class="callout" data-status="warn" style="margin-bottom: var(--space-md);">
+          <h3 class="callout-title">Alcance en las Fuentes del Cuaderno</h3>
+          <p style="margin:0;">Los documentos proporcionados detallan el manejo de las <strong>infecciones intraabdominales (Global Alliance)</strong>, la <strong>infección por <em>Clostridioides difficile</em> (IDSA 2021)</strong> y parámetros de crecimiento de <em>S. aureus</em> enterotoxigénico en alimentos; <strong>no contienen un protocolo específico de gastroenteritis aguda comunitaria no-CDI</strong>.</p>
+        </div>
+        <div class="clinical-grid">
+          <div class="clinical-block">
+            <h3 class="block-title">Infecciones Intraabdominales (Global Alliance HAL)</h3>
+            <ul>
+              <li><strong>No complicada (uIAI):</strong> limitada a un solo órgano (ej. mayoría de apendicitis o colecistitis agudas). Puede manejarse con control quirúrgico del foco o antibióticos; tras control quirúrgico adecuado, <strong>no precisa antibióticos postoperatorios</strong>.</li>
+              <li><strong>Complicada (cIAI):</strong> extensión a cavidad peritoneal (absceso o peritonitis difusa). Requiere control del foco + antibioterapia. En pacientes críticos, <strong>demorar el control quirúrgico &gt;6 h empeora los resultados</strong>.</li>
+              <li><strong>Riesgo BLEE y Carbapenems:</strong> fenotipo resistente más frecuente. En pacientes con factores de riesgo e <em>inestabilidad</em>, cubrir BLEE (no necesario empíricamente en no críticos). Grupo 1 (<strong>Ertapenem</strong> 1 vez/día): cubre BLEE y anaerobios, sin <em>P. aeruginosa</em>. Grupo 2 (<strong>Imipenem-cilastatina, Meropenem, Doripenem</strong>): activos frente a <em>P. aeruginosa</em>; Imipenem además frente a enterococos sensibles a ampicilina.</li>
+            </ul>
+          </div>
+          <div class="clinical-block">
+            <h3 class="block-title">Infección por <em>Clostridioides difficile</em> (IDSA 2021)</h3>
+            <ul>
+              <li><strong>Prevención ecológica:</strong> amoxicilina/clavulánico, quinolonas y cefalosporinas de 3ª generación aumentan el riesgo de CDI (Guía Madrid).</li>
+              <li><strong>Uso de Bezlotoxumab:</strong> en pacientes con episodio recurrente en los últimos 6 meses, se sugiere añadir <strong>bezlotoxumab</strong> como co-intervención al tratamiento antibiótico estándar (SOC).</li>
+              <li><strong>Factores de alto riesgo en episodio primario:</strong> edad ≥65 años, inmunocomprometidos y CDI grave al diagnóstico pueden beneficiarse si la logística lo permite.</li>
+              <li><strong>Alerta FDA:</strong> en pacientes con antecedentes de <strong>insuficiencia cardíaca congestiva (ICC)</strong>, reservar bezlotoxumab solo cuando el beneficio supere el riesgo.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- CHAPTER 9 -->
+      <article id="cap-9" class="panel filterable-section" data-settings="urg hosp esp">
+        <div class="section-header">
+          <div>
+            <p class="kicker">Capítulo 09 · Sistema Nervioso Central</p>
+            <h2 class="section-title">9. Meningitis Bacteriana y Encefalitis</h2>
+          </div>
+          <div class="chip-row">
+            <span class="chip" data-status="alert">Emergencia Hospitalaria</span>
+            <span class="chip" data-status="warn">Sin datos de Encefalitis</span>
+          </div>
+        </div>
+        <div class="clinical-grid">
+          <div class="clinical-block">
+            <h3 class="block-title">Diagnóstico y Valor del LCR (IDSA)</h3>
+            <ul>
+              <li><strong>Punción lumbar y hemocultivos:</strong> el antibiótico previo disminuye el rendimiento de cultivo y Gram del LCR, pero los <strong>hemocultivos previos</strong> y la citoquímica del LCR (<strong>pleocitosis/leucocitos elevados, hipoglucorraquia y proteinorraquia</strong>) confirman o descartan la meningitis bacteriana.</li>
+              <li><strong>Terapia dirigida vs empírica:</strong> en adultos con Gram de LCR positivo puede iniciarse tratamiento dirigido (aunque algunos expertos mantienen doble terapia hasta cultivo); si el Gram es negativo o en pediatría, terapia empírica según edad y factores predisponentes.</li>
+            </ul>
+          </div>
+          <div class="clinical-block">
+            <h3 class="block-title">Tratamiento Empírico y Encefalitis</h3>
+            <ul>
+              <li><strong>Esquema empírico estándar (IDSA):</strong> <strong>Vancomicina + Cefotaxima o Ceftriaxona</strong> (recomendado en niños ≥1 mes y utilizado por expertos en adultos hasta resultados de cultivo).</li>
+              <li><strong>Adición por Gram:</strong> añadir <strong>Ampicilina</strong> si se observan bacilos grampositivos en la tinción de Gram (o factores de riesgo asociados).</li>
+              <li><strong>Encefalitis:</strong> los extractos proporcionados en este cuaderno no incluyen recomendaciones diagnósticas ni posología antiviral específica para encefalitis; consultar protocolo hospitalario de neuroinfecciones.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- CHAPTER 10 -->
+      <article id="cap-10" class="panel filterable-section" data-settings="hosp">
+        <div class="section-header">
+          <div>
+            <p class="kicker">Capítulo 10 · Aviso de Cobertura Documental</p>
+            <h2 class="section-title">10. Endocarditis Infecciosa</h2>
+          </div>
+          <div class="chip-row">
+            <span class="chip" data-status="warn">Sin Guía Específica en Extractos</span>
+          </div>
+        </div>
+        <div class="callout" data-status="warn">
+          <h3 class="callout-title">Ausencia de Contenido Específico en las Fuentes del Cuaderno</h3>
+          <p style="margin:0;">
+            En estricto cumplimiento del criterio de fidelidad documental, se informa que los fragmentos proporcionados en este cuaderno <strong>no contienen un capítulo ni guía clínica específica sobre endocarditis infecciosa</strong> (criterios de Duke, ecocardiografía ni pautas empíricas/dirigidas valvulares). Únicamente aportan evidencia general aplicable a bacteriemias: extracción obligada de <strong>2 hemocultivos previos al antibiótico</strong> y el beneficio de los ensayos moleculares rápidos sobre hemocultivos positivos (como <strong>BC-GN</strong> para bacilos gramnegativos, que reduce el tiempo de identificación a 10,9 h y la mortalidad a 30 días). Consulte las guías específicas ESC/IDSA de endocarditis para la toma de decisiones clínicas.
+          </p>
+        </div>
+      </article>
+
+      <!-- CHAPTER 11 -->
+      <article id="cap-11" class="panel filterable-section" data-settings="ap urg hosp">
+        <div class="section-header">
+          <div>
+            <p class="kicker">Capítulo 11 · Focos Ocultos y Bacteriemia</p>
+            <h2 class="section-title">11. Fiebre sin Foco, Bacteriemia, VIH Agudo y Osteomielitis Vertebral</h2>
+          </div>
+          <div class="chip-row">
+            <span class="chip" data-status="info">IDSA 2015 · Harrison · Frontiers</span>
+          </div>
+        </div>
+        <div class="clinical-grid">
+          <div class="clinical-block">
+            <h3 class="block-title">Osteomielitis Vertebral Nativa (NVO — IDSA 2015)</h3>
+            <ul>
+              <li><strong>Contaminante en 1ª biopsia:</strong> en ausencia de bacteriemia concomitante, si la primera biopsia por aspiración guiada por imagen aísla un contaminante cutáneo (estafilococo coagulasa negativo excepto <em>S. lugdunensis</em>, <em>Propionibacterium</em> spp. o difteroides), <strong>obtener una segunda biopsia por aspiración</strong>.</li>
+              <li><strong>Biopsia no diagnóstica:</strong> realizar pruebas adicionales para excluir organismos de crecimiento lento (anaerobios, hongos, <em>Brucella</em> spp. o micobacterias) y considerar repetir biopsia guiada, discectomía endoscópica percutánea con drenaje o biopsia excisional abierta.</li>
+            </ul>
+          </div>
+          <div class="clinical-block">
+            <h3 class="block-title">Síndrome Retroviral Agudo (VIH) y Bacteriemias</h3>
+            <ul>
+              <li><strong>Infección primaria por VIH (Harrison):</strong> ~50% presentan <em>síndrome VIH agudo</em> (cuadro mononucleósico) a las 2–4 semanas de la infección, asociado a millones de copias de ARN-VIH/mL y altísimo riesgo de transmisión.</li>
+              <li><strong>Bacteriemia (BC-GN / Escalas):</strong> extraer 2 hemocultivos antes de iniciar antibiótico. La ausencia de respuesta o fiebre persistente obliga a descartar focos ocultos y resistencias (ej. BLEE, donde BC-GN acelera la terapia efectiva, p=0,049).</li>
+              <li><em>Nota:</em> los extractos no contienen un algoritmo general completo de fiebre de origen desconocido (FOD) ni fiebre sin foco pediátrica.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- CHAPTER 12 -->
+      <article id="cap-12" class="panel filterable-section" data-settings="urg hosp esp">
+        <div class="section-header">
+          <div>
+            <p class="kicker">Capítulo 12 · Huésped Vulnerable</p>
+            <h2 class="section-title">12. Infecciones en Pacientes Inmunodeprimidos</h2>
+          </div>
+          <div class="chip-row">
+            <span class="chip" data-status="alert">Hospitalización · Alto Riesgo</span>
+          </div>
+        </div>
+        <div class="clinical-grid">
+          <div class="clinical-block">
+            <h3 class="block-title">Fiebre e Infiltrados Pulmonares (Prados Sánchez)</h3>
+            <ul>
+              <li><strong>Valoración inicial:</strong> historia clínica (tipo de inmunosupresión y cronología), exploración, hemograma, bioquímica, gasometría arterial, sedimento/urocultivo, hemocultivos, Gram/cultivo de esputo e imagen. Pueden coexistir causas infecciosas, no infecciosas e infecciones polimicrobianas.</li>
+              <li><strong>Técnicas invasivas:</strong> <strong>LBA</strong> (gran utilidad en <em>Pneumocystis jirovecii</em>, CMV, hongos, micobacterias y complicaciones no infecciosas); <strong>punción transbronquial</strong> guiada por TC en infiltrados nodulares/localizados; <strong>biopsia transbronquial</strong> (distingue colonización vs infección en virus/hongos).</li>
+              <li><strong>Riesgo <em>Pseudomonas</em> en NAC (Berri):</strong> SIDA con &lt;50 CD4, trasplantados, neutropenia o corticoides &gt;1 mes → valorar ingreso y cobertura antipseudomónica IV.</li>
+            </ul>
+          </div>
+          <div class="clinical-block">
+            <h3 class="block-title">Neutropenia e Infecciones Cutáneas (IDSA 2014)</h3>
+            <ul>
+              <li><strong>Diagnóstico específico:</strong> combinar hemocultivos, detección antigénica seriada, amplificación de ácidos nucleicos, imagen y <strong>biopsia/aspiración de la lesión cutánea</strong> para análisis histológico y microbiológico.</li>
+              <li><strong>Tratamiento empírico grave:</strong> <strong>Vancomicina + Piperacilina-tazobactam o Imipenem/Meropenem</strong>; hospitalización indicada.</li>
+              <li><strong>Oral de bajo riesgo:</strong> <strong>Ciprofloxacino + Amoxicilina-clavulánico</strong> (Levofloxacino requiere 750 mg/d para cobertura antipseudomónica equivalente).</li>
+              <li><strong>Precaución de seguridad:</strong> el uso de <strong>linezolid</strong> en neutropénicos se asocia a retraso en la recuperación de neutrófilos (ANC).</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- CHAPTER 13 -->
+      <article id="cap-13" class="panel filterable-section" data-settings="ap urg hosp esp">
+        <div class="section-header">
+          <div>
+            <p class="kicker">Capítulo 13 · Poblaciones Especiales</p>
+            <h2 class="section-title">13. Situaciones Especiales: Embarazo, Pediatría y Geriatría</h2>
+          </div>
+          <div class="chip-row">
+            <span class="chip" data-status="info">Trazabilidad a Fuentes</span>
+          </div>
+        </div>
+        <div class="clinical-grid">
+          <div class="clinical-block">
+            <h3 class="block-title">Embarazo</h3>
+            <ul>
+              <li><strong>Bacteriuria asintomática (Harrison):</strong> las gestantes presentan un riesgo inusualmente alto de pielonefritis con impacto adverso en la gestación; el <strong>cribado prenatal y tratamiento</strong> de la bacteriuria asintomática son estándar.</li>
+              <li><strong>Pielonefritis aguda en embarazada (Guía Madrid):</strong> excluida del manejo ambulatorio; requiere <strong>derivación hospitalaria</strong>.</li>
+            </ul>
+          </div>
+          <div class="clinical-block">
+            <h3 class="block-title">Pediatría</h3>
+            <ul>
+              <li><strong>Meningitis bacteriana ≥1 mes (IDSA):</strong> empírico con <strong>Vancomicina + Cefotaxima o Ceftriaxona</strong> (añadir Ampicilina si bacilos grampositivos en Gram).</li>
+              <li><strong>Vacunación antineumocócica (Semergen):</strong> VNC10 (6 semanas a 5 años), VNC13 (&gt;6 semanas) y VNP23 (&gt;2 años).</li>
+              <li><strong>ITU pediátrica:</strong> la Guía Madrid referencia NICE NG224 (&lt;16 años); las dosis por peso no constan en los extractos.</li>
+            </ul>
+          </div>
+          <div class="clinical-block">
+            <h3 class="block-title">Geriatría</h3>
+            <ul>
+              <li><strong>Umbral ≥65 años:</strong> criterio pronóstico en CRB-65, CURB-65 y PSI, factor de riesgo de resistencia en NAC y de mala evolución en EPOC.</li>
+              <li><strong>ITU en anciano con multimorbilidad (Madrid):</strong> valorar como ITU complicada; realizar urocultivo y evitar antibioterapia de amplio espectro innecesaria.</li>
+              <li><strong>CDI y resistencias:</strong> edad ≥65 años es factor de alto riesgo de recurrencia de <em>C. difficile</em> (candidato a bezlotoxumab si sin ICC). Alta vulnerabilidad a RAM en residencias (ECODES).</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- BIBLIOGRAPHY -->
+      <section id="bibliografia" class="panel filterable-section" data-settings="ap urg hosp esp">
+        <div class="section-header">
+          <div>
+            <p class="kicker">Trazabilidad Documental</p>
+            <h2 class="section-title">Referencias Bibliográficas de las Fuentes del Cuaderno</h2>
+            <p class="section-subtitle">Listado completo de las guías clínicas y artículos originales incluidos en la base documental (citados en texto plano por política de seguridad del visor).</p>
+          </div>
+        </div>
+        <ol class="bib-list">
+          <li>Comunidad de Madrid. <em>Guía de uso de antimicrobianos en tratamientos ambulatorios. Adultos</em> (4ª edición, BVCM051416).</li>
+          <li>Librería Médica Berri. <em>Capítulo: Neumonía Adquirida en la Comunidad</em> (Evaluación en Urgencias, biomarcadores, Tabla 9 y criterios de Halm Tabla 10).</li>
+          <li>SEMERGEN. <em>Infecciones respiratorias de vías bajas: Claves para su tratamiento y prevención desde Atención Primaria</em> (Cap. 3 y Tabla 1).</li>
+          <li>Sacyl (Salud Castilla y León). <em>Neumonía Adquirida en la Comunidad</em> (CRB-65 y selección de tratamiento en AP).</li>
+          <li>INFURG-SEMES. <em>Resumen de las Guías ATS/IDSA para el diagnóstico y tratamiento de la Neumonía Adquirida en la Comunidad</em> (Metlay et al., 2019).</li>
+          <li>Neumosur. <em>Capítulo 43: Neumonía adquirida en la comunidad</em> (Pérez Grimaldi F et al. — Escalas PSI, CURB-65, ATS/IDSA, SMART-COP).</li>
+          <li>NICE. <em>NICE 2023: Guía de diagnóstico y tratamiento de neumonía</em>; <em>NG109, NG111, NG224 (ITU)</em>; <em>Developing NICE guidelines</em>; <em>Shared decision making</em>.</li>
+          <li>British Thoracic Society (BTS). <em>Guidelines for the Management of Community Acquired Pneumonia in Adults</em> (Update 2009 Quick Reference Guide).</li>
+          <li>Happy Audit. <em>Guías para el Diagnóstico y Tratamiento de las Infecciones del Tracto Respiratorio en Atención Primaria</em>.</li>
+          <li>Prados Sánchez, Rajas Naranjo et al. <em>Infecciones Respiratorias</em> (Exacerbaciones infecciosas de la EPOC, NAC, NAV e inmunosuprimidos).</li>
+          <li>Modi A, Kovacs C. <em>Neumonía adquirida en comunidad: Estrategias de triage y tratamiento</em> (Cleve Clin J Med, DOI 10.3949/ccjm.87a.19067).</li>
+          <li>IDSA. <em>Practice Guidelines for the Diagnosis and Management of Skin and Soft Tissue Infections: 2014 Update</em> (Stevens DL et al., Clin Infect Dis 2014;59:e10–52).</li>
+          <li>RedEMC. <em>Diagnosis and management of skin and soft-tissue infections (SSTI): literature review and consensus statement</em> (Tabla 8).</li>
+          <li>Septimus EJ, Schweizer ML. <em>Decolonization in Prevention of Health Care-Associated Infections</em>.</li>
+          <li>Global Alliance for Infections in Surgery (HAL). <em>Intra-abdominal infections survival guide: position statement</em>.</li>
+          <li>IDSA / SHEA. <em>Clinical Practice Guideline for Clostridioides difficile Infection in Adults: 2021 Focused Update (Bezlotoxumab)</em>.</li>
+          <li>IDSA. <em>Practice Guidelines for the Management of Bacterial Meningitis</em>.</li>
+          <li>IDSA. <em>2015 Clinical Practice Guidelines for the Diagnosis and Treatment of Native Vertebral Osteomyelitis in Adults</em>.</li>
+          <li>Harrison's Principles of Internal Medicine, 22nd Ed. <em>Cap. 140 (Urinary Tract Infections) y Cap. 208 (Primary HIV Infection)</em>.</li>
+          <li>Walker et al. <em>Diagnosis and Management of Bloodstream Infections With Rapid, Multiplexed Molecular Assays</em> (Frontiers — BC-GN).</li>
+          <li>ESCMID / EAHP. <em>Directrices para la administración de antimicrobianos en los servicios de urgencias</em>; y <em>ESCMID Study Group Report (Onerba)</em>.</li>
+          <li>Lineamientos de Uso de Antibióticos en Faringoamigdalitis (Flujograma estreptococo grupo A).</li>
+          <li>Guidelines for Antimicrobial Usage. <em>Table 16: Guidelines for Antimicrobial Dosing in Adults (Renal &amp; Dialysis)</em>.</li>
+          <li>OMS &amp; ECODES. <em>Prioridades estratégicas de la OMS en materia de RAM</em>; <em>Manual de la OMS para los PAN sobre la RAM</em>; <em>Resistencia desde la perspectiva One Health</em>; OIEA (ZODIAC).</li>
+        </ol>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    /* Defensive JS: all functions hoisted, template literals for data strings, null guards */
+    let activeSettingFilter = `all`;
+
+    function highlightToc(linkEl) {
+      const links = document.querySelectorAll(`.toc-link`);
+      links.forEach(function (l) { l.classList.remove(`active`); });
+      if (linkEl) linkEl.classList.add(`active`);
+    }
+
+    function setSettingFilter(setting, btnEl) {
+      activeSettingFilter = setting;
+      const pills = document.querySelectorAll(`.pill-btn`);
+      pills.forEach(function (b) {
+        const isCurrent = b === btnEl;
+        b.classList.toggle(`active`, isCurrent);
+        b.setAttribute(`aria-pressed`, isCurrent ? `true` : `false`);
+      });
+      applyFilters();
+    }
+
+    function resetFilters() {
+      const searchEl = document.getElementById(`global-search`);
+      if (searchEl) searchEl.value = ``;
+      const allBtn = document.querySelector(`.pill-btn[data-setting="all"]`);
+      setSettingFilter(`all`, allBtn);
+    }
+
+    function applyFilters() {
+      const searchEl = document.getElementById(`global-search`);
+      const q = searchEl ? searchEl.value.trim().toLowerCase() : ``;
+      const sections = document.querySelectorAll(`.filterable-section`);
+      let visibleCount = 0;
+
+      sections.forEach(function (sec) {
+        const settingsStr = sec.getAttribute(`data-settings`) || ``;
+        const matchesSetting = activeSettingFilter === `all` || settingsStr.indexOf(activeSettingFilter) !== -1;
+        const text = (sec.textContent || ``).toLowerCase();
+        const matchesSearch = q === `` || text.indexOf(q) !== -1;
+        const show = matchesSetting && matchesSearch;
+        sec.classList.toggle(`is-hidden`, !show);
+        if (show) visibleCount += 1;
+      });
+
+      const msgEl = document.getElementById(`filter-status-msg`);
+      if (msgEl) {
+        if (q === `` && activeSettingFilter === `all`) {
+          msgEl.textContent = `Mostrando todas las secciones y herramientas clínicas disponibles.`;
+        } else {
+          msgEl.textContent = `Filtro activo: ${visibleCount} de ${sections.length} bloques clínicos visibles.`;
+        }
+      }
+    }
+
+    /* Calculator Tabs */
+    function switchCalcTab(tabKey) {
+      const keys = [`curb`, `nacgrave`, `sepsis`, `halm`];
+      keys.forEach(function (k) {
+        const btn = document.getElementById(`tab-btn-${k}`);
+        const pane = document.getElementById(`tab-${k}`);
+        const active = k === tabKey;
+        if (btn) btn.setAttribute(`aria-selected`, active ? `true` : `false`);
+        if (pane) pane.classList.toggle(`active`, active);
+      });
+    }
+
+    /* CRB-65 / CURB-65 */
+    function calcConfusion() {
+      const checks = document.querySelectorAll(`.conf-q`);
+      let score = 0;
+      checks.forEach(function (c) { if (c.checked) score += 1; });
+      const resEl = document.getElementById(`confusion-result`);
+      const curbC = document.getElementById(`curb-c`);
+      const isConfused = score < 6;
+      if (resEl) {
+        resEl.textContent = isConfused
+          ? `Puntuación: ${score}/10 — Confusión positiva (< 6 puntos). Se marca criterio C.`
+          : `Puntuación: ${score}/10 — Sin confusión (≥ 6 puntos).`;
+      }
+      if (curbC) {
+        curbC.checked = isConfused;
+        calcCurb();
+      }
+    }
+
+    function calcCurb() {
+      const modeEl = document.getElementById(`curb-mode`);
+      const mode = modeEl ? modeEl.value : `curb65`;
+      const uRow = document.getElementById(`curb-u-row`);
+      const uCheck = document.getElementById(`curb-u`);
+      if (uRow) uRow.classList.toggle(`is-hidden`, mode === `crb65`);
+
+      const c = document.getElementById(`curb-c`) && document.getElementById(`curb-c`).checked ? 1 : 0;
+      const u = (mode === `curb65` && uCheck && uCheck.checked) ? 1 : 0;
+      const r = document.getElementById(`curb-r`) && document.getElementById(`curb-r`).checked ? 1 : 0;
+      const b = document.getElementById(`curb-b`) && document.getElementById(`curb-b`).checked ? 1 : 0;
+      const a65 = document.getElementById(`curb-65`) && document.getElementById(`curb-65`).checked ? 1 : 0;
+
+      const total = c + u + r + b + a65;
+      const maxPts = mode === `curb65` ? 5 : 4;
+
+      const labelEl = document.getElementById(`curb-result-label`);
+      const scoreEl = document.getElementById(`curb-score-val`);
+      const mortEl = document.getElementById(`curb-mort-val`);
+      const cardEl = document.getElementById(`curb-result-card`);
+      const actionBox = document.getElementById(`curb-action-box`);
+      const actionText = document.getElementById(`curb-action-text`);
+
+      if (labelEl) labelEl.textContent = mode === `curb65` ? `Puntuación CURB-65` : `Puntuación CRB-65 (AP)`;
+      if (scoreEl) scoreEl.textContent = `${total} / ${maxPts} puntos`;
+
+      if (mode === `curb65`) {
+        if (total <= 1) {
+          if (cardEl) cardEl.setAttribute(`data-status`, `ok`);
+          if (actionBox) actionBox.setAttribute(`data-status`, `ok`);
+          if (mortEl) mortEl.textContent = `Riesgo bajo · Mortalidad estimada a 30 días: 1,5%.`;
+          if (actionText) actionText.textContent = `Manejo ambulatorio si no existen hipoxemia (SatO2 < 90%), derrame pleural, intolerancia oral ni comorbilidad descompensada.`;
+        } else if (total === 2) {
+          if (cardEl) cardEl.setAttribute(`data-status`, `warn`);
+          if (actionBox) actionBox.setAttribute(`data-status`, `warn`);
+          if (mortEl) mortEl.textContent = `Riesgo intermedio · Mortalidad estimada a 30 días: 9,2%.`;
+          if (actionText) actionText.textContent = `Se recomienda ingreso hospitalario (CURB-65 > 1 en Neumosur) o estancia en unidad de observación; solicitar hemocultivos, esputo y antigenurias.`;
+        } else {
+          if (cardEl) cardEl.setAttribute(`data-status`, `alert`);
+          if (actionBox) actionBox.setAttribute(`data-status`, `alert`);
+          if (mortEl) mortEl.textContent = `Riesgo alto · Mortalidad estimada a 30 días: 22%.`;
+          if (actionText) actionText.textContent = `Ingreso hospitalario urgente y valoración de UCRI / UCI (aplicar criterios ATS/IDSA). Iniciar antibiótico IV inmediato en el SUH.`;
+        }
+      } else {
+        if (total === 0) {
+          if (cardEl) cardEl.setAttribute(`data-status`, `ok`);
+          if (actionBox) actionBox.setAttribute(`data-status`, `ok`);
+          if (mortEl) mortEl.textContent = `CRB-65 = 0 · Riesgo bajo en Atención Primaria.`;
+          if (actionText) actionText.textContent = `Tratamiento ambulatorio con control clínico a las 48–72 h. No realizar pruebas microbiológicas rutinarias.`;
+        } else if (total <= 2) {
+          if (cardEl) cardEl.setAttribute(`data-status`, `warn`);
+          if (actionBox) actionBox.setAttribute(`data-status`, `warn`);
+          if (mortEl) mortEl.textContent = `CRB-65 intermedio (${total} puntos).`;
+          if (actionText) actionText.textContent = `Valorar derivación hospitalaria o estrecha supervisión según juicio clínico, comorbilidades y saturación de O2.`;
+        } else {
+          if (cardEl) cardEl.setAttribute(`data-status`, `alert`);
+          if (actionBox) actionBox.setAttribute(`data-status`, `alert`);
+          if (mortEl) mortEl.textContent = `CRB-65 alto (${total} puntos).`;
+          if (actionText) actionText.textContent = `Derivación urgente al hospital para valoración analítica, radiológica e ingreso.`;
+        }
+      }
+    }
+
+    function resetCurb() {
+      [`curb-c`, `curb-u`, `curb-r`, `curb-b`, `curb-65`].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.checked = false;
+      });
+      document.querySelectorAll(`.conf-q`).forEach(function (c) { c.checked = true; });
+      const resEl = document.getElementById(`confusion-result`);
+      if (resEl) resEl.textContent = `Puntuación: 10/10 — Sin confusión (≥ 6 puntos).`;
+      calcCurb();
+    }
+
+    /* ATS/IDSA NAC Grave & PSI */
+    function calcAtsIdsa() {
+      let maj = 0;
+      let min = 0;
+      document.querySelectorAll(`.ats-maj`).forEach(function (el) { if (el.checked) maj += 1; });
+      document.querySelectorAll(`.ats-min`).forEach(function (el) { if (el.checked) min += 1; });
+
+      const valEl = document.getElementById(`ats-score-val`);
+      const sumEl = document.getElementById(`ats-summary-val`);
+      const cardEl = document.getElementById(`ats-result-card`);
+
+      if (valEl) valEl.textContent = `${maj} Mayores · ${min} Menores`;
+      const isSevere = maj >= 1 || min >= 3;
+      if (cardEl) cardEl.setAttribute(`data-status`, isSevere ? `alert` : (min >= 1 ? `warn` : `ok`));
+      if (sumEl) {
+        sumEl.textContent = isSevere
+          ? `CUMPLE CRITERIOS DE NAC GRAVE (≥ 1 mayor o ≥ 3 menores): indicada UCI / UCRI, hemocultivos, esputo y antigenurias.`
+          : `No cumple umbral de NAC grave ATS/IDSA (se requiere ≥ 1 criterio mayor o ≥ 3 menores).`;
+      }
+    }
+
+    function updatePsiInfo() {
+      const sel = document.getElementById(`psi-class-select`);
+      const out = document.getElementById(`psi-class-out`);
+      if (!sel || !out) return;
+      const map = {
+        "1": `Clase I (< 50 años sin predictores): Tratamiento ambulatorio.`,
+        "2": `Clase II (≤ 70 puntos): Tratamiento ambulatorio.`,
+        "3": `Clase III (71–90 puntos): Observación en servicios de corta estancia.`,
+        "4": `Clase IV (91–130 puntos): Ingreso hospitalario.`,
+        "5": `Clase V (> 130 puntos): Ingreso hospitalario (valorar UCI según criterios clínicos).`
+      };
+      out.textContent = map[sel.value] || ``;
+    }
+
+    /* Sepsis & Biomarkers Slider/Number dedicated handlers */
+    function syncPctFromSlider(val) {
+      const num = document.getElementById(`num-pct`);
+      if (num) num.value = val;
+      calcBiomarkers();
+    }
+    function syncPctFromNumber(val) {
+      const sld = document.getElementById(`slider-pct`);
+      if (sld) sld.value = Math.min(15, Math.max(0, Number(val) || 0));
+      calcBiomarkers();
+    }
+    function syncProadmFromSlider(val) {
+      const num = document.getElementById(`num-proadm`);
+      if (num) num.value = val;
+      calcBiomarkers();
+    }
+    function syncProadmFromNumber(val) {
+      const sld = document.getElementById(`slider-proadm`);
+      if (sld) sld.value = Math.min(3, Math.max(0, Number(val) || 0));
+      calcBiomarkers();
+    }
+    function syncPcrFromSlider(val) {
+      const num = document.getElementById(`num-pcr`);
+      if (num) num.value = val;
+      calcBiomarkers();
+    }
+    function syncPcrFromNumber(val) {
+      const sld = document.getElementById(`slider-pcr`);
+      if (sld) sld.value = Math.min(250, Math.max(0, Number(val) || 0));
+      calcBiomarkers();
+    }
+    function syncTasFromSlider(val) {
+      const num = document.getElementById(`num-tas`);
+      if (num) num.value = val;
+      calcBiomarkers();
+    }
+    function syncTasFromNumber(val) {
+      const sld = document.getElementById(`slider-tas`);
+      if (sld) sld.value = Math.min(180, Math.max(60, Number(val) || 120));
+      calcBiomarkers();
+    }
+
+    function calcBiomarkers() {
+      const pct = Number((document.getElementById(`num-pct`) || {}).value || 0);
+      const proadm = Number((document.getElementById(`num-proadm`) || {}).value || 0);
+      const pcr = Number((document.getElementById(`num-pcr`) || {}).value || 0);
+      const tas = Number((document.getElementById(`num-tas`) || {}).value || 120);
+
+      const fr = Boolean((document.getElementById(`sep-fr`) || {}).checked);
+      const fc = Boolean((document.getElementById(`sep-fc`) || {}).checked);
+      const temp = Boolean((document.getElementById(`sep-temp`) || {}).checked);
+      const cons = Boolean((document.getElementById(`sep-cons`) || {}).checked);
+
+      const hasRedFlag = tas < 90 || fr || fc || temp || cons;
+
+      let pctMsg = `PCT < 0,5 ng/ml (baja probabilidad bacteriana típica o germen atípico 0,05–0,5).`;
+      if (pct > 10) pctMsg = `PCT > 10 ng/ml: muy alta probabilidad de sepsis grave/shock séptico (frecuente en NAC bacteriémica por S. pneumoniae) y mayor mortalidad.`;
+      else if (pct > 5) pctMsg = `PCT > 5 ng/ml: probabilidad muy importante de sepsis grave y/o shock séptico.`;
+      else if (pct > 1) pctMsg = `PCT > 1 ng/ml: obliga a considerar sepsis (> 90% probabilidad), riesgo de bacteriemia e ingreso (al menos en observación).`;
+      else if (pct >= 0.5) pctMsg = `PCT ≥ 0,5 ng/ml: compatible con infección bacteriana por agente piógeno típico.`;
+
+      let admMsg = `proADM < 0,75 nmol/l: posibilidad de tratamiento domiciliario si estabilidad clínica.`;
+      if (proadm > 1.5) admMsg = `proADM > 1,5 nmol/l: indica necesidad de ingreso hospitalario y claro incremento de mortalidad a 30 y 180 días.`;
+      else if (proadm >= 0.75) admMsg = `proADM 0,75–1,5 nmol/l: valorar observación hospitalaria (SUH / UCE).`;
+
+      const pcrMsg = pcr < 50
+        ? `PCR ${pcr} mg/L (< 50 mg/L en AP orienta a etiología no bacteriana, sin anular juicio clínico).`
+        : (pcr > 90 && pct > 10
+          ? `PCR > 90 mg/L + PCT > 10 ng/ml: patrón descrito en NAC neumocócica bacteriémica con progresión a shock.`
+          : `PCR ${pcr} mg/L: elevación inflamatoria que apoya infección activa.`);
+
+      const card = document.getElementById(`bio-status-card`);
+      const head = document.getElementById(`bio-headline`);
+      const det = document.getElementById(`bio-detail`);
+      const bullets = document.getElementById(`bio-bullets`);
+
+      let status = `ok`;
+      let headline = `Perfil compatible con manejo ambulatorio`;
+      let detail = `Sin signos vitales de alarma y biomarcadores en rango bajo.`;
+
+      if (hasRedFlag || pct > 5 || proadm > 1.5 || tas < 90) {
+        status = `alert`;
+        headline = `ALERTA: Sepsis / Riesgo elevado de ingreso urgente`;
+        detail = `Solicitar lactato, coagulación, 2 hemocultivos e iniciar antibiótico IV inmediato en SUH; reevaluar en 8–12–24 h.`;
+      } else if (pct > 1 || proadm >= 0.75) {
+        status = `warn`;
+        headline = `Zona intermedia: Observación hospitalaria / UCE`;
+        detail = `Valorar ingreso o sala de observación y vigilancia clínica estrecha.`;
+      }
+
+      if (card) card.setAttribute(`data-status`, status);
+      if (head) head.textContent = headline;
+      if (det) det.textContent = detail;
+      if (bullets) {
+        bullets.innerHTML = `
+          <li><strong>PCT:</strong> ${pctMsg}</li>
+          <li><strong>proADM:</strong> ${admMsg}</li>
+          <li><strong>PCR:</strong> ${pcrMsg}</li>
+          <li><strong>Hemodinámica:</strong> ${tas < 90 ? `TAS ${tas} mmHg (< 90 mmHg: hipotensión crítica)` : `TAS ${tas} mmHg`}.</li>
+        `;
+      }
+    }
+
+    /* Halm Stability */
+    function calcHalm() {
+      let met = 0;
+      const checks = document.querySelectorAll(`.halm-c`);
+      checks.forEach(function (c) { if (c.checked) met += 1; });
+      const card = document.getElementById(`halm-card`);
+      const val = document.getElementById(`halm-val`);
+      const desc = document.getElementById(`halm-desc`);
+      const ready = met === 7;
+      if (card) card.setAttribute(`data-status`, ready ? `ok` : `warn`);
+      if (val) val.textContent = `${met} / 7 criterios`;
+      if (desc) {
+        desc.textContent = ready
+          ? `ESTABILIDAD CLÍNICA ALCANZADA (7/7): candidato a terapia secuencial a vía oral (incluso si hubo bacteriemia inicial).`
+          : `Faltan ${7 - met} criterios por cumplir; mantener tratamiento intravenoso y reevaluar.`;
+      }
+    }
+
+    /* Interactive Algorithms */
+    function switchAlgo(key) {
+      [`nac`, `epoc`, `itu`, `ippb`].forEach(function (k) {
+        const btn = document.getElementById(`algo-tab-${k}`);
+        const pane = document.getElementById(`algo-pane-${k}`);
+        const active = k === key;
+        if (btn) btn.setAttribute(`aria-selected`, active ? `true` : `false`);
+        if (pane) pane.classList.toggle(`active`, active);
+      });
+    }
+
+    function runAlgoNac() {
+      const sel = document.getElementById(`algo-nac-dest`);
+      const flu = document.getElementById(`algo-nac-flu`) && document.getElementById(`algo-nac-flu`).checked;
+      const out = document.getElementById(`algo-nac-out`);
+      const reg = document.getElementById(`algo-nac-regimen`);
+      const det = document.getElementById(`algo-nac-details`);
+      if (!sel || !reg || !det) return;
+
+      const data = {
+        ap_young: {
+          status: `ok`,
+          title: `Amoxicilina 1 g / 8 h v.o. (5–7 días)`,
+          body: `<p><strong>Pruebas:</strong> No indicar microbiología rutinaria en NAC de baja gravedad. Rx tórax para confirmación.</p><p><strong>Seguimiento:</strong> Control clínico en 48–72 h (la fiebre es el mejor marcador de respuesta). Reposo e hidratación.</p>`
+        },
+        ap_comorb: {
+          status: `info`,
+          title: `Amoxicilina/Ác. clavulánico 875/125 mg/8 h o 2.000/125 mg/12 h v.o. (5–7 d)`,
+          body: `<p><strong>Cobertura:</strong> Incluye <em>H. influenzae</em> (25% productores de β-lactamasas en España).</p><p><strong>Seguimiento:</strong> Control a las 48–72 h; valorar derivación si no mejora o presenta signos de gravedad.</p>`
+        },
+        ap_atyp: {
+          status: `info`,
+          title: `Azitromicina 500 mg/24 h v.o. (3 días) o Claritromicina 500 mg/12 h v.o. (5–7 días)`,
+          body: `<p><strong>Sospecha:</strong> Cuadro subagudo, sin escalofríos, tos irritativa y síntomas extrarrespiratorios (<em>Mycoplasma</em>, <em>Chlamydophila</em>).</p>`
+        },
+        ap_allergy: {
+          status: `warn`,
+          title: `Levofloxacino 500 mg/24 h v.o. o Moxifloxacino 400 mg/24 h v.o. (5–7 días)`,
+          body: `<p><strong>Indicación:</strong> Alergia a betalactámicos o falta de respuesta tras 48–72 h de tratamiento empírico inicial.</p>`
+        },
+        hosp_std: {
+          status: `info`,
+          title: `Ceftriaxona 2 g/24 h IV o Cefotaxima 2 g/8 h IV + Azitromicina 500 mg/24 h IV (3–5 d)`,
+          body: `<p><strong>Alternativa al macrólido:</strong> Moxifloxacino 400 mg/24 h IV o Levofloxacino 500 mg/12 h IV (primeras 24–72 h).</p><p><strong>Pruebas obligadas:</strong> 2 hemocultivos, esputo (Gram/cultivo) y antigenurias neumococo + <em>Legionella</em>. Cambio a VO con criterios de Halm.</p>`
+        },
+        hosp_legionella: {
+          status: `warn`,
+          title: `Moxifloxacino 400 mg/24 h o Levofloxacino 500 mg/12 h (o Macrólido) · 10–14 días`,
+          body: `<p><strong>Vía:</strong> IV u oral según evolución clínica.</p><p><strong>Salud Pública (BTS):</strong> Enviar muestra de secreciones respiratorias/esputo solicitando específicamente <strong>cultivo de <em>Legionella</em></strong> para tipificación epidemiológica.</p>`
+        },
+        hosp_pneumo_bact: {
+          status: `alert`,
+          title: `Combinar Betalactámico (Ceftriaxona 2 g/24 h IV) + Macrólido (Azitromicina IV)`,
+          body: `<p><strong>Evidencia:</strong> En pacientes ingresados en planta con datos de gravedad y sospecha de bacteriemia neumocócica, la terapia combinada reduce la morbimortalidad.</p>`
+        },
+        hosp_pseudo: {
+          status: `alert`,
+          title: `Valorar ingreso hospitalario + cobertura IV antipseudomónica / SARM`,
+          body: `<p><strong>Factores de riesgo:</strong> EPOC muy grave, &gt;4 ciclos/año, ATB o ingreso &lt;90 días, bronquiectasias, SIDA &lt;50 CD4, neutropenia, corticoides &gt;1 mes. Obtener cultivo de esputo y 2 hemocultivos antes de iniciar terapia IV en el SUH.</p>`
+        }
+      };
+
+      const item = data[sel.value];
+      if (!item) return;
+      if (out) out.setAttribute(`data-status`, item.status);
+      reg.textContent = item.title;
+      det.innerHTML = item.body + (flu ? `<div class="callout" data-status="warn" style="margin-top:var(--space-sm);"><p style="margin:0;"><strong>Epidemia de gripe activa:</strong> realizar test rápido de <em>Influenza</em>. Si es positivo, indicar tratamiento antiviral y aislamiento en caso de ingreso.</p></div>` : ``);
+    }
+
+    function runAlgoEpoc() {
+      const sev = (document.getElementById(`algo-epoc-sev`) || {}).value || `leve`;
+      const c1 = Boolean((document.getElementById(`epoc-c1`) || {}).checked);
+      const c2 = Boolean((document.getElementById(`epoc-c2`) || {}).checked);
+      const c3 = Boolean((document.getElementById(`epoc-c3`) || {}).checked);
+      const pseudo = Boolean((document.getElementById(`epoc-pseudo`) || {}).checked);
+      const hosp = Boolean((document.getElementById(`epoc-hosp`) || {}).checked);
+
+      const count = (c1 ? 1 : 0) + (c2 ? 1 : 0) + (c3 ? 1 : 0);
+      let needAbx = false;
+      if (sev === `leve` && count === 3) needAbx = true;
+      if (sev === `mod_grave` && count >= 2 && c3) needAbx = true;
+      if (sev === `muy_grave` && count >= 1) needAbx = true;
+
+      const out = document.getElementById(`algo-epoc-out`);
+      const title = document.getElementById(`algo-epoc-title`);
+      const body = document.getElementById(`algo-epoc-body`);
+      if (!title || !body) return;
+
+      if (hosp) {
+        if (out) out.setAttribute(`data-status`, `alert`);
+        title.textContent = `DERIVACIÓN HOSPITALARIA + Cultivo de esputo`;
+      } else if (needAbx) {
+        if (out) out.setAttribute(`data-status`, pseudo ? `warn` : `info`);
+        title.textContent = pseudo
+          ? `Antibiótico con cobertura P. aeruginosa: Ciprofloxacino 750 mg/12 h (7 días)`
+          : `Indicado antibiótico: Cefditoren 200 mg/12 h (5–7 d) o Levofloxacino 500 mg/24 h (3–5 d)`;
+      } else {
+        if (out) out.setAttribute(`data-status`, `ok`);
+        title.textContent = `No cumple criterios de antibioterapia empírica`;
+      }
+
+      let html = `<ul>`;
+      if (needAbx && !pseudo) {
+        html += `<li><strong>Alternativa:</strong> Amoxicilina/ác. clavulánico 875/125 mg/8 h (5–7 d). En EPOC no grave las pautas de 5 días son igual de eficaces.</li>`;
+      } else if (needAbx && pseudo) {
+        html += `<li><strong>Cultivo de esputo obligado</strong> para descartar <em>P. aeruginosa</em> o patógenos multirresistentes. En exacerbación grave por <em>P. aeruginosa</em> se recomienda biterapia IV (betalactámico + aminoglucósido) 14–21 d.</li>`;
+      } else {
+        html += `<li><strong>Optimizar broncodilatación</strong> de acción rápida y mantener los de larga duración.</li>`;
+      }
+      html += `<li><strong>Soporte (Semergen):</strong> Prednisona oral 0,5 mg/kg/d (máx 45 mg/d) hasta 5 d en moderada o 14 d en grave; O2 al 24–28% si insuficiencia respiratoria (objetivo SaO2 88–92%); HBPM profiláctica si encamamiento ≥3 d.</li>`;
+      html += `<li><strong>Seguimiento:</strong> Reevaluación clínica obligatoria a las <strong>48–72 horas</strong>.</li></ul>`;
+      body.innerHTML = html;
+    }
+
+    function runAlgoItu() {
+      const sel = document.getElementById(`algo-itu-profile`);
+      const out = document.getElementById(`algo-itu-out`);
+      const title = document.getElementById(`algo-itu-title`);
+      const body = document.getElementById(`algo-itu-body`);
+      if (!sel || !title || !body) return;
+
+      const map = {
+        asint_no_emb: {
+          status: `ok`,
+          t: `NO realizar urocultivo rutinario ni tratar`,
+          b: `<p>La bacteriuria asintomática en no gestantes (incluidos pacientes sondados) no debe tratarse ni cultivarse de rutina.</p>`
+        },
+        asint_emb: {
+          status: `warn`,
+          t: `Cribado y tratamiento OBLIGATORIO (Harrison)`,
+          b: `<p>Las gestantes tienen riesgo muy elevado de pielonefritis y complicaciones del embarazo; la detección y tratamiento prenatal son estándar.</p>`
+        },
+        varon: {
+          status: `info`,
+          t: `Urocultivo siempre · Empírico: Cefixima 200 mg/12 h (7–14 d)`,
+          b: `<ul><li>Si sospecha prostatitis: Cefixima 400 mg/12 h × 2 d (fuera de ficha).</li><li>Tras cultivo, si es sensible: <strong>Cotrimoxazol</strong> preferente (alternativa Ciprofloxacino 500 mg/12 h, 7–14 d).</li><li>Derivar al hospital si afectación del estado general.</li></ul>`
+        },
+        complicada: {
+          status: `info`,
+          t: `Urocultivo previo · Cefuroxima axetilo 500 mg/12 h (7 d) o Amox/Clav 500/125 mg/8 h (7–10 d)`,
+          b: `<ul><li>Alternativa: Ciprofloxacino 500 mg/12 h (7 d).</li><li>Realizar <strong>urocultivo de control 1–2 semanas post-tratamiento</strong>. Reservar amox-clav por su espectro anaerobicida.</li></ul>`
+        },
+        pielo_joven: {
+          status: `info`,
+          t: `Urocultivo previo · Cefixima 200 mg/12 h (7 d) o Amox/Clav 500/125 mg/8 h (7–10 d)`,
+          b: `<ul><li>Control clínico obligatorio a las <strong>48–72 horas</strong> y urocultivo de control a las 2 semanas.</li><li>Si la fiebre o el dolor en flanco persisten más de 5–7 días, descartar absceso u obstrucción.</li></ul>`
+        },
+        pielo_otra: {
+          status: `alert`,
+          t: `DERIVACIÓN HOSPITALARIA`,
+          b: `<p>Según la Guía de la Comunidad de Madrid, todo caso de pielonefritis aguda distinto a mujer joven, no embarazada y con buen estado general debe derivarse al hospital.</p>`
+        },
+        sonda: {
+          status: `warn`,
+          t: `Reemplazar sonda (&gt;7 d) + Urocultivo · Cefixima 400 mg/24 h (7–14 d) o Amox/Clav 500/125 mg/8 h (7 d)`,
+          b: `<ul><li>Valorar ingreso según estado clínico. &gt;2 patógenos no suele ser valorable.</li><li>Mantener sistema cerrado, bolsa por debajo de vejiga y retirada precoz de sonda.</li></ul>`
+        },
+        recurrente: {
+          status: `ok`,
+          t: `Autotratamiento o Profilaxis según antibiograma (Fosfomicina 3 g DU o Cotrimoxazol 40/200 mg DU)`,
+          b: `<ul><li>Descartar anomalías morfológicas y evitar espermicidas/diafragma.</li><li><strong>NO emplear nitrofurantoína en profilaxis</strong> (alerta AEMPS). Valorar estrógenos vaginales si atrofia.</li></ul>`
+        }
+      };
+
+      const item = map[sel.value];
+      if (!item) return;
+      if (out) out.setAttribute(`data-status`, item.status);
+      title.textContent = item.t;
+      body.innerHTML = item.b;
+    }
+
+    function runAlgoIppb() {
+      const sel = document.getElementById(`algo-ippb-profile`);
+      const out = document.getElementById(`algo-ippb-out`);
+      const title = document.getElementById(`algo-ippb-title`);
+      const body = document.getElementById(`algo-ippb-body`);
+      if (!sel || !title || !body) return;
+
+      const map = {
+        cel_leve: {
+          status: `ok`,
+          t: `Manejo ambulatorio · Antibiótico anti-estreptocócico (5 días)`,
+          b: `<p>No realizar cultivos rutinarios. Ampliar duración si no mejora en 5 días. Elevar el miembro afectado y tratar edema o fisuras interdigitales.</p>`
+        },
+        cel_mod: {
+          status: `info`,
+          t: `Antibióticos sistémicos + valorar cobertura MSSA`,
+          b: `<p>Indicado ante signos sistémicos de infección en celulitis no purulenta. Vigilar evolución y factores predisponentes.</p>`
+        },
+        cel_sarm: {
+          status: `warn`,
+          t: `Vancomicina (o fármaco activo frente a SARM y estreptococos)`,
+          b: `<p>Indicado si trauma penetrante, SARM previo/nasal, ADVP, drenaje purulento o SIRS. Valorar hospitalización si SIRS o sospecha de plano profundo.</p>`
+        },
+        cel_inmuno: {
+          status: `alert`,
+          t: `Ingreso + Hemocultivos/biopsia · Vancomicina + Piperacilina-tazobactam o Imipenem/Meropenem`,
+          b: `<p>Bajo riesgo oral en neutropenia: Ciprofloxacino + Amoxicilina-clavulánico. Evitar Linezolid si posible por retraso en recuperación de neutrófilos.</p>`
+        },
+        fascitis_mixta: {
+          status: `alert`,
+          t: `Ampicilina/sulbactam + Clindamicina + Ciprofloxacino (o Piperacilina/tazobactam / Carbapenem + antianaerobio)`,
+          b: `<p>Requiere ingreso hospitalario urgente y valoración quirúrgica inmediata (RedEMC Tabla 8).</p>`
+        },
+        fascitis_gabhs: {
+          status: `alert`,
+          t: `Penicilina + Clindamicina (o glucopéptidos, Linezolid, Tigeciclina, Daptomicina, Dalbavancina)`,
+          b: `<p>La clindamicina se asocia para inhibición de síntesis de toxinas en <em>Streptococcus</em> grupo A (RedEMC Tabla 8).</p>`
+        },
+        fascitis_sa: {
+          status: `alert`,
+          t: `Oxacilina o Cefalosporina de 1ª generación o Glucopéptido`,
+          b: `<p>Seleccionar glucopéptido si sospecha de SARM (RedEMC Tabla 8).</p>`
+        }
+      };
+
+      const item = map[sel.value];
+      if (!item) return;
+      if (out) out.setAttribute(`data-status`, item.status);
+      title.textContent = item.t;
+      body.innerHTML = item.b;
+    }
+
+    /* Filter Drug Table */
+    function filterDrugTable() {
+      const input = document.getElementById(`drug-search`);
+      const table = document.getElementById(`drug-table`);
+      if (!input || !table) return;
+      const q = input.value.trim().toLowerCase();
+      const rows = table.querySelectorAll(`tbody tr`);
+      rows.forEach(function (tr) {
+        const txt = (tr.textContent || ``).toLowerCase();
+        tr.classList.toggle(`is-hidden`, q !== `` && txt.indexOf(q) === -1);
+      });
+    }
+
+    document.addEventListener(`DOMContentLoaded`, function () {
+      calcCurb();
+      calcAtsIdsa();
+      updatePsiInfo();
+      calcBiomarkers();
+      calcHalm();
+      runAlgoNac();
+      runAlgoEpoc();
+      runAlgoItu();
+      runAlgoIppb();
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+    });
+  </script>
+</body>
+</html>

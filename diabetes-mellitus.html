@@ -1,0 +1,2131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="vitals">
+  <title>Diabetes Mellitus en Atención Primaria — Guía Clínica Integral (España, 2026)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Figtree:wght@300..900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Vitals) */
+      --background: #ffffff;
+      --surface-container-low: #f1f7f8;
+      --surface-container: #e3f1f3;
+      --surface-container-high: #d5e9ec;
+
+      /* Text */
+      --on-surface: #1b2b33;
+      --on-surface-variant: #46585f;
+
+      /* Rules */
+      --outline: #7b9198;
+      --outline-variant: #d5e3e5;
+
+      /* Accents */
+      --primary: #0f7c8a;
+      --primary-hover: #0b636e;
+      --on-primary: #ffffff;
+      --primary-container: #e3f1f3;
+      --on-primary-container: #0a5560;
+      --secondary: #1d5e3a;
+      --tertiary: #2e7d4f;
+      --error: #b3261e;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #0f7c8a;
+      --data-2: #2e7d4f;
+      --data-3: #b86e00;
+      --data-4: #5c5fb0;
+      --data-context: #b8c7ca;
+
+      /* Semantic */
+      --positive: #2e7d4f;
+      --warning: #b86e00;
+      --warning-text: #7c4a00;
+      --focus: #0f7c8a;
+
+      /* Fonts */
+      --font-headline: 'Figtree', sans-serif;
+      --font-body: 'Atkinson Hyperlegible', sans-serif;
+      --font-label: 'Figtree', sans-serif;
+
+      /* Shape */
+      --rounded: 0.625rem;
+      --rounded-lg: 0.875rem;
+      --rounded-full: 9999px;
+
+      /* Effects */
+      --top-bar: 6px solid var(--primary);
+      --status-bar-width: 4px;
+      --card-border: 1px solid var(--outline-variant);
+      --card-lift: 0 1px 2px rgb(27 43 51 / 0.05), 0 6px 16px rgb(27 43 51 / 0.05);
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.25rem, 1.4rem + 3.4vw, 3.625rem);
+      --headline-size: clamp(1.625rem, 1.2rem + 1.6vw, 2.25rem);
+      --subhead-size: clamp(1.1875rem, 1.05rem + 0.55vw, 1.4375rem);
+      --body-size: clamp(1.0625rem, 1rem + 0.2vw, 1.125rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 5.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-shell {
+      border-top: var(--top-bar);
+      min-height: 100vh;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+      max-width: 1180px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    summary:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    /* Typography */
+    .kicker {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--on-primary-container);
+      margin: 0 0 var(--space-sm);
+    }
+
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--display-size);
+      letter-spacing: -0.02em;
+      line-height: 1.07;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--headline-size);
+      letter-spacing: -0.015em;
+      line-height: 1.12;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-sm);
+    }
+
+    .subhead {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-sm);
+    }
+
+    .lede {
+      font-size: 1.12em;
+      line-height: 1.6;
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      margin: var(--space-md) 0 0;
+    }
+
+    .prose {
+      max-width: 65ch;
+      margin: 0 0 var(--space-md);
+      color: var(--on-surface);
+    }
+
+    .caption {
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    .source-tag {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin-top: var(--space-xs);
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Navigation strip */
+    .toc-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      padding: var(--space-md) 0;
+      border-top: 1px solid var(--outline-variant);
+      border-bottom: 1px solid var(--outline-variant);
+      margin-top: var(--space-lg);
+    }
+
+    .toc-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.9375rem;
+      color: var(--primary);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-thickness: 1.5px;
+      transition: background-color var(--dur-micro) var(--ease-out), text-decoration-thickness var(--dur-micro) var(--ease-out);
+    }
+
+    .toc-link:hover {
+      background-color: var(--surface-container-low);
+      text-decoration-thickness: 2.5px;
+    }
+
+    /* Status cards & chips (Vitals defining treatments) */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-lg);
+    }
+
+    .status-card {
+      background: var(--background);
+      border: var(--card-border);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .status-card[data-status="ok"] { border-left-color: var(--tertiary); }
+    .status-card[data-status="warn"] { border-left-color: var(--warning); }
+    .status-card[data-status="alert"] { border-left-color: var(--error); }
+
+    .kpi-label {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.375rem);
+      line-height: 1.1;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-note {
+      font-size: 0.9375rem;
+      color: var(--on-surface-variant);
+      line-height: 1.45;
+    }
+
+    .kpi-note[data-status="ok"] { color: var(--secondary); font-weight: 700; }
+    .kpi-note[data-status="alert"] { color: var(--error); font-weight: 700; }
+    .kpi-note[data-status="warn"] { color: var(--warning-text); font-weight: 700; }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      background: color-mix(in srgb, var(--tertiary) 14%, var(--background));
+      color: var(--secondary);
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+
+    .chip[data-status="info"] {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .chip[data-status="warn"] {
+      background: color-mix(in srgb, var(--warning) 13%, var(--background));
+      color: var(--warning-text);
+    }
+
+    .chip[data-status="alert"] {
+      background: color-mix(in srgb, var(--error) 10%, var(--background));
+      color: var(--error);
+    }
+
+    /* Section bands & layout */
+    .guide-section {
+      padding-top: var(--space-xl);
+      border-top: 1px solid var(--outline-variant);
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .wash-band {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .panel {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    .callout {
+      background: var(--primary-container);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      color: var(--on-primary-container);
+    }
+
+    .callout-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1rem;
+      margin: 0 0 var(--space-xs);
+      color: var(--on-primary-container);
+    }
+
+    .callout p {
+      margin: 0;
+      font-size: 0.975rem;
+      line-height: 1.55;
+    }
+
+    /* Interactive segmented controls & buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .btn-primary {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded);
+      border: 1px solid var(--primary);
+      background: var(--primary);
+      color: var(--on-primary);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.9375rem;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-container-low);
+    }
+
+    .btn-secondary[aria-pressed="true"],
+    .tab-btn[aria-selected="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .tab-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+      padding-bottom: var(--space-sm);
+    }
+
+    .tab-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .tab-btn:hover {
+      background: var(--surface-container-low);
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      background: var(--background);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+    }
+
+    thead th {
+      background: var(--surface-container-low);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      text-align: left;
+      padding: var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+
+    tbody td {
+      padding: var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: top;
+      color: var(--on-surface);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Form controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .field-label {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--on-surface);
+    }
+
+    .field-hint {
+      font-size: 0.82rem;
+      color: var(--on-surface-variant);
+    }
+
+    .input-control,
+    .select-control {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      background: var(--background);
+      color: var(--on-surface);
+      font-size: 1rem;
+      width: 100%;
+    }
+
+    .select-control {
+      padding-right: 2.25rem;
+    }
+
+    .input-control:focus,
+    .select-control:focus {
+      border-color: var(--primary);
+    }
+
+    .checkbox-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .check-item:hover {
+      background: var(--surface-container-low);
+    }
+
+    .check-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .check-item-text {
+      font-size: 0.9375rem;
+      line-height: 1.4;
+      color: var(--on-surface);
+    }
+
+    /* Range slider + number pair */
+    .meter-controls {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 120px;
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      min-height: 44px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Details / Progressive disclosure */
+    details.clinical-details {
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      background: var(--background);
+      padding: var(--space-sm) var(--space-lg);
+    }
+
+    details.clinical-details summary {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--primary);
+      cursor: pointer;
+      list-style: none;
+    }
+
+    details.clinical-details summary::-webkit-details-marker { display: none; }
+
+    details.clinical-details[open] summary {
+      padding-bottom: var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+      margin-bottom: var(--space-md);
+    }
+
+    /* SVG chart containers */
+    .viz-box {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      min-height: 220px;
+    }
+
+    .viz-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-sm);
+    }
+
+    .svg-responsive {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Timeline step buttons */
+    .timeline-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    .stage-btn {
+      text-align: left;
+      padding: var(--space-md);
+      min-height: 44px;
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .stage-btn:hover {
+      background: var(--surface-container-low);
+    }
+
+    .stage-btn[aria-pressed="true"] {
+      background: var(--surface-container);
+      border-color: var(--primary);
+      box-shadow: inset 4px 0 0 var(--primary);
+    }
+
+    .stage-btn-kicker {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-primary-container);
+    }
+
+    .stage-btn-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--on-surface);
+    }
+
+    /* Checklist progress bar */
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: var(--rounded-full);
+      background: var(--surface-container);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--tertiary);
+      border-radius: var(--rounded-full);
+      transition: width var(--dur-short) var(--ease-out);
+      width: 0%;
+    }
+
+    /* Container query example for card wrappers */
+    .card-wrapper { container-type: inline-size; }
+    @container (min-width: 520px) {
+      .adaptive-two-col {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-md);
+      }
+    }
+    @container (max-width: 519px) {
+      .adaptive-two-col {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: var(--space-md);
+      }
+    }
+
+    /* Reveal animation */
+    .reveal {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+    }
+
+    /* Feedback banner */
+    .inline-feedback {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--secondary);
+      min-height: 1.4em;
+    }
+
+    /* Footer sources */
+    .sources-list {
+      display: grid;
+      gap: var(--space-sm);
+      padding: 0;
+      margin: 0;
+      list-style: none;
+    }
+
+    .sources-list li {
+      padding: var(--space-sm) 0;
+      border-bottom: 1px solid var(--outline-variant);
+      font-size: 0.95rem;
+      color: var(--on-surface-variant);
+    }
+
+    .sources-list li strong {
+      color: var(--on-surface);
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-lg) var(--space-md) var(--space-2xl);
+        gap: var(--space-lg);
+      }
+      .split-grid {
+        grid-template-columns: 1fr;
+      }
+      .meter-controls {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    .portfolio-back-bar {
+      width: 100%;
+      flex: 0 0 100%;
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--outline-variant);
+    }
+
+    .portfolio-back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      color: var(--on-primary-container);
+      font-family: 'Figtree', sans-serif;
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-decoration: none;
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .portfolio-back-link:hover {
+      background: var(--surface-container);
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .portfolio-author-tag {
+      font-family: 'Figtree', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <main class="page-grid">
+
+      <!-- CABECERA EDITORIAL -->
+      <header>
+        <div class="portfolio-back-bar">
+          <a class="portfolio-back-link" href="index.html">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+            Volver al Portafolio
+          </a>
+          <span class="portfolio-author-tag">DIEGO GOMEZ | Médico de Familia &amp; SST</span>
+        </div>
+        <p class="kicker">Guía Clínica de Atención Primaria · Contexto Sanitario Español (SNS) · Actualización 2026</p>
+        <h1 class="title">Diabetes Mellitus en Atención Primaria: detección precoz, diagnóstico y valoración inicial</h1>
+        <p class="lede">
+          Síntesis operativa para medicina familiar y comunitaria, medicina interna, endocrinología y residentes. Integración práctica de los criterios vigentes de la ADA (2026), el Consenso ADA/EASD (2026), la Guía de Práctica Clínica sobre DM1 del SNS (Ministerio de Sanidad, 2026), la GuíaExpress NICE (2026) y los consensos AACE (2022–2026).
+        </p>
+
+        <nav class="toc-nav" aria-label="Índice de secciones clínicas">
+          <a class="toc-link" href="#fundamentos">1. Fundamentos</a>
+          <a class="toc-link" href="#cribado">2. Cribado y Detección Precoz</a>
+          <a class="toc-link" href="#diagnostico">3. Diagnóstico y Confirmación</a>
+          <a class="toc-link" href="#valoracion">4. Valoración Inicial y Continuidad</a>
+          <a class="toc-link" href="#fuentes">Fuentes y Evidencia</a>
+        </nav>
+
+        <div class="kpi-grid" aria-label="Indicadores clínicos y epidemiológicos clave">
+          <div class="status-card" data-status="info">
+            <span class="kpi-label">Prevalencia en España (&gt;18 años)</span>
+            <span class="kpi-value">13,8 %</span>
+            <span class="kpi-note">IC95 %: 12,8–14,7 % (DM1: 0,2–0,3 %) · GPC SNS 2026</span>
+          </div>
+          <div class="status-card" data-status="alert">
+            <span class="kpi-label">DM1 fuera de objetivo glucémico</span>
+            <span class="kpi-value">37–56 %</span>
+            <span class="kpi-note" data-status="alert">Requiere educación terapéutica y tecnología · GPC SNS 2026</span>
+          </div>
+          <div class="status-card" data-status="warn">
+            <span class="kpi-label">Sobrecoste en mal control / DM1</span>
+            <span class="kpi-value">3×</span>
+            <span class="kpi-note" data-status="warn">Coste directo y hospitalización vs. buen control · GPC SNS 2026</span>
+          </div>
+          <div class="status-card" data-status="ok">
+            <span class="kpi-label">Objetivos HbA1c iniciales (DM2)</span>
+            <span class="kpi-value">6,5 / 7,0 %</span>
+            <span class="kpi-note" data-status="ok">48 / 53 mmol/mol según riesgo hipoglucémico · NICE 2026</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- SECCIÓN 1: FUNDAMENTOS -->
+      <section id="fundamentos" class="guide-section reveal">
+        <div>
+          <p class="kicker">Sección 1 · Fundamentos</p>
+          <h2 class="section-title">La hiperglucemia crónica responde a mecanismos distintos que obligan a clasificar bien desde el primer día</h2>
+          <p class="prose">
+            La diabetes mellitus (DM) comprende un grupo heterogéneo de enfermedades metabólicas definidas por hiperglucemia crónica debida a defectos en la secreción de insulina, en su acción periférica o en ambas, con alteraciones asociadas del metabolismo lipídico, proteico y glucídico (OMS; GPC SNS 2026). Sin control adecuado, genera daño micro y macrovascular progresivo sobre retina, riñón, sistema nervioso y árbol vascular.
+          </p>
+        </div>
+
+        <!-- 1.1 & 1.2 Clasificación interactiva -->
+        <div class="wash-band">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+            <div>
+              <h3 class="subhead" style="margin-bottom:2px;">Clasificación clínica vigente (ADA 2026 · OMS / GPC SNS 2026)</h3>
+              <p class="caption">Selecciona una categoría para revisar su fisiopatología, presentación habitual en consulta y claves diagnósticas diferenciales.</p>
+            </div>
+            <span class="chip" data-status="info">Recomendación 2.5 · Evidencia E (ADA 2026)</span>
+          </div>
+
+          <div class="tab-strip" role="tablist" aria-label="Categorías de diabetes mellitus">
+            <button type="button" class="tab-btn" role="tab" aria-selected="true" id="tab-dm2" onclick="selectDiabetesType('dm2')">Diabetes tipo 2 (DM2)</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" id="tab-dm1" onclick="selectDiabetesType('dm1')">Diabetes tipo 1 (DM1) y LADA</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" id="tab-dmg" onclick="selectDiabetesType('dmg')">Diabetes gestacional (DMG)</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" id="tab-otros" onclick="selectDiabetesType('otros')">Pancreática, monogénica y otros</button>
+          </div>
+
+          <div id="subtype-detail" class="panel" aria-live="polite">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- 1.3 Epidemiología e impacto sanitario y económico -->
+        <div class="split-grid">
+          <div class="viz-box">
+            <h3 class="viz-title">Carga epidemiológica y brechas de control en España y Europa</h3>
+            <p class="caption" style="margin-bottom:var(--space-md);">Cifras de referencia de la GPC sobre DM1 del SNS (Ministerio de Sanidad, 2026) y estándares ADA (2026).</p>
+            <svg class="svg-responsive" viewBox="0 0 540 270" role="img" aria-label="Gráfico comparativo de prevalencia, infradiagnóstico y objetivos de control en diabetes">
+              <!-- Gridlines -->
+              <line x1="190" y1="20" x2="190" y2="230" stroke="var(--outline-variant)" stroke-width="1" />
+              <line x1="270" y1="20" x2="270" y2="230" stroke="var(--outline-variant)" stroke-width="1" stroke-dasharray="3 3" />
+              <line x1="350" y1="20" x2="350" y2="230" stroke="var(--outline-variant)" stroke-width="1" stroke-dasharray="3 3" />
+              <line x1="430" y1="20" x2="430" y2="230" stroke="var(--outline-variant)" stroke-width="1" stroke-dasharray="3 3" />
+              <line x1="510" y1="20" x2="510" y2="230" stroke="var(--outline-variant)" stroke-width="1" stroke-dasharray="3 3" />
+
+              <!-- Axis labels -->
+              <text x="190" y="250" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)" text-anchor="middle">0%</text>
+              <text x="270" y="250" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)" text-anchor="middle">25%</text>
+              <text x="350" y="250" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)" text-anchor="middle">50%</text>
+              <text x="430" y="250" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)" text-anchor="middle">75%</text>
+              <text x="510" y="250" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)" text-anchor="middle">100%</text>
+
+              <!-- Bar 1: Prevalencia España >18a (13.8%) -->
+              <text x="180" y="45" font-family="var(--font-label)" font-size="12" font-weight="600" fill="var(--on-surface)" text-anchor="end">Prevalencia DM España (&gt;18 a.)</text>
+              <rect x="190" y="29" width="44" height="22" rx="3" fill="var(--data-1)" />
+              <text x="242" y="45" font-family="var(--font-label)" font-size="12" font-weight="700" fill="var(--on-surface)">13,8 % (SNS 2026)</text>
+
+              <!-- Bar 2: DM1 dentro total DM (10-15%) -->
+              <text x="180" y="88" font-family="var(--font-label)" font-size="12" font-weight="600" fill="var(--on-surface)" text-anchor="end">Proporción de DM1 sobre total DM</text>
+              <rect x="190" y="72" width="48" height="22" rx="3" fill="var(--data-4)" />
+              <text x="246" y="88" font-family="var(--font-label)" font-size="12" font-weight="700" fill="var(--on-surface)">10–15 % (0,2–0,3 % pob.)</text>
+
+              <!-- Bar 3: DM2 no diagnosticada EE.UU. (30%) -->
+              <text x="180" y="131" font-family="var(--font-label)" font-size="12" font-weight="600" fill="var(--on-surface)" text-anchor="end">DM2 oculta sin diagnóstico</text>
+              <rect x="190" y="115" width="96" height="22" rx="3" fill="var(--data-3)" />
+              <text x="294" y="131" font-family="var(--font-label)" font-size="12" font-weight="700" fill="var(--on-surface)">30–50 % (Cabrera 2015)</text>
+
+              <!-- Bar 4: DM1 fuera de objetivo glucémico (37-56%) -->
+              <text x="180" y="174" font-family="var(--font-label)" font-size="12" font-weight="600" fill="var(--on-surface)" text-anchor="end">DM1 fuera de objetivo glucémico</text>
+              <rect x="190" y="158" width="179" height="22" rx="3" fill="var(--error)" />
+              <text x="377" y="174" font-family="var(--font-label)" font-size="12" font-weight="700" fill="var(--error)">37–56 % (SNS 2026)</text>
+
+              <!-- Bar 5: Meta SNS manejo en objetivo DM1 (>90%) -->
+              <text x="180" y="217" font-family="var(--font-label)" font-size="12" font-weight="600" fill="var(--on-surface)" text-anchor="end">Meta SNS HbA1c ≤6,9 % en DM1</text>
+              <rect x="190" y="201" width="288" height="22" rx="3" fill="var(--tertiary)" />
+              <text x="484" y="217" font-family="var(--font-label)" font-size="12" font-weight="700" fill="var(--secondary)">&gt;90 %</text>
+            </svg>
+          </div>
+
+          <div style="display:grid; gap:var(--space-md);">
+            <div class="status-card" data-status="info">
+              <span class="kpi-label">Incidencia y tendencia de DM1</span>
+              <p class="prose" style="margin:var(--space-xs) 0 0;">
+                En España, la incidencia anual de DM1 oscila entre <strong>9,5 y 16 por 100.000 habitantes</strong> en menores de 14 años y es de <strong>9,9 por 100.000</strong> entre los 15 y 29 años (Europa: 15/100.000), con un crecimiento global estimado del 2,4 % anual y agregación familiar en un 10–20 % de casos (GPC SNS 2026).
+              </p>
+            </div>
+            <div class="status-card" data-status="warn">
+              <span class="kpi-label">Impacto económico y determinantes sociales</span>
+              <p class="prose" style="margin:var(--space-xs) 0 0;">
+                El impacto económico de la DM1 triplica al de la DM2 y los costes sanitarios y de hospitalización se multiplican hasta por 3 cuando la glucemia permanece fuera de rango (GPC SNS 2026). En EE. UU., el coste anual superó los <strong>413.000 millones de dólares</strong> (+35 % entre 2012 y 2022), asociándose la carga financiera individual a racionamiento terapéutico, peor HbA1c y distrés depresivo (ADA 2026).
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1.4 Historia Natural Interactiva -->
+        <div class="panel">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-sm); margin-bottom:var(--space-md);">
+            <div>
+              <h3 class="subhead" style="margin-bottom:2px;">Historia natural de la enfermedad: progresión por estadios</h3>
+              <p class="caption">Explora cada fase evolutiva para identificar en qué momento interviene Atención Primaria.</p>
+            </div>
+            <div class="btn-row" role="group" aria-label="Elegir trayectoria fisiopatológica">
+              <button type="button" class="btn-secondary" id="nat-btn-dm2" aria-pressed="true" onclick="selectNaturalHistory('dm2')">Cascada de la DM2 (Cabrera 2015 · ADA 2026)</button>
+              <button type="button" class="btn-secondary" id="nat-btn-dm1" aria-pressed="false" onclick="selectNaturalHistory('dm1')">Estadios de la DM1 (ADA/ISPAD · SNS 2026)</button>
+            </div>
+          </div>
+
+          <div id="natural-history-stages" class="timeline-steps" role="group" aria-label="Fases de la historia natural">
+            <!-- Populated by JS -->
+          </div>
+
+          <div id="natural-history-detail" class="callout" style="margin-top:var(--space-md);" aria-live="polite">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 2: CRIBADO Y DETECCIÓN PRECOZ -->
+      <section id="cribado" class="guide-section reveal">
+        <div>
+          <p class="kicker">Sección 2 · Cribado y Detección Precoz</p>
+          <h2 class="section-title">Cribado oportunista dirigido en DM2 y seguimiento anual obligatorio de la prediabetes</h2>
+          <p class="prose">
+            La DM2 cursa con una prolongada fase presintomática en la que la duración de la carga glucémica predice ya la aparición de complicaciones vasculares (ADA 2026). En Atención Primaria, la estrategia de mayor rendimiento es el <strong>cribado oportunista de alto riesgo</strong> guiado por factores clínicos, frente al cribado poblacional universal con autoanticuerpos en DM1, que hoy sigue restringido a investigación o programas específicos (GPC SNS 2026).
+          </p>
+        </div>
+
+        <!-- Comparativa estrategias de cribado -->
+        <div class="card-grid">
+          <div class="status-card" data-status="ok">
+            <span class="chip" style="align-self:flex-start;">Recomendado en AP</span>
+            <h3 class="subhead" style="margin-top:var(--space-xs);">Cribado oportunista y de alto riesgo (DM2)</h3>
+            <p class="prose" style="margin:0;">
+              Según la <strong>Tabla 2.5 actualizada (ADA 2026)</strong>, toda persona con <strong>sobrepeso u obesidad de cualquier edad</strong> que presente al menos un factor de riesgo adicional debe recibir <strong>cribado anual</strong>. En adultos sin factores adicionales ni prediabetes, los estándares plantean el cribado sistemático desde la edad adulta (≥35–45 años) y reevaluación mínima cada 3 años si el resultado es normal (ADA 2026; Endocrine Society en Cabrera 2015).
+            </p>
+          </div>
+
+          <div class="status-card" data-status="info">
+            <span class="chip" data-status="info" style="align-self:flex-start;">Poblaciones específicas</span>
+            <h3 class="subhead" style="margin-top:var(--space-xs);">Gestación y Fibrosis Quística (DRFQ)</h3>
+            <p class="prose" style="margin:0;">
+              Cribado de DM2 en <strong>planificación gestacional o 1.er trimestre (&lt;15 semanas)</strong> en mujeres con factores de riesgo usando criterios estándar; si es normal, cribado universal de DMG a las <strong>24–28 semanas</strong> (ADA 2026; AACE 2022). En personas con fibrosis quística desde los <strong>10 años</strong>, SOG anual (Rec. 2.24b, ADA 2026).
+            </p>
+          </div>
+
+          <div class="status-card" data-status="warn">
+            <span class="chip" data-status="warn" style="align-self:flex-start;">No universal</span>
+            <h3 class="subhead" style="margin-top:var(--space-xs);">Cribado poblacional de DM1</h3>
+            <p class="prose" style="margin:0;">
+              Las recomendaciones de detección generalizada de autoanticuerpos contra islotes en población general no están aún establecidas en el SNS, aunque crecen los programas en grupos de riesgo para reducir cetoacidosis al debut y acceder a terapias moduladoras tempranas (GPC SNS 2026).
+            </p>
+          </div>
+        </div>
+
+        <!-- Factores de riesgo y Prediabetes -->
+        <div class="split-grid">
+          <div class="panel">
+            <h3 class="subhead">Factores de riesgo que indican cribado (Tabla 2.5 · ADA 2026)</h3>
+            <ul style="margin:var(--space-sm) 0 0; padding-left:1.25rem; display:grid; gap:var(--space-xs);">
+              <li><strong>Antecedentes familiares</strong> de primer grado con diabetes.</li>
+              <li><strong>Etnia de alto riesgo</strong> (afrodescendiente, latinoamericana, asiática, nativa).</li>
+              <li><strong>Enfermedad cardiovascular</strong> establecida o hipertensión arterial (HTA).</li>
+              <li><strong>Dislipidemia de síndrome metabólico</strong>: triglicéridos &gt;250 mg/dL (o ≥150 mg/dL en criterios armónicos) y/o c-HDL &lt;35 mg/dL (Cabrera 2015; ADA 2026).</li>
+              <li><strong>Síndrome de ovario poliquístico (SOP)</strong> o antecedente de diabetes gestacional.</li>
+              <li><strong>Sedentarismo</strong> y signos de resistencia a la insulina (p. ej., acantosis nigricans, obesidad abdominal &gt;90 cm en mujeres / &gt;100 cm en hombres según criterio citado en Cabrera 2015).</li>
+            </ul>
+          </div>
+
+          <div class="panel">
+            <h3 class="subhead">Manejo de la prediabetes en consulta (ADA 2026 · Rec. 3.1)</h3>
+            <p class="prose" style="margin-bottom:var(--space-sm);">
+              La actualización 2026 enfatiza el <strong>seguimiento al menos anual</strong> de toda persona con prediabetes, adaptando la frecuencia al riesgo individual, junto con la detección precoz de HTA, dislipidemia y enfermedad cardiovascular.
+            </p>
+            <div class="callout" style="margin-top:var(--space-sm);">
+              <p class="callout-title">Intervención preventiva basada en evidencia (ADA 2026 · DPP)</p>
+              <p>
+                Los cambios intensivos de estilo de vida (patrón mediterráneo, DASH, basado en plantas o bajo en carbohidratos; actividad física aeróbica regular) ofrecen la mejor relación coste-beneficio frente a fármacos como glitazonas (Cabrera 2015). Puede considerarse <strong>metformina</strong> en prediabetes seleccionada, especialmente con <strong>IMC ≥35 kg/m² y edad &lt;60 años</strong> o antecedente de DMG.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ALGORITMO INTERACTIVO 1: ¿Debe cribarse este paciente? -->
+        <div class="wash-band" id="algoritmo-cribado">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+            <div>
+              <p class="kicker" style="margin-bottom:2px;">Herramienta de decisión clínica · Algoritmo 1</p>
+              <h3 class="section-title" style="font-size:var(--headline-size); margin-bottom:2px;">¿Debe cribarse este paciente?</h3>
+              <p class="caption">Introduce los datos clínicos del paciente o carga un escenario frecuente de Atención Primaria (ADA 2026 · AACE 2022 · Cabrera 2015).</p>
+            </div>
+            <div class="btn-row" aria-label="Escenarios clínicos predefinidos">
+              <button type="button" class="btn-secondary" onclick="applyScreenPreset('hta')">Varón 52 a. · IMC 29 + HTA</button>
+              <button type="button" class="btn-secondary" onclick="applyScreenPreset('sop')">Mujer 31 a. · SOP + acantosis</button>
+              <button type="button" class="btn-secondary" onclick="applyScreenPreset('gestante')">Gestante 25 sem</button>
+              <button type="button" class="btn-secondary" onclick="applyScreenPreset('sano')">Joven 28 a. · normopeso sano</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="form-grid" style="margin-bottom:var(--space-lg);">
+              <div class="field-group">
+                <label class="field-label" for="scr-age">Edad del paciente (años)</label>
+                <input class="input-control tabular" type="number" id="scr-age" min="1" max="110" value="52" oninput="evaluateScreening()">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="scr-bmi">Estado ponderal (IMC)</label>
+                <select class="select-control" id="scr-bmi" onchange="evaluateScreening()">
+                  <option value="normal">Normopeso (IMC &lt;25 kg/m²)</option>
+                  <option value="overweight" selected>Sobrepeso u obesidad (IMC ≥25 kg/m²; ≥23 en origen asiático)</option>
+                  <option value="severe">Obesidad importante (IMC ≥35 kg/m²)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="scr-context">Situación especial</label>
+                <select class="select-control" id="scr-context" onchange="evaluateScreening()">
+                  <option value="none" selected>Consulta general adulto / adolescente</option>
+                  <option value="preconception">Planificación embarazo o 1.er trimestre (&lt;15 sem)</option>
+                  <option value="gest24">Embarazo 24–28 semanas sin DM previa</option>
+                  <option value="cf">Fibrosis quística (≥10 años)</option>
+                </select>
+              </div>
+            </div>
+
+            <p class="field-label" style="margin:0 0 var(--space-sm);">Factores de riesgo asociados (Tabla 2.5 ADA 2026 y antecedentes metabólicos)</p>
+            <div class="checkbox-grid" style="margin-bottom:var(--space-lg);">
+              <label class="check-item"><input type="checkbox" id="rf-family" onchange="evaluateScreening()"><span class="check-item-text">Antecedente familiar de 1.er grado con DM</span></label>
+              <label class="check-item"><input type="checkbox" id="rf-hta" checked onchange="evaluateScreening()"><span class="check-item-text">Hipertensión arterial (HTA) o ECV previa</span></label>
+              <label class="check-item"><input type="checkbox" id="rf-lipids" onchange="evaluateScreening()"><span class="check-item-text">Síndrome metabólico (TG altos / c-HDL bajo / cintura alta)</span></label>
+              <label class="check-item"><input type="checkbox" id="rf-sop" onchange="evaluateScreening()"><span class="check-item-text">SOP, DMG previa o acantosis nigricans</span></label>
+              <label class="check-item"><input type="checkbox" id="rf-sedentary" onchange="evaluateScreening()"><span class="check-item-text">Sedentarismo o etnia de alto riesgo</span></label>
+              <label class="check-item"><input type="checkbox" id="rf-predm" onchange="evaluateScreening()"><span class="check-item-text">Prediabetes diagnosticada previamente</span></label>
+            </div>
+
+            <div class="split-grid">
+              <!-- Resultado clínico -->
+              <div id="scr-output" class="status-card" data-status="ok" aria-live="polite">
+                <!-- Populated by JS -->
+              </div>
+
+              <!-- Diagrama SVG dinámico del algoritmo de cribado -->
+              <div class="viz-box" style="padding:var(--space-md);">
+                <p class="kpi-label" style="margin-bottom:var(--space-sm);">Ruta de decisión activa</p>
+                <svg class="svg-responsive" id="scr-flow-svg" viewBox="0 0 420 260" role="img" aria-label="Diagrama de flujo del algoritmo de cribado">
+                  <!-- Connectors -->
+                  <line x1="210" y1="42" x2="210" y2="66" stroke="var(--outline)" stroke-width="1.5" />
+                  <line x1="210" y1="66" x2="95" y2="88" stroke="var(--outline)" stroke-width="1.5" />
+                  <line x1="210" y1="66" x2="325" y2="88" stroke="var(--outline)" stroke-width="1.5" />
+                  <line x1="325" y1="132" x2="325" y2="158" stroke="var(--outline)" stroke-width="1.5" />
+                  <line x1="325" y1="158" x2="225" y2="184" stroke="var(--outline)" stroke-width="1.5" />
+                  <line x1="325" y1="158" x2="365" y2="184" stroke="var(--outline)" stroke-width="1.5" />
+
+                  <!-- Node 1: Start -->
+                  <rect id="snode-start" x="95" y="10" width="230" height="32" rx="6" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="1.5" />
+                  <text x="210" y="30" font-family="var(--font-label)" font-size="11.5" font-weight="700" fill="var(--on-primary-container)" text-anchor="middle">Valoración clínica en Atención Primaria</text>
+
+                  <!-- Node 2: Special / Prediabetes -->
+                  <rect id="snode-special" x="12" y="88" width="168" height="44" rx="6" fill="var(--background)" stroke="var(--outline-variant)" stroke-width="1.5" />
+                  <text x="96" y="107" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--on-surface)" text-anchor="middle">Situación especial o</text>
+                  <text x="96" y="122" font-family="var(--font-label)" font-size="11" font-weight="600" fill="var(--on-surface-variant)" text-anchor="middle">Prediabetes / Gestación / FQ</text>
+
+                  <!-- Node 3: Overweight + Risk -->
+                  <rect id="snode-risk" x="215" y="88" width="195" height="44" rx="6" fill="var(--background)" stroke="var(--outline-variant)" stroke-width="1.5" />
+                  <text x="312" y="107" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--on-surface)" text-anchor="middle">IMC ≥25 + ≥1 factor riesgo</text>
+                  <text x="312" y="122" font-family="var(--font-label)" font-size="11" font-weight="600" fill="var(--on-surface-variant)" text-anchor="middle">o edad ≥35–45 años</text>
+
+                  <!-- Node 4: Cribado indicado -->
+                  <rect id="snode-yes" x="135" y="184" width="160" height="54" rx="6" fill="var(--background)" stroke="var(--outline-variant)" stroke-width="1.5" />
+                  <text x="215" y="206" font-family="var(--font-label)" font-size="11.5" font-weight="700" fill="var(--on-surface)" text-anchor="middle">Cribado indicado</text>
+                  <text x="215" y="223" font-family="var(--font-label)" font-size="10.5" fill="var(--on-surface-variant)" text-anchor="middle">GPA / HbA1c / SOG según caso</text>
+
+                  <!-- Node 5: Reevaluar 3 años -->
+                  <rect id="snode-no" x="308" y="184" width="104" height="54" rx="6" fill="var(--background)" stroke="var(--outline-variant)" stroke-width="1.5" />
+                  <text x="360" y="206" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--on-surface)" text-anchor="middle">Sin cribado</text>
+                  <text x="360" y="223" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)" text-anchor="middle">Reevaluar ≤3 a.</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 3: DIAGNÓSTICO -->
+      <section id="diagnostico" class="guide-section reveal">
+        <div>
+          <p class="kicker">Sección 3 · Diagnóstico</p>
+          <h2 class="section-title">Cuatro pruebas validadas, un umbral estricto de confirmación y cautela con la HbA1c</h2>
+          <p class="prose">
+            Los criterios diagnósticos de diabetes mellitus permanecen unificados en las guías internacionales y nacionales vigentes (ADA 2026; GPC SNS 2026; AACE 2022). La novedad asistencial más relevante de 2026 reside en precisar cuándo <strong>no debe utilizarse la HbA1c</strong> como criterio diagnóstico y priorizar la determinación de glucosa plasmática.
+          </p>
+        </div>
+
+        <!-- 3.1 Las 4 pruebas diagnósticas en detalle -->
+        <div class="card-grid">
+          <article class="panel">
+            <span class="chip" data-status="info">Prueba 1 · Glucemia basal</span>
+            <h3 class="subhead" style="margin-top:var(--space-sm);">Glucemia plasmática en ayunas (GPA)</h3>
+            <p class="prose" style="margin-bottom:var(--space-sm);">
+              Requiere un ayuno calórico estricto de al menos <strong>8 horas</strong>. Es la prueba más accesible en Atención Primaria y válida en todas las situaciones, incluidas aquellas que alteran la hemoglobina.
+            </p>
+            <p class="caption"><strong>Diabetes:</strong> ≥126 mg/dL (7,0 mmol/L) · <strong>Prediabetes (GBA):</strong> 100–125 mg/dL según ADA 2026 / definición armónica (110–125 mg/dL según criterio clásico OMS).</p>
+          </article>
+
+          <article class="panel">
+            <span class="chip" data-status="warn">Prueba 2 · Con cautelas 2026</span>
+            <h3 class="subhead" style="margin-top:var(--space-sm);">Hemoglobina glicada (HbA1c)</h3>
+            <p class="prose" style="margin-bottom:var(--space-sm);">
+              Refleja la glucemia media de los últimos 2–3 meses sin precisar ayuno ni sobrecarga, usando método certificado NGSP/DCCT.
+            </p>
+            <p class="caption"><strong>Diabetes:</strong> ≥6,5 % (48 mmol/mol) · <strong>Prediabetes:</strong> 5,7–6,4 % (39–47 mmol/mol). <strong>Alerta ADA 2026 / SNS 2026:</strong> priorizar glucosa plasmática si existen variantes genéticas de hemoglobina (p. ej., rasgo falciforme), infección por VIH, anemia o embarazo.</p>
+          </article>
+
+          <article class="panel">
+            <span class="chip" data-status="info">Prueba 3 · Sobrecarga oral</span>
+            <h3 class="subhead" style="margin-top:var(--space-sm);">SOG con 75 g de glucosa (2 horas)</h3>
+            <p class="prose" style="margin-bottom:var(--space-sm);">
+              Medición plasmática a las 2 horas tras ingerir una carga de 75 g de glucosa anhidra después de ≥8 h de ayuno. Detecta intolerancia aislada no captada por GPA.
+            </p>
+            <p class="caption"><strong>Diabetes:</strong> ≥200 mg/dL (11,1 mmol/L) · <strong>Prediabetes (TAG):</strong> 140–199 mg/dL. Es la prueba estándar en Fibrosis Quística (≥10 años) y en gestación (24–28 semanas con umbrales propios).</p>
+          </article>
+
+          <article class="panel">
+            <span class="chip" data-status="alert">Prueba 4 · Urgencia clínica</span>
+            <h3 class="subhead" style="margin-top:var(--space-sm);">Glucemia plasmática al azar</h3>
+            <p class="prose" style="margin-bottom:var(--space-sm);">
+              Determinación en cualquier momento del día sin relación con la última ingesta. <strong>Solo es diagnóstica si coexiste con síntomas clásicos</strong> de hiperglucemia o crisis hiperglucémica.
+            </p>
+            <p class="caption"><strong>Diabetes:</strong> ≥200 mg/dL (11,1 mmol/L) + poliuria, polidipsia, polifagia o pérdida rápida no intencional de peso. No requiere segunda muestra confirmatoria.</p>
+          </article>
+        </div>
+
+        <!-- 3.2 Tabla rápida + Bandas de referencia interactivas (Vitals Treatment #5) -->
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Categoría diagnóstica</th>
+                <th>Glucemia basal (ayunas ≥8 h)</th>
+                <th>HbA1c (método estandarizado)</th>
+                <th>SOG 75 g (a las 2 horas)</th>
+                <th>Glucemia al azar</th>
+              </tr>
+            </thead>
+            <tbody class="tabular">
+              <tr>
+                <td><strong>Normalidad</strong><br><span class="source-tag">ADA 2026</span></td>
+                <td>&lt;100 mg/dL<br><span class="caption">(&lt;5,6 mmol/L)</span></td>
+                <td>&lt;5,7 %<br><span class="caption">(&lt;39 mmol/mol)</span></td>
+                <td>&lt;140 mg/dL<br><span class="caption">(&lt;7,8 mmol/L)</span></td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td><strong>Prediabetes</strong><br><span class="source-tag">ADA 2026 · Cabrera 2015</span></td>
+                <td>100–125 mg/dL<br><span class="caption">(OMS clásico: 110–125)</span></td>
+                <td>5,7–6,4 %<br><span class="caption">(39–47 mmol/mol)</span></td>
+                <td>140–199 mg/dL<br><span class="caption">(7,8–11,0 mmol/L)</span></td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td><strong>Diabetes Mellitus</strong><br><span class="source-tag">ADA 2026 · GPC SNS 2026 · AACE 2022</span></td>
+                <td><strong>≥126 mg/dL</strong><br><span class="caption">(≥7,0 mmol/L)</span></td>
+                <td><strong>≥6,5 %</strong><br><span class="caption">(≥48 mmol/mol)</span></td>
+                <td><strong>≥200 mg/dL</strong><br><span class="caption">(≥11,1 mmol/L)</span></td>
+                <td><strong>≥200 mg/dL</strong><br><span class="caption">Solo con síntomas típicos</span></td>
+              </tr>
+              <tr>
+                <td><strong>Diabetes Gestacional (DMG)</strong><br><span class="source-tag">AACE 2022 (SOG 75 g · 24–28 sem)</span></td>
+                <td>&gt;92 mg/dL<br><span class="caption">(Metas: ≤95 mg/dL preprandial)</span></td>
+                <td>No diagnóstica en DMG</td>
+                <td>1 h: ≥180 mg/dL<br>2 h: ≥153 mg/dL</td>
+                <td>Si criterios DM en 1.er trim. (&lt;15 sem): DM previa</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Explorador visual con banda de rango de referencia (Vitals #5) -->
+        <div class="panel">
+          <h3 class="subhead">Explorador visual de umbrales diagnósticos (bandas de referencia)</h3>
+          <p class="caption" style="margin-bottom:var(--space-md);">Selecciona un parámetro y ajusta el valor medido para visualizar su ubicación respecto a las bandas de normalidad, prediabetes y diabetes.</p>
+
+          <div class="form-grid" style="margin-bottom:var(--space-md);">
+            <div class="field-group">
+              <label class="field-label" for="meter-metric">Parámetro analítico</label>
+              <select class="select-control" id="meter-metric" onchange="changeMeterMetric()">
+                <option value="fpg" selected>Glucemia plasmática basal (mg/dL)</option>
+                <option value="hba1c">Hemoglobina glicada — HbA1c (%)</option>
+                <option value="ogtt">SOG 75 g a las 2 horas (mg/dL)</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="meter-slider">Deslizador de resultado</label>
+              <input type="range" id="meter-slider" min="60" max="260" step="1" value="112" oninput="syncMeterFromSlider(this.value)">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="meter-number">Valor exacto</label>
+              <input class="input-control tabular" type="number" id="meter-number" min="60" max="260" step="1" value="112" oninput="syncMeterFromNumber(this.value)">
+            </div>
+          </div>
+
+          <svg class="svg-responsive" id="meter-svg" viewBox="0 0 640 120" role="img" aria-label="Medidor de rango de referencia diagnóstico">
+            <!-- Normal green band -->
+            <rect id="band-normal" x="30" y="34" width="210" height="36" fill="var(--tertiary)" fill-opacity="0.14" rx="4" />
+            <!-- Prediabetes amber band -->
+            <rect id="band-predm" x="240" y="34" width="140" height="36" fill="var(--warning)" fill-opacity="0.16" />
+            <!-- Diabetes red band -->
+            <rect id="band-dm" x="380" y="34" width="230" height="36" fill="var(--error)" fill-opacity="0.12" rx="4" />
+            <!-- Baseline -->
+            <line x1="30" y1="70" x2="610" y2="70" stroke="var(--outline)" stroke-width="1.5" />
+            <!-- Threshold lines -->
+            <line id="thresh-1" x1="240" y1="26" x2="240" y2="78" stroke="var(--outline)" stroke-width="1.5" stroke-dasharray="4 3" />
+            <line id="thresh-2" x1="380" y1="26" x2="380" y2="78" stroke="var(--error)" stroke-width="1.5" stroke-dasharray="4 3" />
+            <!-- Labels -->
+            <text id="lbl-normal" x="135" y="22" font-family="var(--font-label)" font-size="11.5" font-weight="700" fill="var(--secondary)" text-anchor="middle">Normal</text>
+            <text id="lbl-predm" x="310" y="22" font-family="var(--font-label)" font-size="11.5" font-weight="700" fill="var(--warning-text)" text-anchor="middle">Prediabetes</text>
+            <text id="lbl-dm" x="495" y="22" font-family="var(--font-label)" font-size="11.5" font-weight="700" fill="var(--error)" text-anchor="middle">Diabetes</text>
+            <text id="tick-min" x="30" y="96" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)" text-anchor="middle">60</text>
+            <text id="tick-1" x="240" y="96" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--on-surface)" text-anchor="middle">100</text>
+            <text id="tick-2" x="380" y="96" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--error)" text-anchor="middle">126</text>
+            <text id="tick-max" x="610" y="96" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)" text-anchor="middle">260</text>
+            <!-- Marker needle -->
+            <line id="meter-needle" x1="310" y1="30" x2="310" y2="74" stroke="var(--on-surface)" stroke-width="3" />
+            <circle id="meter-dot" cx="310" cy="52" r="7" fill="var(--primary)" stroke="var(--background)" stroke-width="2" />
+          </svg>
+
+          <div id="meter-reading-box" class="status-card" data-status="warn" style="margin-top:var(--space-md);" aria-live="polite">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- 3.3 Confirmación y diagnóstico diferencial -->
+        <details class="clinical-details">
+          <summary>Reglas de confirmación diagnóstica y sospecha de DM1 o diabetes monogénica (GPC SNS 2026 · ADA 2026)</summary>
+          <div class="adaptive-two-col card-wrapper" style="padding-bottom:var(--space-sm);">
+            <div>
+              <h4 class="subhead" style="font-size:1.05rem;">Confirmación en ausencia de síntomas</h4>
+              <p class="prose" style="margin-bottom:var(--space-xs);">
+                Si no existe hiperglucemia inequívoca con síntomas clásicos, el diagnóstico exige <strong>dos resultados alterados</strong>: bien dos pruebas diferentes en la misma muestra (p. ej., GPA ≥126 mg/dL y HbA1c ≥6,5 %), bien la misma prueba alterada en dos muestras separadas en el tiempo (GPC SNS 2026; ADA 2026). Si dos pruebas distintas son discordantes, se repetirá aquella cuyo resultado haya superado el umbral diagnóstico.
+              </p>
+            </div>
+            <div>
+              <h4 class="subhead" style="font-size:1.05rem;">Cuándo ampliar estudio etiológico en AP</h4>
+              <p class="prose" style="margin-bottom:var(--space-xs);">
+                Solicitar <strong>autoanticuerpos pancreáticos (GADA, IA2A, IAA) y péptido C</strong> ante debut rápido, pérdida de peso, cetosis o adulto joven/normopeso para descartar DM1 o LADA. Derivar para <strong>estudio genético de diabetes monogénica (MODY)</strong> si debut &lt;6 meses de vida o ≥2 rasgos clínicos: historia familiar en ≥3 generaciones, HbA1c ≤7 %, péptido C &gt;0,1 ng/mL y anticuerpos negativos (sensibilidad 1,00; especificidad 0,91 en cohorte citada por GPC SNS 2026).
+              </p>
+            </div>
+          </div>
+        </details>
+
+        <!-- ALGORITMO INTERACTIVO 2: Sospecha de diabetes -> Confirmación diagnóstica -->
+        <div class="wash-band" id="algoritmo-diagnostico">
+          <div>
+            <p class="kicker" style="margin-bottom:2px;">Herramienta de decisión clínica · Algoritmo 2</p>
+            <h3 class="section-title" style="font-size:var(--headline-size); margin-bottom:2px;">Sospecha de diabetes → Confirmación diagnóstica</h3>
+            <p class="caption">Simula los hallazgos clínicos y analíticos de tu paciente para obtener la conducta confirmatoria exacta (GPC SNS 2026 · ADA 2026).</p>
+          </div>
+
+          <div class="panel">
+            <div class="form-grid" style="margin-bottom:var(--space-lg);">
+              <div class="field-group">
+                <label class="field-label" for="dx-symptoms">1. Clínica de hiperglucemia</label>
+                <select class="select-control" id="dx-symptoms" onchange="evaluateDiagnosis()">
+                  <option value="no" selected>Asintomático o síntomas inespecíficos</option>
+                  <option value="yes">Síntomas clásicos (poliuria, polidipsia, pérdida de peso)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="dx-hba1c-valid">2. Validez de HbA1c</label>
+                <select class="select-control" id="dx-hba1c-valid" onchange="evaluateDiagnosis()">
+                  <option value="valid" selected>Sin alteraciones conocidas de Hb</option>
+                  <option value="invalid">Hemoglobinopatía, VIH, anemia o embarazo (HbA1c no fiable)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="dx-test1">3. Resultado prueba inicial</label>
+                <select class="select-control" id="dx-test1" onchange="evaluateDiagnosis()">
+                  <option value="random200">Glucemia al azar ≥200 mg/dL</option>
+                  <option value="dm" selected>GPA ≥126 mg/dL, HbA1c ≥6,5 % o SOG 2h ≥200 mg/dL</option>
+                  <option value="predm">Rango de prediabetes (GBA 100–125 / HbA1c 5,7–6,4 % / TAG 140–199)</option>
+                  <option value="normal">Todos los valores en rango normal</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="dx-test2">4. Segunda determinación / prueba</label>
+                <select class="select-control" id="dx-test2" onchange="evaluateDiagnosis()">
+                  <option value="pending" selected>Pendiente de segunda prueba</option>
+                  <option value="concordant">Segunda prueba en rango de diabetes (misma o nueva muestra)</option>
+                  <option value="discordant">Segunda prueba por debajo del umbral diagnóstico</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="split-grid">
+              <div id="dx-output" class="status-card" data-status="info" aria-live="polite">
+                <!-- Populated by JS -->
+              </div>
+
+              <div class="viz-box" style="padding:var(--space-md);">
+                <p class="kpi-label" style="margin-bottom:var(--space-sm);">Esquema de confirmación diagnóstica</p>
+                <svg class="svg-responsive" id="dx-flow-svg" viewBox="0 0 430 270" role="img" aria-label="Algoritmo visual de confirmación diagnóstica de diabetes">
+                  <!-- Lines -->
+                  <line x1="215" y1="42" x2="215" y2="62" stroke="var(--outline)" stroke-width="1.5" />
+                  <line x1="215" y1="62" x2="105" y2="84" stroke="var(--outline)" stroke-width="1.5" />
+                  <line x1="215" y1="62" x2="325" y2="84" stroke="var(--outline)" stroke-width="1.5" />
+                  <line x1="325" y1="128" x2="325" y2="152" stroke="var(--outline)" stroke-width="1.5" />
+                  <line x1="325" y1="152" x2="215" y2="176" stroke="var(--outline)" stroke-width="1.5" />
+                  <line x1="325" y1="152" x2="355" y2="176" stroke="var(--outline)" stroke-width="1.5" />
+
+                  <!-- Step 1 -->
+                  <rect id="dnode-start" x="85" y="10" width="260" height="32" rx="6" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="1.5" />
+                  <text x="215" y="30" font-family="var(--font-label)" font-size="11.5" font-weight="700" fill="var(--on-primary-container)" text-anchor="middle">Sospecha clínica o cribado alterado</text>
+
+                  <!-- Branch A: Urgent direct -->
+                  <rect id="dnode-direct" x="12" y="84" width="186" height="44" rx="6" fill="var(--background)" stroke="var(--outline-variant)" stroke-width="1.5" />
+                  <text x="105" y="103" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--on-surface)" text-anchor="middle">Síntomas + azar ≥200 mg/dL</text>
+                  <text x="105" y="118" font-family="var(--font-label)" font-size="10.5" fill="var(--on-surface-variant)" text-anchor="middle">Confirmación directa (sin 2.ª)</text>
+
+                  <!-- Branch B: Two-test confirmation -->
+                  <rect id="dnode-first" x="225" y="84" width="194" height="44" rx="6" fill="var(--background)" stroke="var(--outline-variant)" stroke-width="1.5" />
+                  <text x="322" y="103" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--on-surface)" text-anchor="middle">Asintomático: 1.ª prueba alterada</text>
+                  <text x="322" y="118" font-family="var(--font-label)" font-size="10.5" fill="var(--on-surface-variant)" text-anchor="middle">GPA / SOG (o HbA1c si válida)</text>
+
+                  <!-- Result Confirm -->
+                  <rect id="dnode-confirm" x="115" y="176" width="175" height="62" rx="6" fill="var(--background)" stroke="var(--outline-variant)" stroke-width="1.5" />
+                  <text x="202" y="198" font-family="var(--font-label)" font-size="11.5" font-weight="700" fill="var(--on-surface)" text-anchor="middle">Diagnóstico confirmado</text>
+                  <text x="202" y="214" font-family="var(--font-label)" font-size="10.5" fill="var(--on-surface-variant)" text-anchor="middle">2 resultados alterados</text>
+                  <text x="202" y="229" font-family="var(--font-label)" font-size="10.5" fill="var(--on-surface-variant)" text-anchor="middle">Pasar a Valoración Inicial</text>
+
+                  <!-- Result Repeat / Prediabetes -->
+                  <rect id="dnode-repeat" x="302" y="176" width="118" height="62" rx="6" fill="var(--background)" stroke="var(--outline-variant)" stroke-width="1.5" />
+                  <text x="361" y="198" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--on-surface)" text-anchor="middle">Repetir / Vigilar</text>
+                  <text x="361" y="214" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)" text-anchor="middle">Repetir prueba alterada</text>
+                  <text x="361" y="229" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)" text-anchor="middle">o seguir prediabetes</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 4: VALORACIÓN INICIAL Y CONTINUIDAD -->
+      <section id="valoracion" class="guide-section reveal">
+        <div>
+          <p class="kicker">Sección 4 · Valoración Inicial y Continuidad Asistencial</p>
+          <h2 class="section-title">De la primera visita al seguimiento integral: cribado ampliado desde el diagnóstico</h2>
+          <p class="prose">
+            El Consenso ADA/EASD 2026 y la Sección 4 de los Estándares ADA 2026 establecen que la evaluación sistemática tras diagnosticar una diabetes debe iniciarse <strong>desde el primer día</strong> y superar el enfoque exclusivamente microvascular, integrando riesgo cardiorrenal, hígado metabólico, salud ósea, vacunación, cribado oncológico, salud sexual y esfera psicosocial.
+          </p>
+        </div>
+
+        <!-- Checklist interactivo de primera visita -->
+        <div class="wash-band">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+            <div>
+              <h3 class="subhead" style="margin-bottom:2px;">Lista de verificación: Primera visita tras el diagnóstico en AP</h3>
+              <p class="caption">Marca los ítems completados en consulta para verificar una valoración inicial integral (ADA 2026 · ADA/EASD 2026 · GPC SNS 2026 · NICE 2026).</p>
+            </div>
+            <div class="btn-row">
+              <span id="chk-count" class="chip" data-status="info">0 / 10 completados</span>
+              <button type="button" class="btn-secondary" onclick="resetChecklist()">Reiniciar lista</button>
+            </div>
+          </div>
+
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="chk-progress"></div>
+          </div>
+
+          <div class="checkbox-grid" id="initial-checklist">
+            <label class="check-item"><input type="checkbox" onchange="updateChecklist()"><span class="check-item-text"><strong>1. Estado glucémico y clasificación:</strong> revisar glucemia previa/actual, descartar cetosis (3-hidroxibutirato capilar si sospecha DM1) y CAD euglucémica (ADA 2026).</span></label>
+            <label class="check-item"><input type="checkbox" onchange="updateChecklist()"><span class="check-item-text"><strong>2. Función renal (FG + CAC/UACR):</strong> estadificación inicial de ERC diabética para decidir IECA/ARA-II, iSGLT2 o finerenona (AACE · ADA 2026).</span></label>
+            <label class="check-item"><input type="checkbox" onchange="updateChecklist()"><span class="check-item-text"><strong>3. Riesgo cardiovascular y fragilidad:</strong> medir TA, perfil lipídico completo y valorar fragilidad antes de elegir fármacos (NICE 2026).</span></label>
+            <label class="check-item"><input type="checkbox" onchange="updateChecklist()"><span class="check-item-text"><strong>4. Hígado metabólico (MASLD) y salud ósea:</strong> novedades prioritarias en la evaluación inicial integral (ADA 2026 Sec. 4 · Endotext).</span></label>
+            <label class="check-item"><input type="checkbox" onchange="updateChecklist()"><span class="check-item-text"><strong>5. Vacunaciones actualizadas:</strong> incluir adolescentes y adultos (gripe estacional, COVID-19 — gravedad triplicada en DM — y calendario vigente; ADA 2026 Rec. 4.5 · AACE).</span></label>
+            <label class="check-item"><input type="checkbox" onchange="updateChecklist()"><span class="check-item-text"><strong>6. Cribado ampliado ADA/EASD 2026:</strong> hábitos de salud oral, cribado de abuso de sustancias y prevención de cánceres (colon, mama, endometrio).</span></label>
+            <label class="check-item"><input type="checkbox" onchange="updateChecklist()"><span class="check-item-text"><strong>7. Salud sexual y reproductiva:</strong> disfunción eréctil / baja testosterona en varones (ADA 2026) y anticoncepción o control preconcepcional en mujeres (meta SNS ≥90 %).</span></label>
+            <label class="check-item"><input type="checkbox" onchange="updateChecklist()"><span class="check-item-text"><strong>8. Autoinmunidad asociada (si DM1):</strong> cribado de enfermedad tiroidea autoinmune, enfermedad celíaca y gastritis atrófica autoinmune (GPC SNS 2026).</span></label>
+            <label class="check-item"><input type="checkbox" onchange="updateChecklist()"><span class="check-item-text"><strong>9. Red de apoyo y distrés emocional:</strong> identificar cuidadores, recursos comunitarios y cribado psicosocial desde el inicio (ADA 2026 Rec. 4.3 · GPC SNS 2026).</span></label>
+            <label class="check-item"><input type="checkbox" onchange="updateChecklist()"><span class="check-item-text"><strong>10. Educación terapéutica y días de enfermedad:</strong> programa estructurado desde el debut (meta SNS 100 %) con reglas ante enfermedad intercurrente (NICE 2026 · SNS 2026).</span></label>
+          </div>
+        </div>
+
+        <!-- Continuidad hacia el tratamiento integral, monitorización y seguimiento -->
+        <div class="card-grid">
+          <article class="status-card" data-status="ok">
+            <span class="kpi-label">Objetivos e inicio terapéutico · NICE 2026 &amp; AACE</span>
+            <h3 class="subhead" style="margin-top:var(--space-xs);">Metas de HbA1c y protección cardiorrenal precoz</h3>
+            <p class="prose" style="margin-bottom:var(--space-sm);">
+              La <strong>GuíaExpress NICE 2026</strong> fija el objetivo de HbA1c en <strong>48 mmol/mol (6,5 %)</strong> si no hay fármacos hipoglucemiantes, y <strong>53 mmol/mol (7,0 %)</strong> cuando se usan fármacos con riesgo de hipoglucemia, intensificando si alcanza <strong>≥58 mmol/mol (7,5 %)</strong>. Propone <strong>metformina de liberación modificada + iSGLT2</strong> como inicio estándar en DM2 tras evaluar riesgo CV y fragilidad, velando por la equidad en la prescripción de iSGLT2 (considerar semaglutida sc precoz si ECV aterosclerótica).
+            </p>
+            <p class="caption">
+              En ERC diabética (casi el 50 % de la insuficiencia renal en adultos), los iSGLT2 con beneficio probado reducen un ~38 % los eventos renales compuestos (umbral cardiorrenal FG ≥20 mL/min/1,73 m² para empagliflozina y ≥25 para dapagliflozina), complementables con IECA/ARA-II y finerenona (FG ≥25 y CAC ≥30 mg/g), además de estatina máxima tolerada y ezetimiba/bempedoico/iPCSK9 según objetivo LDL-C (Consenso AACE; ADA 2026).
+            </p>
+          </article>
+
+          <article class="status-card" data-status="info">
+            <span class="kpi-label">Monitorización, tecnología y seguimiento · ADA 2026 &amp; SNS 2026</span>
+            <h3 class="subhead" style="margin-top:var(--space-xs);">MCG, sistemas AID y prevención de descompensaciones</h3>
+            <p class="prose" style="margin-bottom:var(--space-sm);">
+              Controlar la HbA1c cada <strong>3–6 meses hasta estabilidad</strong> y cada <strong>6 meses</strong> una vez estable (NICE 2026). Indicar monitorización continua de glucosa (MCG o isCGM) en DM1 y en pacientes con DM2 insulinizados con hipoglucemias graves/recurrentes, hipoglucemia inadvertida, discapacidad o &gt;8 punciones capilares/día, confirmando con glucemia capilar si la clínica discrepa del sensor (ADA 2026; NICE 2026).
+            </p>
+            <p class="caption">
+              Los sistemas automatizados de insulina (<strong>AID</strong>) son la opción preferida en DM1 (evidencia A; indicador SNS &gt;80 % de indicación) y recomendables en DM2 seleccionada (ADA 2026). En enfermedad intercurrente ambulatoria en DM1, combinar acceso telefónico directo, educación estructurada (evita ~100 ingresos por CAD/1.000 pacientes en 5 años) y medición sanguínea de <strong>β-hidroxibutirato</strong> frente a cetonuria (GPC SNS 2026), vigilando el fallo autonómico por hipoglucemias repetidas (Harrison 22.ª ed.).
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- FUENTES Y EVIDENCIA -->
+      <section id="fuentes" class="guide-section">
+        <div>
+          <p class="kicker">Trazabilidad documental</p>
+          <h2 class="section-title">Fuentes del cuaderno empleadas y nivel de actualización</h2>
+          <p class="prose">
+            Toda cifra, umbral y recomendación de esta guía procede exclusivamente de las fuentes incluidas en el cuaderno clínico, priorizando los documentos publicados o actualizados en 2025–2026 y su aplicabilidad al Sistema Nacional de Salud español.
+          </p>
+        </div>
+
+        <ul class="sources-list">
+          <li><strong>ADA Professional Practice Committee (2026):</strong> <em>Standards of Care in Diabetes—2026</em> (Diabetes Care 2026;49 Suppl 1:S27–S49) y síntesis en español <em>Estándares de Diabetes ADA 2026</em> — clasificación, Tabla 2.5 de cribado, limitaciones de HbA1c, seguimiento anual de prediabetes, tecnología AID, comorbilidades óseas/hepáticas, vacunaciones, nefropatía y carga económica.</li>
+          <li><strong>ADA &amp; EASD (2026):</strong> <em>Management of type 2 diabetes, 2026: A consensus report</em> — cribado sistemático ampliado desde el diagnóstico (salud oral, ósea, sexual, abuso de sustancias y cribado oncológico) y referencia a fenotipo en individuos delgados con desnutrición (Wadivkar et al., 2025).</li>
+          <li><strong>Ministerio de Sanidad &amp; Servicio de Evaluación del Servicio Canario de la Salud — SESCS (2026):</strong> <em>Guía de Práctica Clínica sobre Diabetes Mellitus Tipo 1 en el SNS</em> — epidemiología española (13,8 % DM; 0,2–0,3 % DM1), criterios OMS, estadios DM1 (ADA/ISPAD), autoanticuerpos, estudio genético monogénico, cribado autoinmune, indicadores SNS, manejo de enfermedad intercurrente y sobrecoste asistencial.</li>
+          <li><strong>NICE (2026):</strong> <em>GuíaExpress NICE 2026 Diabetes tipo 2: Parte 1 — Evaluación, educación, dieta y monitorización</em> — inicio con metformina de liberación modificada + iSGLT2, evaluación de fragilidad y riesgo CV, metas de HbA1c (48 / 53 / ≥58 mmol/mol), MCG intermitente y equidad de acceso.</li>
+          <li><strong>AACE (2022–2026):</strong> <em>Developing a Diabetes Mellitus Comprehensive Care Plan—2022 Update</em> y <em>AACE Consensus Statement</em> — criterios diagnósticos y gestacionales (DMG), atención pediátrica y transición, vacunación, manejo lipídico e iSGLT2/finerenona en ERC diabética.</li>
+          <li><strong>Cabrera, M. (2015) &amp; Endotext (NCBI) &amp; Harrison's Principles of Internal Medicine (22.ª ed.):</strong> <em>Síndrome metabólico</em> (evolución fisiopatológica de la DM2, definiciones NCEP-ATP III/IDF/armónica y prevención), complicación hepática metabólica (NAFLD/MASLD) e hipoglucemia con fallo autonómico asociado.</li>
+        </ul>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    // Data for Section 1.2: Diabetes subtypes
+    const diabetesSubtypes = {
+      dm2: {
+        title: `Diabetes mellitus tipo 2 (DM2)`,
+        badge: `85–90 % de los casos`,
+        badgeStatus: `info`,
+        body: `Debida a una pérdida progresiva no autoinmune de secreción adecuada de insulina por la célula β, habitualmente sobre un trasfondo de resistencia a la insulina y síndrome metabólico. Suele debutar en mayores de 40 años, aunque su aparición en adultos jóvenes y adolescentes crece por el aumento de obesidad y sobrepeso.`,
+        apKey: `Puede permanecer asintomática durante años (30–50 % de infradiagnóstico histórico). La búsqueda activa mediante cribado oportunista y el inicio precoz de protección cardiorrenal (metformina de liberación modificada + iSGLT2 según NICE 2026) determinan el pronóstico.`
+      },
+      dm1: {
+        title: `Diabetes mellitus tipo 1 (DM1) y LADA`,
+        badge: `10–15 % de casos en España`,
+        badgeStatus: `warn`,
+        body: `Resulta de la destrucción autoinmune de las células β pancreáticas (>95 % de casos; minoría idiopática), conduciendo a deficiencia absoluta de insulina y necesidad vital de insulinoterapia. Incluye la diabetes autoinmune latente del adulto (LADA).`,
+        apKey: `En niños cursa con inicio rápido (poliuria, polidipsia, pérdida de peso al perderse el 90–95 % de células β); en adultos puede ser más variable. Ante sospecha, confirmar mediante autoanticuerpos (GADA, IA2A, IAA) y péptido C, y cribar tiroiditis autoinmune, celiaquía y gastritis atrófica (GPC SNS 2026).`
+      },
+      dmg: {
+        title: `Diabetes mellitus gestacional (DMG)`,
+        badge: `Cribado 24–28 semanas`,
+        badgeStatus: `info`,
+        body: `Hiperglucemia diagnosticada en el segundo o tercer trimestre del embarazo que no correspondía a diabetes manifiesta previa a la gestación ni a otros tipos de diabetes (p. ej., DM1 en el embarazo).`,
+        apKey: `En mujeres con factores de riesgo debe realizarse cribado de DM2 ya en la planificación o primer trimestre (<15 semanas) con criterios estándar; si es normal, repetir cribado de DMG a las 24–28 semanas (SOG 75 g: >92 / ≥180 / ≥153 mg/dL). Metas: preprandial ≤95 mg/dL y 1 h ≤140 o 2 h ≤120 mg/dL (ADA 2026; AACE 2022).`
+      },
+      otros: {
+        title: `Diabetes pancreática, monogénica y otros tipos específicos`,
+        badge: `Diagnóstico diferencial clave`,
+        badgeStatus: `alert`,
+        body: `Incluye síndromes de diabetes monogénica (MODY, diabetes neonatal), enfermedades del páncreas exocrino como la diabetes relacionada con fibrosis quística (DRFQ), diabetes inducida por fármacos/químicos y causas endocrinológicas. Asimismo, la OMS reconoce "tipos híbridos" y un consenso internacional de 2025 describió una forma distinta en individuos delgados con antecedentes de desnutrición.`,
+        apKey: `Solicitar estudio genético si debut en los primeros 6 meses de vida o ≥2 criterios clínicos (AF en ≥3 generaciones, HbA1c ≤7 %, péptido C >0,1 ng/mL, anticuerpos negativos; GPC SNS 2026). En fibrosis quística ≥10 años, SOG anual (ADA 2026).`
+      }
+    };
+
+    function selectDiabetesType(key) {
+      const data = diabetesSubtypes[key];
+      if (!data) return;
+
+      const tabs = [`dm2`, `dm1`, `dmg`, `otros`];
+      tabs.forEach(function (t) {
+        const btn = document.getElementById(`tab-` + t);
+        if (btn) btn.setAttribute(`aria-selected`, t === key ? `true` : `false`);
+      });
+
+      const box = document.getElementById(`subtype-detail`);
+      if (!box) return;
+      box.innerHTML =
+        `<div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-sm); margin-bottom:var(--space-sm);">` +
+        `<h4 class="subhead" style="margin:0;">` + data.title + `</h4>` +
+        `<span class="chip" data-status="` + data.badgeStatus + `">` + data.badge + `</span>` +
+        `</div>` +
+        `<p class="prose">` + data.body + `</p>` +
+        `<div class="callout"><p class="callout-title">Clave operativa en Atención Primaria</p><p>` + data.apKey + `</p></div>`;
+    }
+
+    // Data for Section 1.4: Natural History
+    const naturalHistories = {
+      dm2: [
+        {
+          kicker: `Fase 1`,
+          title: `Resistencia a la insulina`,
+          summary: `Desajuste metabólico inicial (Cabrera 2015)`,
+          detail: `Sobre un sustrato genético ancestral ahorrador (adaptación a periodos de ayuno), el sedentarismo, la obesidad visceral y la hiperalimentación desencadenan resistencia a la insulina en músculo esquelético e hígado e inflamación subclínica.`
+        },
+        {
+          kicker: `Fase 2`,
+          title: `Hiperinsulinemia compensadora`,
+          summary: `Normoglucemia aparente con estrés β`,
+          detail: `La célula β pancreática aumenta la secreción de insulina para sostener glucemias normales. Aparecen rasgos del síndrome metabólico (HTA, hipertrigliceridemia, c-HDL bajo y disfunción endotelial precoz) mucho antes del diagnóstico.`
+        },
+        {
+          kicker: `Fase 3`,
+          title: `Insuficiencia β y Prediabetes`,
+          summary: `GAA (100–125) / TAG (140–199) / HbA1c 5,7–6,4 %`,
+          detail: `El agotamiento progresivo de la célula β impide compensar la resistencia insulínica. El riesgo de progresión a DM2 es alto pero modificable con cambios intensivos de estilo de vida y seguimiento al menos anual (ADA 2026 Rec. 3.1).`
+        },
+        {
+          kicker: `Fase 4`,
+          title: `DM2 clínica y daño orgánico`,
+          summary: `Disfunción endotelial y complicaciones`,
+          detail: `Se superan los umbrales diagnósticos (GPA ≥126, HbA1c ≥6,5 %, SOG ≥200). Desde el diagnóstico deben cribarse complicaciones micro/macrovasculares, MASLD/NAFLD, salud ósea y comorbilidades no tradicionales (ADA/EASD 2026).`
+        }
+      ],
+      dm1: [
+        {
+          kicker: `Estadio 1`,
+          title: `Autoinmunidad preclínica`,
+          summary: `≥2 autoanticuerpos + normoglucemia`,
+          detail: `Individuo asintomático con seroconversión frente a células β (GADA, IA2A, IAA). El riesgo de progresión aumenta con el número y título de autoanticuerpos y menor edad de seroconversión (GPC SNS 2026).`
+        },
+        {
+          kicker: `Estadio 2 (2a y 2b)`,
+          title: `Disglucemia presintomática`,
+          summary: `Autoanticuerpos + intolerancia glucémica`,
+          detail: `Subdividido por ISPAD en Estadio 2a (glucemia ligeramente elevada) y 2b (próxima a umbrales de estadio 3). ADA 2026 recomienda monitorización cada 6 meses con HbA1c, SOG o MCG según riesgo individual.`
+        },
+        {
+          kicker: `Estadio 3a`,
+          title: `Diabetes asintomática`,
+          summary: `Cumple criterios sin clínica clásica`,
+          detail: `Se alcanzan los umbrales diagnósticos bioquímicos (GPA ≥126 mg/dL, HbA1c ≥6,5 % o SOG ≥200 mg/dL) antes de desarrollarse el síndrome poliúrico-polidípsico agudo.`
+        },
+        {
+          kicker: `Estadio 3b`,
+          title: `Debut clínico clásico`,
+          summary: `Pérdida de 90–95 % de células β`,
+          detail: `Inicio clínico franco (poliuria, polidipsia, pérdida rápida de peso, riesgo de cetoacidosis) que requiere instauración inmediata de insulina exógena y educación terapéutica estructurada desde el debut (GPC SNS 2026).`
+        }
+      ]
+    };
+
+    let currentNatMode = `dm2`;
+    let currentNatIndex = 0;
+
+    function selectNaturalHistory(mode) {
+      currentNatMode = mode;
+      currentNatIndex = 0;
+      const btn2 = document.getElementById(`nat-btn-dm2`);
+      const btn1 = document.getElementById(`nat-btn-dm1`);
+      if (btn2) btn2.setAttribute(`aria-pressed`, mode === `dm2` ? `true` : `false`);
+      if (btn1) btn1.setAttribute(`aria-pressed`, mode === `dm1` ? `true` : `false`);
+      renderNaturalHistory();
+    }
+
+    function selectNaturalStage(idx) {
+      currentNatIndex = idx;
+      renderNaturalHistory();
+    }
+
+    function renderNaturalHistory() {
+      const stages = naturalHistories[currentNatMode];
+      const container = document.getElementById(`natural-history-stages`);
+      const detail = document.getElementById(`natural-history-detail`);
+      if (!stages || !container || !detail) return;
+
+      container.innerHTML = stages.map(function (st, idx) {
+        const pressed = idx === currentNatIndex ? `true` : `false`;
+        return `<button type="button" class="stage-btn" aria-pressed="` + pressed + `" onclick="selectNaturalStage(` + idx + `)">` +
+          `<span class="stage-btn-kicker">` + st.kicker + `</span>` +
+          `<span class="stage-btn-title">` + st.title + `</span>` +
+          `<span class="caption">` + st.summary + `</span>` +
+          `</button>`;
+      }).join(``);
+
+      const active = stages[currentNatIndex];
+      detail.innerHTML =
+        `<p class="callout-title">` + active.kicker + `: ` + active.title + `</p>` +
+        `<p>` + active.detail + `</p>`;
+    }
+
+    // Section 2.4: Interactive Screening Algorithm
+    function applyScreenPreset(preset) {
+      const age = document.getElementById(`scr-age`);
+      const bmi = document.getElementById(`scr-bmi`);
+      const ctx = document.getElementById(`scr-context`);
+      const rfFamily = document.getElementById(`rf-family`);
+      const rfHta = document.getElementById(`rf-hta`);
+      const rfLipids = document.getElementById(`rf-lipids`);
+      const rfSop = document.getElementById(`rf-sop`);
+      const rfSed = document.getElementById(`rf-sedentary`);
+      const rfPredm = document.getElementById(`rf-predm`);
+      if (!age || !bmi || !ctx) return;
+
+      [rfFamily, rfHta, rfLipids, rfSop, rfSed, rfPredm].forEach(function (el) {
+        if (el) el.checked = false;
+      });
+
+      if (preset === `hta`) {
+        age.value = 52;
+        bmi.value = `overweight`;
+        ctx.value = `none`;
+        if (rfHta) rfHta.checked = true;
+      } else if (preset === `sop`) {
+        age.value = 31;
+        bmi.value = `overweight`;
+        ctx.value = `none`;
+        if (rfSop) rfSop.checked = true;
+      } else if (preset === `gestante`) {
+        age.value = 33;
+        bmi.value = `normal`;
+        ctx.value = `gest24`;
+      } else if (preset === `sano`) {
+        age.value = 28;
+        bmi.value = `normal`;
+        ctx.value = `none`;
+      }
+      evaluateScreening();
+    }
+
+    function setSvgNodeState(id, state) {
+      const rect = document.getElementById(id);
+      if (!rect) return;
+      if (state === `active-ok`) {
+        rect.setAttribute(`fill`, `var(--surface-container)`);
+        rect.setAttribute(`stroke`, `var(--tertiary)`);
+        rect.setAttribute(`stroke-width`, `2.5`);
+      } else if (state === `active-info`) {
+        rect.setAttribute(`fill`, `var(--primary-container)`);
+        rect.setAttribute(`stroke`, `var(--primary)`);
+        rect.setAttribute(`stroke-width`, `2.5`);
+      } else if (state === `active-warn`) {
+        rect.setAttribute(`fill`, `var(--surface-container-low)`);
+        rect.setAttribute(`stroke`, `var(--warning)`);
+        rect.setAttribute(`stroke-width`, `2.5`);
+      } else {
+        rect.setAttribute(`fill`, `var(--background)`);
+        rect.setAttribute(`stroke`, `var(--outline-variant)`);
+        rect.setAttribute(`stroke-width`, `1.5`);
+      }
+    }
+
+    function evaluateScreening() {
+      const ageEl = document.getElementById(`scr-age`);
+      const bmiEl = document.getElementById(`scr-bmi`);
+      const ctxEl = document.getElementById(`scr-context`);
+      const out = document.getElementById(`scr-output`);
+      if (!ageEl || !bmiEl || !ctxEl || !out) return;
+
+      const age = Number(ageEl.value) || 0;
+      const bmi = bmiEl.value;
+      const ctx = ctxEl.value;
+
+      const hasFamily = Boolean(document.getElementById(`rf-family`) && document.getElementById(`rf-family`).checked);
+      const hasHta = Boolean(document.getElementById(`rf-hta`) && document.getElementById(`rf-hta`).checked);
+      const hasLipids = Boolean(document.getElementById(`rf-lipids`) && document.getElementById(`rf-lipids`).checked);
+      const hasSop = Boolean(document.getElementById(`rf-sop`) && document.getElementById(`rf-sop`).checked);
+      const hasSed = Boolean(document.getElementById(`rf-sedentary`) && document.getElementById(`rf-sedentary`).checked);
+      const hasPredm = Boolean(document.getElementById(`rf-predm`) && document.getElementById(`rf-predm`).checked);
+
+      const anyRiskFactor = hasFamily || hasHta || hasLipids || hasSop || hasSed;
+      const hasOverweight = bmi === `overweight` || bmi === `severe`;
+
+      // Reset flow diagram nodes
+      setSvgNodeState(`snode-special`, `idle`);
+      setSvgNodeState(`snode-risk`, `idle`);
+      setSvgNodeState(`snode-yes`, `idle`);
+      setSvgNodeState(`snode-no`, `idle`);
+
+      let status = `ok`;
+      let badge = `Cribado indicado`;
+      let title = ``;
+      let detail = ``;
+      let test = ``;
+      let source = ``;
+
+      if (ctx === `cf` && age >= 10) {
+        status = `warn`;
+        badge = `Cribado anual DRFQ`;
+        title = `Cribado anual obligatorio con SOG 75 g`;
+        detail = `En personas con fibrosis quística a partir de los 10 años, se recomienda cribado anual de diabetes relacionada con fibrosis quística.`;
+        test = `Sobrecarga oral de glucosa (75 g). Si no es posible, estrategia de HbA1c en dos pasos.`;
+        source = `ADA 2026 (Rec. 2.24b)`;
+        setSvgNodeState(`snode-special`, `active-warn`);
+        setSvgNodeState(`snode-yes`, `active-ok`);
+      } else if (ctx === `gest24`) {
+        status = `ok`;
+        badge = `Cribado universal DMG`;
+        title = `Realizar cribado de diabetes gestacional (24–28 semanas)`;
+        detail = `Toda mujer embarazada sin diagnóstico previo de diabetes debe someterse a cribado entre las semanas 24 y 28 de gestación.`;
+        test = `SOG 75 g (2 h) — criterios DMG: basal >92, 1 h ≥180 o 2 h ≥153 mg/dL (o estrategia en 2 pasos 1 h/3 h).`;
+        source = `AACE 2022 · ADA 2026`;
+        setSvgNodeState(`snode-special`, `active-info`);
+        setSvgNodeState(`snode-yes`, `active-ok`);
+      } else if (ctx === `preconception` && (hasOverweight || anyRiskFactor || hasPredm)) {
+        status = `ok`;
+        badge = `Cribado gestacional precoz`;
+        title = `Cribado de DM2 oculta antes de las 15 semanas`;
+        detail = `Por presencia de factores de riesgo en planificación gestacional o primer trimestre, descartar DM2 preexistente de inmediato. Si resulta normal, repetir cribado de DMG a las 24–28 semanas.`;
+        test = `Glucemia basal en ayunas y/o SOG 75 g con criterios diagnósticos estándar (evitar basarse solo en HbA1c avanzada la gestación).`;
+        source = `ADA 2026 (Tabla 2.5 y Sec. 15) · AACE 2022`;
+        setSvgNodeState(`snode-special`, `active-info`);
+        setSvgNodeState(`snode-yes`, `active-ok`);
+      } else if (hasPredm) {
+        status = `warn`;
+        badge = `Seguimiento anual`;
+        title = `Cribado y seguimiento al menos anual de prediabetes`;
+        detail = `Toda persona con prediabetes requiere reevaluación al menos anual (adaptable al riesgo individual) y cribado simultáneo de HTA, dislipidemia y ECV.` + (bmi === `severe` && age < 60 ? ` Por IMC ≥35 kg/m² y <60 años, valorar metformina además de estilo de vida.` : ``);
+        test = `Glucemia basal en ayunas, HbA1c o SOG 75 g + perfil lipídico y toma de tensión arterial.`;
+        source = `ADA 2026 (Rec. 3.1) · Cabrera 2015`;
+        setSvgNodeState(`snode-special`, `active-warn`);
+        setSvgNodeState(`snode-yes`, `active-ok`);
+      } else if (hasOverweight && anyRiskFactor) {
+        status = `ok`;
+        badge = `Cribado anual indicado`;
+        title = `Cribado anual de prediabetes y DM2 (alto riesgo)`;
+        detail = `Cumple criterio actualizado de la Tabla 2.5 (sobrepeso u obesidad a cualquier edad + al menos un factor de riesgo metabólico o cardiovascular).`;
+        test = `Glucemia plasmática basal (≥8 h ayuno) y/o HbA1c (priorizar glucosa si alteración de hemoglobina o VIH).`;
+        source = `ADA 2026 (Tabla 2.5 actualizada)`;
+        setSvgNodeState(`snode-risk`, `active-info`);
+        setSvgNodeState(`snode-yes`, `active-ok`);
+      } else if (age >= 35 || anyRiskFactor) {
+        status = `info`;
+        badge = `Cribado recomendado`;
+        title = `Realizar cribado oportunista en consulta`;
+        detail = age >= 45
+          ? `Adulto >45 años (y criterio amplio ≥35 años): indicado cribado basal y reevaluación al menos cada 3 años si los resultados son normales.`
+          : `Presenta factor(es) de riesgo cardiometabólico o edad ≥35 años: realizar determinación basal y vigilar evolución cada 1–3 años.`;
+        test = `Glucemia plasmática basal y/o HbA1c; valorar perfil lipídico y TA si hay criterios de síndrome metabólico.`;
+        source = `ADA 2026 · Endocrine Society / Cabrera 2015`;
+        setSvgNodeState(`snode-risk`, `active-info`);
+        setSvgNodeState(`snode-yes`, `active-ok`);
+      } else {
+        status = `info`;
+        badge = `No prioritario ahora`;
+        title = `Sin indicación de cribado inmediato`;
+        detail = `Paciente joven (<35 años) en normopeso y sin factores de riesgo metabólicos, familiares ni gestacionales declarados. Promover hábitos saludables y reevaluar si aparecen factores de riesgo o al alcanzar la edad de cribado (≥35–45 años).`;
+        test = `No precisa analítica de cribado en este momento salvo sospecha clínica de DM1 (síntomas cardinales).`;
+        source = `ADA 2026 · Cabrera 2015`;
+        setSvgNodeState(`snode-risk`, `active-warn`);
+        setSvgNodeState(`snode-no`, `active-info`);
+      }
+
+      out.setAttribute(`data-status`, status);
+      out.innerHTML =
+        `<div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm); flex-wrap:wrap;">` +
+        `<span class="kpi-label">Dictamen del algoritmo</span>` +
+        `<span class="chip" data-status="` + status + `">` + badge + `</span>` +
+        `</div>` +
+        `<h4 class="subhead" style="margin:var(--space-xs) 0;">` + title + `</h4>` +
+        `<p class="prose" style="margin-bottom:var(--space-sm);">` + detail + `</p>` +
+        `<p class="caption" style="color:var(--on-surface);"><strong>Prueba recomendada:</strong> ` + test + `</p>` +
+        `<span class="source-tag">Fuente: ` + source + `</span>`;
+    }
+
+    // Section 3.2: Interactive Reference Range Meter
+    const meterConfigs = {
+      fpg: {
+        min: 60, max: 220, step: 1, defaultVal: 112, unit: `mg/dL`,
+        t1: 100, t2: 126,
+        normalLabel: `Normal (<100)`,
+        predmLabel: `GBA (100–125)`,
+        dmLabel: `Diabetes (≥126)`,
+        omsNote: `Nota OMS: el umbral clásico europeo/OMS de glucemia basal alterada parte de 110–125 mg/dL, mientras ADA 2026 y la definición armónica sitúan la prediabetes desde 100 mg/dL.`
+      },
+      hba1c: {
+        min: 4.5, max: 10.5, step: 0.1, defaultVal: 6.1, unit: `%`,
+        t1: 5.7, t2: 6.5,
+        normalLabel: `Normal (<5,7 %)`,
+        predmLabel: `Prediabetes (5,7–6,4 %)`,
+        dmLabel: `Diabetes (≥6,5 %)`,
+        omsNote: `Recuerda ADA 2026: no usar HbA1c para diagnosticar si existen hemoglobinopatías, VIH, anemia o embarazo; priorizar glucosa plasmática.`
+      },
+      ogtt: {
+        min: 70, max: 280, step: 1, defaultVal: 165, unit: `mg/dL`,
+        t1: 140, t2: 200,
+        normalLabel: `Normal (<140)`,
+        predmLabel: `TAG (140–199)`,
+        dmLabel: `Diabetes (≥200)`,
+        omsNote: `En gestación (24–28 semanas) con SOG 75 g aplican umbrales propios más estrictos: basal >92, 1 h ≥180 o 2 h ≥153 mg/dL (AACE 2022).`
+      }
+    };
+
+    function changeMeterMetric() {
+      const sel = document.getElementById(`meter-metric`);
+      const slider = document.getElementById(`meter-slider`);
+      const num = document.getElementById(`meter-number`);
+      if (!sel || !slider || !num) return;
+      const cfg = meterConfigs[sel.value];
+      if (!cfg) return;
+
+      slider.min = cfg.min;
+      slider.max = cfg.max;
+      slider.step = cfg.step;
+      slider.value = cfg.defaultVal;
+
+      num.min = cfg.min;
+      num.max = cfg.max;
+      num.step = cfg.step;
+      num.value = cfg.defaultVal;
+
+      updateMeterVisual(cfg.defaultVal);
+    }
+
+    function syncMeterFromSlider(val) {
+      const num = document.getElementById(`meter-number`);
+      if (num) num.value = val;
+      updateMeterVisual(val);
+    }
+
+    function syncMeterFromNumber(val) {
+      const slider = document.getElementById(`meter-slider`);
+      if (slider) slider.value = val;
+      updateMeterVisual(val);
+    }
+
+    function updateMeterVisual(rawVal) {
+      const sel = document.getElementById(`meter-metric`);
+      const box = document.getElementById(`meter-reading-box`);
+      if (!sel || !box) return;
+      const cfg = meterConfigs[sel.value];
+      if (!cfg) return;
+
+      let val = Number(rawVal);
+      if (Number.isNaN(val)) val = cfg.defaultVal;
+      const clamped = Math.max(cfg.min, Math.min(cfg.max, val));
+
+      function mapX(v) {
+        return 30 + ((v - cfg.min) / (cfg.max - cfg.min)) * 580;
+      }
+
+      const x1 = mapX(cfg.t1);
+      const x2 = mapX(cfg.t2);
+      const xv = mapX(clamped);
+
+      const bNorm = document.getElementById(`band-normal`);
+      const bPredm = document.getElementById(`band-predm`);
+      const bDm = document.getElementById(`band-dm`);
+      const tLine1 = document.getElementById(`thresh-1`);
+      const tLine2 = document.getElementById(`thresh-2`);
+      const needle = document.getElementById(`meter-needle`);
+      const dot = document.getElementById(`meter-dot`);
+
+      if (bNorm) { bNorm.setAttribute(`x`, `30`); bNorm.setAttribute(`width`, String(x1 - 30)); }
+      if (bPredm) { bPredm.setAttribute(`x`, String(x1)); bPredm.setAttribute(`width`, String(x2 - x1)); }
+      if (bDm) { bDm.setAttribute(`x`, String(x2)); bDm.setAttribute(`width`, String(610 - x2)); }
+
+      if (tLine1) { tLine1.setAttribute(`x1`, String(x1)); tLine1.setAttribute(`x2`, String(x1)); }
+      if (tLine2) { tLine2.setAttribute(`x1`, String(x2)); tLine2.setAttribute(`x2`, String(x2)); }
+      if (needle) { needle.setAttribute(`x1`, String(xv)); needle.setAttribute(`x2`, String(xv)); }
+      if (dot) { dot.setAttribute(`cx`, String(xv)); }
+
+      const lblNorm = document.getElementById(`lbl-normal`);
+      const lblPredm = document.getElementById(`lbl-predm`);
+      const lblDm = document.getElementById(`lbl-dm`);
+      const tkMin = document.getElementById(`tick-min`);
+      const tk1 = document.getElementById(`tick-1`);
+      const tk2 = document.getElementById(`tick-2`);
+      const tkMax = document.getElementById(`tick-max`);
+
+      if (lblNorm) { lblNorm.setAttribute(`x`, String((30 + x1) / 2)); lblNorm.textContent = cfg.normalLabel; }
+      if (lblPredm) { lblPredm.setAttribute(`x`, String((x1 + x2) / 2)); lblPredm.textContent = cfg.predmLabel; }
+      if (lblDm) { lblDm.setAttribute(`x`, String((x2 + 610) / 2)); lblDm.textContent = cfg.dmLabel; }
+
+      if (tkMin) tkMin.textContent = String(cfg.min);
+      if (tk1) { tk1.setAttribute(`x`, String(x1)); tk1.textContent = String(cfg.t1).replace(`.`, `,`); }
+      if (tk2) { tk2.setAttribute(`x`, String(x2)); tk2.textContent = String(cfg.t2).replace(`.`, `,`); }
+      if (tkMax) tkMax.textContent = String(cfg.max);
+
+      let status = `ok`;
+      let statusLabel = `Rango normal`;
+      let interp = `El valor introducido (` + String(val).replace(`.`, `,`) + ` ` + cfg.unit + `) se sitúa dentro del rango normal.`;
+      if (val >= cfg.t2) {
+        status = `alert`;
+        statusLabel = `Umbral diagnóstico de Diabetes`;
+        interp = `El valor (` + String(val).replace(`.`, `,`) + ` ` + cfg.unit + `) supera el punto de corte diagnóstico (≥` + String(cfg.t2).replace(`.`, `,`) + ` ` + cfg.unit + `). Si el paciente está asintomático, confirmar con una segunda determinación alterada.`;
+        if (dot) dot.setAttribute(`fill`, `var(--error)`);
+      } else if (val >= cfg.t1) {
+        status = `warn`;
+        statusLabel = `Rango de Prediabetes`;
+        interp = `El valor (` + String(val).replace(`.`, `,`) + ` ` + cfg.unit + `) corresponde a prediabetes. Indicar intervención intensiva en estilo de vida, cribado cardiovascular y seguimiento al menos anual (ADA 2026).`;
+        if (dot) dot.setAttribute(`fill`, `var(--warning)`);
+      } else {
+        if (dot) dot.setAttribute(`fill`, `var(--tertiary)`);
+      }
+
+      box.setAttribute(`data-status`, status);
+      box.innerHTML =
+        `<div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm); flex-wrap:wrap;">` +
+        `<span class="kpi-label">Interpretación inmediata</span>` +
+        `<span class="chip" data-status="` + status + `">` + statusLabel + `</span>` +
+        `</div>` +
+        `<p class="prose" style="margin:var(--space-xs) 0;">` + interp + `</p>` +
+        `<p class="caption">` + cfg.omsNote + `</p>`;
+    }
+
+    // Section 3.4: Interactive Diagnosis Confirmation Algorithm
+    function evaluateDiagnosis() {
+      const sympEl = document.getElementById(`dx-symptoms`);
+      const hba1cEl = document.getElementById(`dx-hba1c-valid`);
+      const t1El = document.getElementById(`dx-test1`);
+      const t2El = document.getElementById(`dx-test2`);
+      const out = document.getElementById(`dx-output`);
+      if (!sympEl || !hba1cEl || !t1El || !t2El || !out) return;
+
+      const symp = sympEl.value;
+      const hbValid = hba1cEl.value;
+      const t1 = t1El.value;
+      const t2 = t2El.value;
+
+      setSvgNodeState(`dnode-direct`, `idle`);
+      setSvgNodeState(`dnode-first`, `idle`);
+      setSvgNodeState(`dnode-confirm`, `idle`);
+      setSvgNodeState(`dnode-repeat`, `idle`);
+
+      let status = `info`;
+      let badge = ``;
+      let title = ``;
+      let action = ``;
+      let note = ``;
+
+      if (t1 === `random200` && symp === `yes`) {
+        status = `alert`;
+        badge = `Diagnóstico confirmado`;
+        title = `Diabetes Mellitus confirmada de forma directa`;
+        action = `La presencia de síntomas clásicos inequívocos (poliuria, polidipsia, pérdida rápida de peso) con glucemia al azar ≥200 mg/dL establece el diagnóstico sin necesidad de repetir la prueba.`;
+        note = `Valorar de inmediato cetonemia sanguínea (3-hidroxibutirato) si hay sospecha de DM1 o cetoacidosis, y pasar a la Valoración Inicial (Sección 4).`;
+        setSvgNodeState(`dnode-direct`, `active-warn`);
+        setSvgNodeState(`dnode-confirm`, `active-ok`);
+      } else if (t1 === `random200` && symp === `no`) {
+        status = `warn`;
+        badge = `Confirmación necesaria`;
+        title = `Glucemia al azar ≥200 mg/dL sin síntomas claros: requiere prueba estándar`;
+        action = `Sin clínica inequívoca, una glucemia casual no basta para diagnosticar diabetes. Solicitar glucemia basal en ayunas (≥8 h)` + (hbValid === `valid` ? ` y/o HbA1c.` : ` o SOG 75 g (evitar HbA1c por interferencia).`);
+        note = `Si se confirma diagnóstico en la analítica programada, clasificar entre DM2, DM1 o tipo específico.`;
+        setSvgNodeState(`dnode-first`, `active-info`);
+        setSvgNodeState(`dnode-repeat`, `active-warn`);
+      } else if (t1 === `normal`) {
+        status = `ok`;
+        badge = `Descartada actualmente`;
+        title = `Sin criterios actuales de diabetes ni prediabetes`;
+        action = `Mantener consejo de estilo de vida saludable y reevaluar según factores de riesgo (cada 1 año si alto riesgo en Tabla 2.5 ADA 2026, o cada ≤3 años si bajo riesgo).`;
+        note = hbValid === `invalid` ? `Confirmar que la exclusión se haya realizado mediante glucemia basal o SOG, nunca mediante HbA1c aislada.` : `Si persisten síntomas cardinales inexplicados, valorar glucemia postprandial o SOG.`;
+        setSvgNodeState(`dnode-repeat`, `active-info`);
+      } else if (t1 === `predm`) {
+        status = `warn`;
+        badge = `Prediabetes`;
+        title = `Diagnóstico de Prediabetes: intervención y seguimiento anual`;
+        action = `Iniciar programa estructurado de dieta y actividad física, cribar HTA/dislipidemia/ECV y repetir prueba glucémica al menos cada año (ADA 2026 Rec. 3.1).`;
+        note = `Valorar metformina en pacientes seleccionados (<60 años con IMC ≥35 kg/m² o antecedente de DMG; Cabrera 2015).`;
+        setSvgNodeState(`dnode-repeat`, `active-warn`);
+      } else {
+        // t1 === 'dm'
+        setSvgNodeState(`dnode-first`, `active-info`);
+        if (t2 === `concordant`) {
+          status = `alert`;
+          badge = `Diagnóstico confirmado`;
+          title = `Diabetes Mellitus confirmada (2 pruebas alteradas)`;
+          action = `Se cumple el criterio de dos determinaciones en rango diabético (en la misma muestra con dos pruebas distintas o en dos muestras separadas). Clasificar el subtipo (DM2 vs DM1/LADA vs monogénica) e iniciar la Valoración Inicial en Atención Primaria.`;
+          note = hbValid === `invalid` ? `Asegurar que ambos resultados confirmatorios procedan de glucemia basal o SOG 75 g.` : `Si sospecha de DM1/LADA, solicitar GADA/IA2A/IAA y péptido C (GPC SNS 2026).`;
+          setSvgNodeState(`dnode-confirm`, `active-ok`);
+        } else if (t2 === `discordant`) {
+          status = `warn`;
+          badge = `Resultados discordantes`;
+          title = `Repetir la prueba que resultó alterada`;
+          action = `Cuando dos pruebas distintas son discordantes (una en rango diabético y otra por debajo), las guías indican repetir la prueba que superó el umbral diagnóstico en una nueva muestra.`;
+          note = hbValid === `invalid` ? `Por interferencia sobre HbA1c, dar prioridad absoluta a la glucemia basal o SOG 75 g.` : `Si la repetición vuelve a ser ≥umbral, queda confirmado el diagnóstico; si no, vigilar estrechamente en 3–6 meses.`;
+          setSvgNodeState(`dnode-repeat`, `active-warn`);
+        } else {
+          status = `info`;
+          badge = `Pendiente de 2.ª prueba`;
+          title = `Primera determinación en rango de diabetes: confirmar`;
+          action = `En ausencia de hiperglucemia inequívoca con síntomas clásicos, solicitar una segunda determinación confirmatoria (misma prueba en nueva muestra o segunda prueba distinta).`;
+          note = hbValid === `invalid` ? `Condición que invalida HbA1c: utilizar exclusivamente GPA o SOG 75 g para confirmar (ADA 2026; GPC SNS 2026).` : `Puede aprovecharse una segunda prueba sobre la misma extracción si no se solicitó inicialmente.`;
+          setSvgNodeState(`dnode-repeat`, `active-warn`);
+        }
+      }
+
+      out.setAttribute(`data-status`, status);
+      out.innerHTML =
+        `<div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm); flex-wrap:wrap;">` +
+        `<span class="kpi-label">Resolución diagnóstica</span>` +
+        `<span class="chip" data-status="` + status + `">` + badge + `</span>` +
+        `</div>` +
+        `<h4 class="subhead" style="margin:var(--space-xs) 0;">` + title + `</h4>` +
+        `<p class="prose" style="margin-bottom:var(--space-sm);">` + action + `</p>` +
+        `<p class="caption" style="color:var(--on-surface);"><strong>Nota clínica:</strong> ` + note + `</p>` +
+        `<span class="source-tag">Fuente: GPC DM1 SNS 2026 · ADA 2026</span>`;
+    }
+
+    // Section 4: Initial Visit Checklist
+    function updateChecklist() {
+      const container = document.getElementById(`initial-checklist`);
+      const countEl = document.getElementById(`chk-count`);
+      const bar = document.getElementById(`chk-progress`);
+      if (!container || !countEl || !bar) return;
+
+      const inputs = container.querySelectorAll(`input[type="checkbox"]`);
+      let checked = 0;
+      inputs.forEach(function (inp) {
+        if (inp.checked) checked += 1;
+      });
+      const total = inputs.length || 10;
+      const pct = Math.round((checked / total) * 100);
+
+      countEl.textContent = checked + ` / ` + total + ` completados`;
+      countEl.setAttribute(`data-status`, checked === total ? `ok` : `info`);
+      bar.style.width = pct + `%`;
+    }
+
+    function resetChecklist() {
+      const container = document.getElementById(`initial-checklist`);
+      if (!container) return;
+      const inputs = container.querySelectorAll(`input[type="checkbox"]`);
+      inputs.forEach(function (inp) {
+        inp.checked = false;
+      });
+      updateChecklist();
+    }
+
+    // Subtle scroll-triggered reveal
+    function initReveal() {
+      const nodes = document.querySelectorAll(`.reveal`);
+      if (!(`IntersectionObserver` in window)) return;
+      const obs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.style.opacity = `1`;
+            entry.target.style.transform = `translateY(0)`;
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1 });
+
+      nodes.forEach(function (n) {
+        obs.observe(n);
+      });
+    }
+
+    // Boot
+    document.addEventListener(`DOMContentLoaded`, function () {
+      selectDiabetesType(`dm2`);
+      selectNaturalHistory(`dm2`);
+      evaluateScreening();
+      changeMeterMetric();
+      evaluateDiagnosis();
+      updateChecklist();
+      initReveal();
+    });
+  </script>
+</body>
+</html>
