@@ -80,6 +80,31 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // ==========================================================================
+  // GUÍAS CLÍNICAS CATEGORY FILTER
+  // ==========================================================================
+  const guideFilterBtns = document.querySelectorAll('.guide-filter-btn');
+  const guideCategoryGroups = document.querySelectorAll('.guides-category-group');
+
+  guideFilterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const selectedFilter = btn.getAttribute('data-guide-filter');
+
+      guideFilterBtns.forEach(b => {
+        b.classList.remove('active');
+        b.setAttribute('aria-selected', 'false');
+      });
+      btn.classList.add('active');
+      btn.setAttribute('aria-selected', 'true');
+
+      guideCategoryGroups.forEach(group => {
+        const groupCategory = group.getAttribute('data-guide-category');
+        const shouldShow = selectedFilter === 'all' || groupCategory === selectedFilter;
+        group.classList.toggle('is-hidden', !shouldShow);
+      });
+    });
+  });
+
+  // ==========================================================================
   // BLOG DATA RENDER, FILTER & SEARCH
   // ==========================================================================
   const blogGrid = document.getElementById('blogGrid');

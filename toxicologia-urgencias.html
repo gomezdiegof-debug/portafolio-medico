@@ -1,0 +1,2188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="vitals">
+  <title>Manual Clínico de Toxicología e Intoxicaciones Agudas en Urgencias</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Figtree:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      /* Vitals palette */
+      --background: #ffffff;
+      --surface-container-low: #f1f7f8;
+      --surface-container: #e3f1f3;
+      --surface-container-high: #d5e9ec;
+      --on-surface: #1b2b33;
+      --on-surface-variant: #46585f;
+      --outline: #7b9198;
+      --outline-variant: #d5e3e5;
+      --primary: #0f7c8a;
+      --on-primary: #ffffff;
+      --primary-container: #e3f1f3;
+      --on-primary-container: #0a5560;
+      --secondary: #1d5e3a;
+      --tertiary: #2e7d4f;
+      --error: #b3261e;
+      --on-error: #ffffff;
+      --data-1: #0f7c8a;
+      --data-2: #2e7d4f;
+      --data-3: #b86e00;
+      --data-4: #5c5fb0;
+      --data-context: #b8c7ca;
+
+      /* Shared semantic & focus */
+      --positive: #2e7d4f;
+      --warning: #b86e00;
+      --focus: #0f7c8a;
+
+      /* Fonts */
+      --font-headline: 'Figtree', sans-serif;
+      --font-body: 'Atkinson Hyperlegible', sans-serif;
+      --font-label: 'Figtree', sans-serif;
+      --font-mono: 'IBM Plex Mono', monospace;
+
+      /* Dashboard / Reference type scale */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Shape & effects */
+      --rounded: 0.625rem;
+      --rounded-lg: 0.875rem;
+      --rounded-full: 9999px;
+      --top-bar: 6px solid var(--primary);
+      --status-bar-width: 4px;
+      --card-border: 1px solid var(--outline-variant);
+      --card-lift: 0 1px 2px rgb(27 43 51 / 0.05), 0 6px 16px rgb(27 43 51 / 0.05);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      scroll-behavior: smooth;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      border-top: var(--top-bar);
+      min-height: 100vh;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Top Header */
+    .hero-header {
+      background: var(--background);
+      border-bottom: var(--card-border);
+      padding: var(--space-lg) var(--space-lg) var(--space-md);
+    }
+    .hero-inner {
+      max-width: 1352px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+    .kicker {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-primary-container);
+      margin-bottom: var(--space-xs);
+    }
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--display-size);
+      letter-spacing: -0.015em;
+      line-height: 1.08;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .lede {
+      font-size: 1.05rem;
+      line-height: 1.55;
+      color: var(--on-surface-variant);
+      max-width: 68ch;
+      margin: var(--space-sm) 0 0;
+    }
+
+    /* Quick Emergency Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+      max-width: 1352px;
+      margin: var(--space-md) auto 0;
+    }
+    .status-card {
+      background: var(--background);
+      border: var(--card-border);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+    .status-card[data-status="ok"] { border-left-color: var(--tertiary); }
+    .status-card[data-status="alert"] { border-left-color: var(--error); }
+    .status-card[data-status="warn"] { border-left-color: var(--data-3); }
+    .status-label {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+    .status-value {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: 1.35rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+      line-height: 1.2;
+    }
+    .status-caption {
+      font-size: 0.85rem;
+      color: var(--on-surface-variant);
+      margin-top: var(--space-xs);
+    }
+    .status-caption[data-status="alert"] { color: var(--error); font-weight: 700; }
+    .status-caption[data-status="ok"] { color: var(--secondary); font-weight: 700; }
+
+    /* Sidebar Navigation */
+    .sidebar {
+      position: sticky;
+      top: var(--space-md);
+      align-self: start;
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      max-height: calc(100vh - 2rem);
+      overflow-y: auto;
+    }
+    .sidebar-title {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-sm);
+    }
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-xs) var(--space-sm);
+      min-height: 36px;
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.85rem;
+      line-height: 1.25;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .nav-link:hover {
+      background: var(--surface-container-low);
+      color: var(--primary);
+    }
+    .nav-link.active {
+      background: var(--surface-container);
+      color: var(--on-primary-container);
+      border-left: 3px solid var(--primary);
+    }
+    .nav-num {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+      min-width: 1.4rem;
+    }
+
+    /* Main Content Column */
+    .main-col {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    /* Search & Filter Toolbar */
+    .search-toolbar {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      box-shadow: var(--card-lift);
+    }
+    .search-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface);
+    }
+    .input-control, .select-control {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      background: var(--background);
+      color: var(--on-surface);
+      font-size: var(--body-size);
+    }
+    .select-control { padding-right: 2.25rem; }
+    .input-control:focus, .select-control:focus {
+      border-color: var(--primary);
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+    .pill-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .pill-btn:hover { background: var(--surface-container-low); }
+    .pill-btn[aria-pressed="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Buttons */
+    .btn-primary {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded);
+      border: none;
+      background: var(--primary);
+      color: var(--on-primary);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary:hover { background: var(--on-primary-container); }
+    .btn-secondary {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid var(--primary);
+      background: var(--background);
+      color: var(--primary);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .btn-secondary:hover { background: var(--surface-container-low); }
+
+    /* Section Panels */
+    .clinical-section {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      scroll-margin-top: var(--space-md);
+    }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      margin-bottom: var(--space-md);
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--headline-size);
+      letter-spacing: -0.015em;
+      line-height: 1.15;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .section-sub {
+      color: var(--on-surface-variant);
+      margin: var(--space-xs) 0 0;
+      max-width: 65ch;
+      font-size: 0.95rem;
+    }
+
+    /* Chips */
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      background: color-mix(in srgb, var(--tertiary) 14%, var(--background));
+      color: var(--secondary);
+      white-space: nowrap;
+    }
+    .chip[data-status="info"] {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .chip[data-status="alert"] {
+      background: color-mix(in srgb, var(--error) 10%, var(--background));
+      color: var(--error);
+    }
+    .chip[data-status="warn"] {
+      background: color-mix(in srgb, var(--data-3) 14%, var(--background));
+      color: var(--on-surface);
+    }
+
+    /* Callouts */
+    .callout {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      margin: var(--space-md) 0;
+    }
+    .callout[data-status="alert"] {
+      background: color-mix(in srgb, var(--error) 8%, var(--background));
+      color: var(--on-surface);
+      border-left-color: var(--error);
+    }
+    .callout[data-status="ok"] {
+      background: color-mix(in srgb, var(--tertiary) 10%, var(--background));
+      color: var(--on-surface);
+      border-left-color: var(--tertiary);
+    }
+    .callout-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      margin: 0 0 var(--space-xs);
+      font-size: 1rem;
+    }
+
+    /* Grids */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .panel-box {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+    .panel-box h3, .status-card h3 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      margin: 0 0 var(--space-sm);
+      color: var(--on-surface);
+    }
+    .panel-box p, .status-card p {
+      margin: 0 0 var(--space-sm);
+      max-width: 65ch;
+    }
+    .panel-box p:last-child, .status-card p:last-child { margin-bottom: 0; }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      background: var(--background);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    thead th {
+      background: var(--surface-container-low);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: top;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--surface-container-low); }
+    .num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.85rem;
+    }
+
+    /* Interactive Tool Panels */
+    .interactive-grid {
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .checklist-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding: var(--space-sm);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      cursor: pointer;
+      min-height: 44px;
+    }
+    .checklist-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+    .checklist-item.checked {
+      background: color-mix(in srgb, var(--tertiary) 10%, var(--background));
+      border-color: var(--tertiary);
+    }
+
+    /* Flowchart / Algorithm Step Cards */
+    .algo-steps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .algo-node {
+      border: var(--card-border);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      background: var(--background);
+    }
+    .algo-node[data-status="ok"] { border-left-color: var(--tertiary); }
+    .algo-node[data-status="alert"] { border-left-color: var(--error); }
+
+    /* Drug Monograph Cards */
+    .monograph-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .monograph-card {
+      background: var(--background);
+      border: var(--card-border);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .monograph-card[data-severity="high"] { border-left-color: var(--error); }
+    .monograph-card[data-severity="mod"] { border-left-color: var(--data-3); }
+    .monograph-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+    .monograph-title {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: 1.08rem;
+      margin: 0;
+    }
+    .meta-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.9rem;
+    }
+    .meta-list li strong {
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    /* Interactive Clinical Cases */
+    .case-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .case-option {
+      width: 100%;
+      text-align: left;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      background: var(--background);
+      color: var(--on-surface);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .case-option:hover { background: var(--surface-container-low); }
+    .case-option.correct {
+      background: color-mix(in srgb, var(--tertiary) 14%, var(--background));
+      border-color: var(--tertiary);
+      color: var(--secondary);
+    }
+    .case-option.wrong {
+      background: color-mix(in srgb, var(--error) 10%, var(--background));
+      border-color: var(--error);
+      color: var(--error);
+    }
+
+    /* Visual SVG Reference Band */
+    .chart-box {
+      min-height: 210px;
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+
+    .compact-list {
+      margin: 0;
+      padding-left: 1.25rem;
+    }
+    .compact-list li { margin-bottom: var(--space-xs); }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 980px) {
+      .page-grid { grid-template-columns: 1fr; }
+      .sidebar { position: static; max-height: none; }
+      .interactive-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .page-grid { grid-template-columns: 1fr; padding: var(--space-sm); }
+      .search-row { grid-template-columns: 1fr; }
+      .hero-header { padding: var(--space-md); }
+      .clinical-section { padding: var(--space-md); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    .portfolio-back-bar {
+      width: 100%;
+      flex: 0 0 100%;
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--outline-variant);
+    }
+
+    .portfolio-back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      color: var(--on-primary-container);
+      font-family: 'Figtree', sans-serif;
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-decoration: none;
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .portfolio-back-link:hover {
+      background: var(--surface-container);
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .portfolio-author-tag {
+      font-family: 'Figtree', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="hero-header">
+    <div class="hero-inner">
+        <div class="portfolio-back-bar">
+          <a class="portfolio-back-link" href="index.html">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+            Volver al Portafolio
+          </a>
+          <span class="portfolio-author-tag">DIEGO GOMEZ | Médico de Familia &amp; SST</span>
+        </div>
+      <div>
+        <div class="kicker">Medicina de Urgencias · Toxicología Clínica · Cuidados Intensivos</div>
+        <h1 class="title">Manual de Toxicología Clínica e Intoxicaciones Agudas</h1>
+        <p class="lede">Guía de consulta rápida y toma de decisiones basada exclusivamente en las fuentes clínicas, protocolos hospitalarios y consensos toxicológicos del cuaderno.</p>
+      </div>
+      <div style="display:flex; gap: var(--space-sm); flex-wrap: wrap;">
+        <button type="button" class="btn-secondary" onclick="scrollToSection('sec-antidotos')">Tabla de antídotos</button>
+        <button type="button" class="btn-primary" onclick="scrollToSection('sec-casos')">Casos clínicos interactivos</button>
+      </div>
+    </div>
+
+    <div class="kpi-strip">
+      <div class="status-card" data-status="alert">
+        <div class="status-label">Prioridad 1 · Estabilización</div>
+        <div class="status-value">ABCDE + Glucemia</div>
+        <div class="status-caption" data-status="alert">Tratar al paciente, no al tóxico</div>
+      </div>
+      <div class="status-card">
+        <div class="status-label">Descontaminación digestiva</div>
+        <div class="status-value">Carbón 1 g/kg</div>
+        <div class="status-caption">1.ª elección (&lt; 1–2 h si adsorbible)</div>
+      </div>
+      <div class="status-card" data-status="warn">
+        <div class="status-label">Concordancia anamnesis/lab</div>
+        <div class="status-value">1 vs 3 clases</div>
+        <div class="status-caption">Mediana reportada vs detectada en cribado</div>
+      </div>
+      <div class="status-card" data-status="ok">
+        <div class="status-label">Centros de Toxicología (fuentes)</div>
+        <div class="status-value">91 562 04 20</div>
+        <div class="status-caption" data-status="ok">INT España 24h · EE. UU.: 1-800-222-1222</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-grid">
+    <aside aria-label="Índice de bloques clínicos">
+      <nav class="sidebar">
+        <div class="sidebar-title">Índice asistencial (15 bloques)</div>
+        <ul class="nav-list" id="sidebar-nav">
+          <li><a class="nav-link active" href="#sec-principios"><span class="nav-num">01</span>Principios generales</a></li>
+          <li><a class="nav-link" href="#sec-abcde"><span class="nav-num">02</span>Evaluación ABCDE y Triaje</a></li>
+          <li><a class="nav-link" href="#sec-descontaminacion"><span class="nav-num">03</span>Descontaminación y exposiciones</a></li>
+          <li><a class="nav-link" href="#sec-tecnicas"><span class="nav-num">04</span>Carbón, Lavado, PEG y Depuración</a></li>
+          <li><a class="nav-link" href="#sec-toxidromes"><span class="nav-num">05</span>Toxíndromes fundamentales</a></li>
+          <li><a class="nav-link" href="#sec-drogas"><span class="nav-num">06</span>Drogas de abuso</a></li>
+          <li><a class="nav-link" href="#sec-medicamentos"><span class="nav-num">07</span>Intoxicaciones medicamentosas</a></li>
+          <li><a class="nav-link" href="#sec-alcoholes"><span class="nav-num">08</span>Alcoholes tóxicos</a></li>
+          <li><a class="nav-link" href="#sec-gases"><span class="nav-num">09</span>CO, Cianuro, Humo y MetaHb</a></li>
+          <li><a class="nav-link" href="#sec-pesticidas"><span class="nav-num">10</span>Organofosforados y Pesticidas</a></li>
+          <li><a class="nav-link" href="#sec-causticos"><span class="nav-num">11</span>Domésticos y Cáusticos</a></li>
+          <li><a class="nav-link" href="#sec-ocupacional"><span class="nav-num">12</span>Toxicología ocupacional y Metales</a></li>
+          <li><a class="nav-link" href="#sec-biotoxinas"><span class="nav-num">13</span>Setas, Plantas y Mordeduras</a></li>
+          <li><a class="nav-link" href="#sec-poblaciones"><span class="nav-num">14</span>Pediatría, Geriatría y Gestación</a></li>
+          <li><a class="nav-link" href="#sec-antidotos"><span class="nav-num">15</span>Antídotos y Calculadora de Dosis</a></li>
+          <li><a class="nav-link" href="#sec-casos"><span class="nav-num">16</span>Casos Clínicos Interactivos</a></li>
+          <li><a class="nav-link" href="#sec-bibliografia"><span class="nav-num">17</span>Fuentes del Cuaderno</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main class="main-col">
+      <!-- Global Search & Quick Filter -->
+      <section class="search-toolbar" aria-label="Buscador clínico rápido">
+        <div class="search-row">
+          <div class="field-group">
+            <label class="field-label" for="global-search">Buscar tóxico, antídoto, toxíndrome o signo guía</label>
+            <input type="search" id="global-search" class="input-control" placeholder="Ej.: paracetamol, QRS, miosis, naloxona, metanol, cianuro, litio…" oninput="applyGlobalFilter()">
+          </div>
+          <button type="button" class="btn-secondary" onclick="resetSearch()">Limpiar filtro</button>
+        </div>
+        <div class="filter-pills" role="group" aria-label="Filtros por categoría clínica">
+          <button type="button" class="pill-btn" aria-pressed="true" data-cat="all" onclick="setCategoryFilter('all', this)">Todo el manual</button>
+          <button type="button" class="pill-btn" aria-pressed="false" data-cat="reanimacion" onclick="setCategoryFilter('reanimacion', this)">ABCDE y Descontaminación</button>
+          <button type="button" class="pill-btn" aria-pressed="false" data-cat="toxidromes" onclick="setCategoryFilter('toxidromes', this)">Toxíndromes y Drogas</button>
+          <button type="button" class="pill-btn" aria-pressed="false" data-cat="farmacos" onclick="setCategoryFilter('farmacos', this)">Fármacos y Alcoholes</button>
+          <button type="button" class="pill-btn" aria-pressed="false" data-cat="ambiental" onclick="setCategoryFilter('ambiental', this)">Gases, Metales, Cáusticos y Biotoxinas</button>
+          <button type="button" class="pill-btn" aria-pressed="false" data-cat="antidotos" onclick="setCategoryFilter('antidotos', this)">Antídotos y Casos</button>
+        </div>
+        <div id="search-feedback" class="status-caption" style="margin-top: var(--space-sm);">Mostrando los 15 bloques clínicos, tablas posológicas y herramientas de guardia.</div>
+      </section>
+
+      <!-- BLOQUE 01: PRINCIPIOS GENERALES -->
+      <section class="clinical-section searchable-section" id="sec-principios" data-category="reanimacion">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">1. Principios generales de toxicología clínica</h2>
+            <p class="section-sub">Los cuatro pilares terapéuticos, epidemiología clínica, toxicocinética aplicada y valor real de la analítica toxicológica.</p>
+          </div>
+          <span class="chip" data-status="info">Primum non nocere</span>
+        </div>
+
+        <div class="card-grid">
+          <div class="status-card">
+            <h3>Cuatro pilares del tratamiento</h3>
+            <ol class="compact-list">
+              <li><strong>Medidas de soporte general:</strong> Prioridad absoluta (aparato respiratorio, cardiovascular y SNC).</li>
+              <li><strong>Disminución de absorción:</strong> Descontaminación digestiva, cutánea u ocular tras estabilizar.</li>
+              <li><strong>Antídotos:</strong> Tratamiento específico; algunos adquieren rol reanimador inmediato.</li>
+              <li><strong>Aumento de eliminación:</strong> Vías fisiológicas (alcalinización urinaria) o artificiales (HD/HP) en cuadros graves seleccionados.</li>
+            </ol>
+          </div>
+          <div class="status-card" data-status="ok">
+            <h3>Toxicocinética práctica</h3>
+            <p><strong>Aclaramiento total:</strong> <span class="num">Cl_total = Cl_renal + Cl_hepático + Cl_intervenciones</span>.</p>
+            <p><strong>Aclaramiento renal:</strong> <span class="num">(mL orina/min × [tóxico] orina) / [tóxico] sangre</span>.</p>
+            <p>Los niveles plasmáticos antes de completar la fase de distribución no reflejan el compartimento periférico (ej.: el <strong>litio</strong> requiere 8–10 días para distribuirse).</p>
+          </div>
+          <div class="status-card" data-status="warn">
+            <h3>Grupos implicados y cribado en orina</h3>
+            <p>Distribución por grupos: <strong>fármacos (56%)</strong>, productos del hogar (28%), monóxido de carbono (5%), etanol (5%) y drogas ilegales (1,5%).</p>
+            <p><strong>Limitación analítica:</strong> En sobredosis recreativas, los pacientes refieren una mediana de <strong>1 clase</strong> frente a <strong>3 detectadas</strong> por laboratorio. Opiáceos sintéticos y benzodiacepinas (alprazolam, lorazepam, clonazepam) generan falsos negativos en inmunocromatografía; carbamazepina, fenotiazinas y antihistamínicos dan falsos positivos para ADT.</p>
+          </div>
+        </div>
+
+        <div class="two-col" style="margin-top: var(--space-md);">
+          <div class="panel-box">
+            <h3>Vía de eliminación predominante</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Metabolismo hepático</th><th>Excreción renal</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td>Acenocumarol, alprazolam, amitriptilina, barbitúricos, carbamazepina, ciclosporina, clordiazepóxido, diazepam, fenitoína, ibuprofeno, imipramina, lidocaína, meperidina, propranolol, quinidina, teofilina, tolbutamida.</td>
+                    <td>AINE, aminoglucósidos, atenolol, captopril, clonidina, digoxina, disopiramida, diuréticos, enalapril, famotidina, lisinopril, litio, mercurio, nadolol, plomo, procainamida, ranitidina.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel-box">
+            <h3>Perlas clínicas y errores frecuentes</h3>
+            <ul class="compact-list">
+              <li>La búsqueda del tóxico <strong>nunca debe retrasar</strong> las medidas de estabilización vital.</li>
+              <li>Un resultado positivo en orina puede reflejar consumo antiguo y no ser la causa del cuadro agudo actual.</li>
+              <li>Las nuevas sustancias psicoactivas (catinonas, cannabinoides sintéticos SCRA) escapan con frecuencia al cribado habitual.</li>
+              <li>Solicitar niveles cuantitativos seriados cuando cambian la conducta: paracetamol, salicilatos, etanol, etilenglicol, metanol, teofilina, digoxina, hierro, litio, carboxihemoglobina y antiepilépticos.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- BLOQUE 02: ABCDE Y TRIAJE -->
+      <section class="clinical-section searchable-section" id="sec-abcde" data-category="reanimacion">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">2. Evaluación inicial, estabilización (ABCDE) y triaje</h2>
+            <p class="section-sub">Clasificación por niveles de prioridad, checklist interactivo de guardia y solución terapéutica empírica del coma tóxico.</p>
+          </div>
+          <span class="chip" data-status="alert">Atención inmediata Nivel I</span>
+        </div>
+
+        <div class="interactive-grid">
+          <div class="panel-box">
+            <h3>Checklist de actuación inmediata</h3>
+            <p class="status-caption" style="margin-bottom: var(--space-sm);">Marca cada paso completado en el box de críticos (se guarda automáticamente):</p>
+            <div id="abcde-checklist" style="display:flex; flex-direction:column; gap: var(--space-xs);">
+              <label class="checklist-item"><input type="checkbox" data-check="a" onchange="toggleChecklist(this)"><span><strong>A · Vía aérea:</strong> Apertura, cánula de Guedel; intubación orotraqueal si Glasgow &lt; 8 o riesgo de aspiración.</span></label>
+              <label class="checklist-item"><input type="checkbox" data-check="b" onchange="toggleChecklist(this)"><span><strong>B · Respiración:</strong> SatO₂, FR, O₂ si SatO₂ &lt; 92% (O₂ 100% si sospecha de CO).</span></label>
+              <label class="checklist-item"><input type="checkbox" data-check="c" onchange="toggleChecklist(this)"><span><strong>C · Circulación:</strong> Vía venosa precoz, ECG 12 derivaciones, SF o Ringer si hipotensión, Trendelenburg si simpaticolíticos.</span></label>
+              <label class="checklist-item"><input type="checkbox" data-check="d" onchange="toggleChecklist(this)"><span><strong>D · Neurológico y Glucemia:</strong> Glucemia capilar inmediata, escala AVPN/Glasgow, pupilas, tono muscular, convulsiones (diazepam/lorazepam).</span></label>
+              <label class="checklist-item"><input type="checkbox" data-check="e" onchange="toggleChecklist(this)"><span><strong>E · Exposición y Piel:</strong> Desnudar, semi-Fowler 30º, buscar venopunción, cianosis, epidermiólisis (CO/fenobarbital), sudoración y temperatura (&gt;40 °C enfriamiento rápido).</span></label>
+              <label class="checklist-item"><input type="checkbox" data-check="lab" onchange="toggleChecklist(this)"><span><strong>Analítica y Muestras:</strong> Gasometría (pH, brecha aniónica, osmolar, metaHb/COHb), ionograma, función renal/hepática, CPK, embarazo en mujer joven.</span></label>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top: var(--space-sm);">
+              <span id="checklist-progress" class="num">0/6 pasos</span>
+              <button type="button" class="btn-secondary" onclick="resetChecklist(this)">Reiniciar checklist</button>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap: var(--space-md);">
+            <div class="callout" data-status="info">
+              <div class="callout-title">Solución terapéutica empírica ante coma de origen desconocido</div>
+              <ul class="compact-list">
+                <li><strong>Glucosa + Tiamina:</strong> Valorar glucemia capilar (1 de cada 12 comas presenta hipoglucemia). Si &lt; 100 mg/dL o neuroglucopenia: <strong>Dextrosa 50% 50 mL (25 g) IV</strong> en adultos (niños: D25% 2 mL/kg IV) o glucosa hipertónica (Glucosmon), siempre precedida o acompañada de <strong>Tiamina 100 mg IV/IM</strong> (evita encefalopatía de Wernicke; niños 50 mg/día).</li>
+                <li><strong>Naloxona:</strong> Si depresión respiratoria/miosis: <strong>0,4 mg bolo IV</strong> (hasta 0,8–1,2 mg si parada; repetir c/1–2 min hasta 4–10 mg, máx 10–20 mg). Precaución en coingesta cocaína+heroína (<em>speedball</em>) por riesgo de HTA, convulsiones o edema pulmonar.</li>
+                <li><strong>Flumazenilo:</strong> Solo si alta sospecha de benzodiacepinas y bajo riesgo de coingesta proconvulsivante: <strong>0,25 mg IV en 1 min</strong> (máx 2 mg). <strong>Contraindicado</strong> si antecedentes de epilepsia, convulsiones o coingesta de ADT/carbamazepina (riesgo de <em>status</em> epiléptico).</li>
+              </ul>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Nivel Triaje</th><th>Situaciones clínicas representativas</th><th>Tiempo de atención</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><span class="chip" data-status="alert">Nivel I</span></td><td>Parada cardiorrespiratoria, coma (NIHSS=3), SatO₂ &lt; 90% o FR &gt; 30, shock, convulsión activa, agitación extrema, <em>body-packer/stuffer</em> sintomático, quemadura química cutánea &lt;2h u ocular &lt;3h.</td><td class="num">Inmediato</td></tr>
+                  <tr><td><span class="chip" data-status="warn">Nivel II</span></td><td>Disminución conciencia, SatO₂ &lt; 93% o FR &gt; 20, dolor torácico, delirio/alucinaciones, cáusticos, humo/CO, <em>body-stuffer</em> asintomático, criterios de descontaminación digestiva o ingesta de riesgo.</td><td class="num">Enf. inmediato · Méd. 7 min (máx 20)</td></tr>
+                  <tr><td><span class="chip" data-status="info">Nivel III</span></td><td>Inhalación de gases (no humo/CO), mordedura de serpiente/arácnido, picadura de insecto/medusa (el dolor o hipersensibilidad bajan el nivel), extracción judicial.</td><td class="num">30 min (tolerable 45)</td></tr>
+                  <tr><td><span class="chip">Nivel IV</span></td><td>Ingesta medicamentosa sin criterios de descontaminación ni riesgo vital, <em>body-packer</em> asintomático, intento autolítico sin potencial tóxico.</td><td class="num">45 min (tolerable 120)</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BLOQUE 03 & 04: DESCONTAMINACIÓN Y DEPURACIÓN -->
+      <section class="clinical-section searchable-section" id="sec-descontaminacion" data-category="reanimacion">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">3. Descontaminación de superficies y algoritmo digestivo</h2>
+            <p class="section-sub">Manejo de exposiciones cutáneas, oculares y selector interactivo para decidir el método prioritario de descontaminación gastrointestinal.</p>
+          </div>
+          <span class="chip" data-status="info">Algoritmo interactivo</span>
+        </div>
+
+        <div class="two-col">
+          <div class="panel-box">
+            <h3>Descontaminación cutánea, ocular e inhalatoria</h3>
+            <ul class="compact-list">
+              <li><strong>Vía inhalatoria:</strong> Retirar de inmediato del ambiente contaminado hacia aire limpio y administrar oxígeno suplementario según clínica.</li>
+              <li><strong>Exposición dérmica:</strong> Retirar toda la ropa y accesorios contaminados (con <strong>EPI</strong> en organofosforados/cianuro). Lavado profuso con agua templada y jabón durante al menos <strong>15 minutos</strong>.</li>
+              <li><strong>Contacto ocular:</strong> Irrigación continua con suero fisiológico o agua abundante durante <strong>15 minutos</strong> (quemadura ocular &lt; 3 h es Nivel I de triaje).</li>
+              <li><strong>Ácido fluorhídrico cutáneo:</strong> Tras lavar con agua, aplicar <strong>gel tópico de glucobionato cálcico al 2,5%</strong> y masajear con guantes 15 min (repetir a las 4 y 8 h); infiltrar úlceras con 0,5 mL/cm² de gluconato cálcico al 10%.</li>
+            </ul>
+          </div>
+
+          <div class="panel-box" id="algo-descontaminacion">
+            <h3>Decisor interactivo de descontaminación digestiva</h3>
+            <div class="card-grid" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-sm); margin-bottom: var(--space-md);">
+              <div class="field-group">
+                <label class="field-label" for="dd-sustancia">Tipo de tóxico</label>
+                <select id="dd-sustancia" class="select-control" onchange="computeDecontam()">
+                  <option value="adsorbible">Fármaco adsorbible estándar</option>
+                  <option value="retard">Liberación retardada / anticolinérgico / ADT / opioide</option>
+                  <option value="noadsorbible">Hierro, Litio, Metales pesados, Alcoholes/Glicoles</option>
+                  <option value="caustico">Cáustico o Hidrocarburo</option>
+                  <option value="bodypacker">Body-packer asintomático</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="dd-tiempo">Tiempo desde ingesta</label>
+                <select id="dd-tiempo" class="select-control" onchange="computeDecontam()">
+                  <option value="lt1">&lt; 1 hora</option>
+                  <option value="1to2">1 – 2 horas</option>
+                  <option value="2to6">2 – 6 horas</option>
+                  <option value="gt6">&gt; 6 horas</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="dd-conciencia">Estado clínico</label>
+                <select id="dd-conciencia" class="select-control" onchange="computeDecontam()">
+                  <option value="despierto">Consciente, reflejo nauseoso intacto</option>
+                  <option value="obnubilado">Obnubilado / coma / convulsiones</option>
+                </select>
+              </div>
+            </div>
+            <div id="dd-output" class="algo-node" data-status="ok">
+              <strong>Conducta recomendada:</strong> Carbón activado en dosis única (<strong>1 g/kg</strong> o <strong>25 g</strong> diluidos en 200 mL de agua templada). El lavado gástrico rutinario no mejora al carbón solo si el paciente está consciente y ha pasado &gt; 60 min.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="clinical-section searchable-section" id="sec-tecnicas" data-category="reanimacion">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">4. Carbón activado, lavado gástrico, irrigación intestinal y depuración extrarrenal</h2>
+            <p class="section-sub">Indicaciones estrictas, contraindicaciones, sustancias no adsorbibles y criterios toxicocinéticos para hemodiálisis o hemoperfusión.</p>
+          </div>
+          <span class="chip" data-status="info">EAPCCT / FETOC / MINSALUD</span>
+        </div>
+
+        <div class="card-grid">
+          <div class="status-card" data-status="ok">
+            <h3>Carbón activado (CA)</h3>
+            <p><strong>Dosis única:</strong> <span class="num">1 g/kg</span> (adultos estándar 25–60 g; máx 100 g; proporción óptima 10:1 carbón:tóxico). Dilución al 25% (4 mL agua/g). En N-acetilcisteína oral puede adsorberla <em>in vitro</em>.</p>
+            <p><strong>Dosis repetidas (MDAC):</strong> <span class="num">0,25–1 g/kg cada 2–4 h</span> (o 25 g/3 h) en fármacos con circulación enterohepática o retard: <strong>carbamazepina, teofilina, fenobarbital, fenitoína, salicilatos, digitálicos, quinina, dapsona y <em>Amanita phalloides</em></strong>. Vigilar obstrucción intestinal.</p>
+          </div>
+          <div class="status-card" data-status="alert">
+            <h3>Sustancias pobremente adsorbibles</h3>
+            <p>No usar CA (salvo coingesta adsorbible) en:</p>
+            <p><strong>Álcalis y ácidos (cáusticos), etanol, metanol, etilenglicol, isopropanol, solventes/petróleo, hierro, litio, potasio, yodo, metales pesados (Pb, Hg, As, Ni, Co, Zn), sales inorgánicas y cianuro</strong> (requeriría proporción 100:1).</p>
+          </div>
+          <div class="status-card" data-status="warn">
+            <h3>Lavado gástrico e Irrigación (PEG)</h3>
+            <p><strong>Lavado gástrico:</strong> Técnica de rescate solo en ingestas potencialmente letales precoces (&lt; 1–2 h; hasta 6 h en opioides o 12 h en ADT). Recupera &le; 30%. Paciente en <strong>decúbito lateral izquierdo</strong>, sonda de Faucher (36–40F), alícuotas de 200–300 mL de agua/SF templada hasta líquido claro. <strong>Intubación previa obligatoria si depresión de conciencia.</strong> Contraindicado en cáusticos e hidrocarburos no halogenados.</p>
+            <p><strong>Irrigación total (PEG):</strong> Solución evacuante Bohm/CoLyte (<span class="num">250 mL/15 min</span> o <span class="num">1–2 L/h</span>; niños 35 mL/kg/h) en hierro, litio, liberación sostenida &gt;2h y <em>body-packers</em>. No asociar simultáneamente con carbón salvo indicación experta (reduce su capacidad adsortiva). Ipecacuana y catárticos están en desuso.</p>
+          </div>
+        </div>
+
+        <div class="panel-box" style="margin-top: var(--space-md);">
+          <h3>Depuración extrarrenal (Hemodiálisis, Hemoperfusión, Hemofiltración, Plasmaféresis)</h3>
+          <div class="two-col">
+            <div>
+              <p><strong>Criterios toxicocinéticos favorables para HD:</strong></p>
+              <ul class="compact-list">
+                <li>Bajo peso molecular (<span class="num">&lt; 70.000 D</span>).</li>
+                <li>Bajo volumen de distribución (<span class="num">Vd &lt; 1 L/kg</span>).</li>
+                <li>Baja unión a proteínas plasmáticas e hidrosolubilidad.</li>
+                <li>Elevada transferencia intercompartimental.</li>
+              </ul>
+            </div>
+            <div>
+              <p><strong>Criterios clínicos e indicaciones clave:</strong></p>
+              <ul class="compact-list">
+                <li>Intoxicación clínicamente grave (coma profundo, hipoventilación, acidosis metabólica severa, afectación ocular/renal) o fallo del órgano excretor.</li>
+                <li><strong>Tóxicos dializables destacados:</strong> Metanol, etilenglicol, salicilatos, litio, isopropanol (&gt;150 mg/dL o gap osmolar &gt;30 en coma/hipotensión), teofilina, fenobarbital y valproato.</li>
+                <li>Si alta unión proteica/PM elevado: considerar <strong>hemoperfusión</strong> o <strong>plasmaféresis</strong>. En metanol, la diálisis peritoneal o HF son ineficaces frente a la HD.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BLOQUE 05: TOXIDROMES -->
+      <section class="clinical-section searchable-section" id="sec-toxidromes" data-category="toxidromes">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">5. Toxíndromes fundamentales y diagnóstico diferencial</h2>
+            <p class="section-sub">Identificación sindrómica rápida en pacientes incapaces de aportar historia clínica y diferenciación de síndromes hipertérmicos letales.</p>
+          </div>
+          <span class="chip" data-status="info">Selector rápido</span>
+        </div>
+
+        <div class="panel-box" style="margin-bottom: var(--space-md);">
+          <div style="display:flex; flex-wrap:wrap; gap: var(--space-sm); align-items:end; justify-content:space-between;">
+            <div style="display:flex; flex-wrap:wrap; gap: var(--space-md);">
+              <div class="field-group">
+                <label class="field-label" for="tox-pupil">Pupilas</label>
+                <select id="tox-pupil" class="select-control" onchange="filterToxidromes()">
+                  <option value="all">Cualquiera</option>
+                  <option value="miosis">Miosis</option>
+                  <option value="midriasis">Midriasis</option>
+                  <option value="normales">Normales</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="tox-skin">Piel y secreciones</label>
+                <select id="tox-skin" class="select-control" onchange="filterToxidromes()">
+                  <option value="all">Cualquiera</option>
+                  <option value="diaforesis">Diaforesis / Hipersecreción</option>
+                  <option value="seca">Piel seca y caliente</option>
+                  <option value="variable">Variable / Normal</option>
+                </select>
+              </div>
+            </div>
+            <div id="tox-match-count" class="chip" data-status="info">Mostrando 7 toxíndromes</div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table id="toxidrome-table">
+            <thead>
+              <tr>
+                <th>Toxíndrome</th>
+                <th>Constantes vitales</th>
+                <th>Pupilas</th>
+                <th>Piel / Peristaltismo / Tono</th>
+                <th>Agentes causales</th>
+                <th>Tratamiento / Antídoto</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-pupil="miosis" data-skin="diaforesis">
+                <td><strong>Colinérgico</strong><br><span class="chip" data-status="alert">Muscarínico + Nicotínico</span></td>
+                <td>Bradicardia (o taquicardia nicotínica inicial), taquipnea, hipotermia.</td>
+                <td>Miosis</td>
+                <td>Diaforesis profusa, sialorrea, broncorrea, broncoespasmo, vómitos/diarrea, fasciculaciones, parálisis.</td>
+                <td>Insecticidas organofosforados, carbamatos, fisostigmina, algunas setas.</td>
+                <td><strong>Atropina</strong> + <strong>Pralidoxima</strong> (OP) + EPI y descontaminación.</td>
+              </tr>
+              <tr data-pupil="midriasis" data-skin="seca">
+                <td><strong>Anticolinérgico</strong></td>
+                <td>Taquicardia, HTA leve, taquipnea, hipertermia (&le; 38,8 °C).</td>
+                <td>Midriasis</td>
+                <td>Piel y mucosas secas, rubor facial, íleo/silencio intestinal, retención urinaria, delirio agitado.</td>
+                <td>Atropina, ADT, antihistamínicos, neurolépticos, escopolamina, <em>Amanita muscaria</em>.</td>
+                <td>Soporte, benzodiacepinas; <strong>Fisostigmina</strong> solo si afectación grave del SNC sin trastorno ECG.</td>
+              </tr>
+              <tr data-pupil="midriasis" data-skin="diaforesis">
+                <td><strong>Simpaticomimético</strong></td>
+                <td>HTA, taquicardia (bradicardia refleja si alfa puro), taquipnea, hipertermia.</td>
+                <td>Midriasis</td>
+                <td>Diaforesis, piloerección, peristaltismo disminuido, hiperreflexia, agitación, convulsiones.</td>
+                <td>Cocaína, anfetaminas, MDMA, cafeína, LSD, IMAO.</td>
+                <td>Sin antídoto; <strong>benzodiacepinas</strong>, enfriamiento; evitar betabloqueantes puros en cocaína.</td>
+              </tr>
+              <tr data-pupil="miosis" data-skin="variable">
+                <td><strong>Opioide</strong></td>
+                <td>Bradipnea / apnea, bradicardia, hipotensión, hipotermia.</td>
+                <td>Miosis puntiforme</td>
+                <td>Coma profundo, hipotonía, íleo, edema pulmonar no cardiogénico.</td>
+                <td>Heroína, morfina, metadona, fentanilo, codeína, tramadol.</td>
+                <td>Ventilación + <strong>Naloxona</strong> IV/IM/IO/IN.</td>
+              </tr>
+              <tr data-pupil="miosis" data-skin="variable">
+                <td><strong>Hipnótico-sedante</strong></td>
+                <td>Bradipnea, hipotensión, hipotermia leve.</td>
+                <td>Miosis media (no puntiforme) o normales</td>
+                <td>Coma superficial/estupor, hiporreflexia, disartria, ataxia.</td>
+                <td>Benzodiacepinas, etanol, barbitúricos, GHB, antiepilépticos.</td>
+                <td>Soporte ventilatorio; <strong>Flumazenilo</strong> solo en BDZ puras sin riesgo convulsivo.</td>
+              </tr>
+              <tr data-pupil="midriasis" data-skin="diaforesis">
+                <td><strong>Serotoninérgico</strong></td>
+                <td>HTA, taquicardia, taquipnea, hipertermia (&gt; 41 °C).</td>
+                <td>Midriasis</td>
+                <td>Diaforesis, sialorrea, peristaltismo aumentado (diarrea), hiperreflexia, <strong>clonus</strong> y rigidez predominio en EEII.</td>
+                <td>ISRS (especialmente asociados a IMAO, linezolid, selegilina, tramadol, litio).</td>
+                <td>Retirar agente, hidratación, benzodiacepinas, <strong>Ciproheptadina</strong> (12 mg VO/SNG, luego 2 mg/2h).</td>
+              </tr>
+              <tr data-pupil="normales" data-skin="diaforesis">
+                <td><strong>SNM / Hipertermia maligna</strong></td>
+                <td>HTA, taquicardia, taquipnea, hipertermia severa (&gt;41–46 °C).</td>
+                <td>Normales</td>
+                <td>Diaforesis, sialorrea/piel moteada, peristaltismo disminuido, <strong>rigidez en tubo de plomo</strong> (SNM) o <em>rigor mortis-like</em> (HM), hiporreflexia.</td>
+                <td>Antagonistas dopaminérgicos/retirada L-dopa (SNM); anestésicos inhalados/succinilcolina (HM).</td>
+                <td>Soporte, enfriamiento, <strong>Dantroleno</strong>, <strong>Bromocriptina</strong> (SNM), diazepam.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- BLOQUE 06: DROGAS DE ABUSO -->
+      <section class="clinical-section searchable-section" id="sec-drogas" data-category="toxidromes">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">6. Sobredosis por drogas de abuso</h2>
+            <p class="section-sub">Opioides, cocaína, anfetaminas/MDMA, cannabis, cannabinoides sintéticos, ketamina y GHB.</p>
+          </div>
+          <span class="chip" data-status="warn">Alta frecuencia de policonsumo</span>
+        </div>
+
+        <div class="monograph-grid">
+          <article class="monograph-card" data-severity="high">
+            <div class="monograph-head">
+              <h3 class="monograph-title">Opioides (Heroína, Metadona, Fentanilo, Codeína)</h3>
+              <span class="chip" data-status="alert">Depresión respiratoria</span>
+            </div>
+            <ul class="meta-list">
+              <li><strong>Mecanismo y clínica:</strong> Agonismo opioide con depresión del SNC, depresión respiratoria/apnea y miosis. La fiebre (&gt;40 °C) aumenta hasta un tercio la absorción transdérmica de fentanilo.</li>
+              <li><strong>Descontaminación:</strong> Si ingesta oral reciente, lavado y CA útiles hasta 6 h por retraso del vaciado gástrico.</li>
+              <li><strong>Tratamiento:</strong> Soporte ventilatorio + <strong>Naloxona</strong> 0,4–0,8 mg IV (1,2 mg si apnea; menor dosis en dependientes para evitar abstinencia). En vida media larga (metadona, buprenorfina): perfusión 4 mg/500 mL SG5% en 6 h o 0,1 mg/kg.</li>
+            </ul>
+          </article>
+
+          <article class="monograph-card" data-severity="high">
+            <div class="monograph-head">
+              <h3 class="monograph-title">Cocaína, Anfetaminas, Metanfetamina y MDMA</h3>
+              <span class="chip" data-status="alert">Riesgo cardiovascular</span>
+            </div>
+            <ul class="meta-list">
+              <li><strong>Clínica:</strong> Síndrome simpaticomimético (HTA, taquicardia, TQV, síndrome coronario, agitación, hipertermia muscular, convulsiones, rabdomiólisis). MDMA añade componente serotoninérgico.</li>
+              <li><strong>Descontaminación:</strong> CA en las primeras 2 h si ingesta oral; en <em>body-packers</em> de cocaína asintomáticos usar PEG + Rx de control (cirugía si rotura/obstrucción).</li>
+              <li><strong>Tratamiento:</strong> Sin antídoto específico. Descartar hipoglucemia e hipoxia. <strong>Benzodiacepinas IV</strong> (diazepam, midazolam, clonazepam). Evitar antipsicóticos en cocaína. En hipertermia por rigidez anfetamínica considerar <strong>dantroleno</strong>.</li>
+            </ul>
+          </article>
+
+          <article class="monograph-card" data-severity="mod">
+            <div class="monograph-head">
+              <h3 class="monograph-title">Cannabis, Cannabinoides sintéticos (SCRA), Ketamina y GHB</h3>
+              <span class="chip" data-status="warn">Diagnóstico clínico</span>
+            </div>
+            <ul class="meta-list">
+              <li><strong>Cannabis y SCRA:</strong> Sin antídoto; gran volumen de distribución (depuración extrarrenal ineficaz). Lugar tranquilo, benzodiacepinas si psicosis/agitación, líquidos IV y Trendelenburg si hipotensión ortostática. SCRA no suelen detectarse en cribados estándar.</li>
+              <li><strong>Ketamina:</strong> Sin antídoto; coma breve con sedación hasta 24 h; benzodiacepinas si ansiedad/alucinaciones; haloperidol si psicosis.</li>
+              <li><strong>GHB ("éxtasis líquido"):</strong> Alta capacidad epileptógena, depresión del SNC/respiratoria, frecuente coingesta con etanol (confirmar clínica, sin antídoto específico).</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- BLOQUE 07: INTOXICACIONES MEDICAMENTOSAS -->
+      <section class="clinical-section searchable-section" id="sec-medicamentos" data-category="farmacos">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">7. Intoxicaciones medicamentosas</h2>
+            <p class="section-sub">Fisiopatología, criterios diagnósticos, antídotos específicos, objetivos de ECG/pH y criterios de UCI.</p>
+          </div>
+          <span class="chip" data-status="alert">56% de las intoxicaciones</span>
+        </div>
+
+        <div class="monograph-grid">
+          <article class="monograph-card" data-severity="high">
+            <div class="monograph-head"><h3 class="monograph-title">Paracetamol</h3><span class="chip" data-status="alert">Hepatotoxicidad</span></div>
+            <ul class="meta-list">
+              <li><strong>Riesgo tóxico:</strong> Ingesta aguda &gt;150 mg/kg (niños) o &gt;7,5 g (adultos/adolescentes), o niveles medibles &gt;24 h.</li>
+              <li><strong>Tratamiento:</strong> <strong>N-acetilcisteína (NAC)</strong> idealmente &lt; 8–10 h. Pauta IV (21 h): bolo <strong>150 mg/kg</strong> en 250 mL SG5% en 1 h (o 200 mL en 30 min), luego <strong>50 mg/kg</strong> en 500 mL en 4 h, y <strong>100 mg/kg</strong> en 500–1000 mL en 16 h (prolongar última dosis si transaminasas alteradas). Pauta VO: 140 mg/kg carga + 17 dosis de 70 mg/kg c/4 h.</li>
+            </ul>
+          </article>
+
+          <article class="monograph-card" data-severity="high">
+            <div class="monograph-head"><h3 class="monograph-title">Antidepresivos tricíclicos (ADT)</h3><span class="chip" data-status="alert">QRS ancho</span></div>
+            <ul class="meta-list">
+              <li><strong>Mecanismo/Clínica:</strong> Bloqueo canales rápidos de Na+, efecto anticolinérgico. <strong>QRS &gt; 0,10 s</strong> predice convulsiones; <strong>QRS &gt; 0,16 s</strong> arritmias ventriculares malignas; prolongación QT, hipotensión, coma.</li>
+              <li><strong>Tratamiento:</strong> Lavado y CA útiles hasta 12 h (protegiendo vía aérea). <strong>Bicarbonato sódico 1M</strong> (bolos 1–2 mEq/kg o 50–100 mEq IV en 1 h) para mantener pH 7,45–7,50 y estrechar QRS. Lidocaína en TV; <strong>contraindicados</strong> antiarrítmicos Ia/Ic y flumazenilo.</li>
+            </ul>
+          </article>
+
+          <article class="monograph-card" data-severity="mod">
+            <div class="monograph-head"><h3 class="monograph-title">Benzodiacepinas, ISRS y Antipsicóticos</h3><span class="chip" data-status="info">Psicofármacos</span></div>
+            <ul class="meta-list">
+              <li><strong>Benzodiacepinas:</strong> Síndrome hipnótico-sedante. <strong>Flumazenilo</strong> 0,25 mg IV en 1 min (máx 2 mg; perfusión 2 mg/500 mL SG5% en 6 h si resedación). Contraindicado si agitación, epilepsia o coingesta convulsivante.</li>
+              <li><strong>ISRS:</strong> Síndrome serotoninérgico (hiperreflexia, clonus en EEII, hipertermia). Retirar fármaco, hidratación, benzodiacepinas y <strong>Ciproheptadina</strong> 12 mg VO/SNG + 2 mg c/2h (24 h); alternativa olanzapina o clorpromazina.</li>
+              <li><strong>Antipsicóticos:</strong> Distonías agudas: <strong>Biperideno 5 mg IM/IV muy lento</strong> (o difenhidramina 50 mg IV lenta). En SNM: hidratación, <strong>dantroleno</strong> y <strong>bromocriptina</strong>.</li>
+            </ul>
+          </article>
+
+          <article class="monograph-card" data-severity="high">
+            <div class="monograph-head"><h3 class="monograph-title">Litio y Antiepilépticos (Valproato, Carbamazepina)</h3><span class="chip" data-status="warn">Neurotoxicidad</span></div>
+            <ul class="meta-list">
+              <li><strong>Litio:</strong> Distribución lenta (8–10 días). Letargia, temblor, hiperreflexia, ataxia, convulsiones, bradicardia, coma. No adsorbible por CA &rarr; considerar <strong>PEG</strong> precoz y <strong>hemodiálisis</strong> en cuadros graves/IRA.</li>
+              <li><strong>Valproico:</strong> Hiperamoniemia por inhibición de biosíntesis/transporte de carnitina y beta-oxidación. Antídoto: <strong>L-Carnitina</strong>.</li>
+              <li><strong>Carbamazepina / Fenitoína / Fenobarbital:</strong> Dosis repetidas de carbón activado (MDAC); bicarbonato en QRS ancho; evitar flumazenilo.</li>
+            </ul>
+          </article>
+
+          <article class="monograph-card" data-severity="high">
+            <div class="monograph-head"><h3 class="monograph-title">Betabloqueantes, Calcioantagonistas y Digoxina</h3><span class="chip" data-status="alert">Cardiotóxicos</span></div>
+            <ul class="meta-list">
+              <li><strong>Betabloqueantes:</strong> Bradicardia, hipotensión, hipoglucemia. <strong>Glucagón</strong> bolo 0,1 mg/kg en 3 min (máx 10 mg) + perfusión 0,07 mg/kg/h (máx 5 mg/h). Valorar lípidos emulsionados y marcapasos.</li>
+              <li><strong>Calcioantagonistas:</strong> <strong>Cloruro cálcico 10%</strong> 10 mL IV en 5 min (repetir a los 15 min, máx 40 mL/h; aporta 2× más Ca++ que el gluconato; contraindicado si Ca iónico &gt;1,5 mmol/L), <strong>terapia hiperinsulinemia-euglucemia</strong>, glucagón y lípidos emulsionados.</li>
+              <li><strong>Digoxina:</strong> Arritmias, hiperpotasemia. <strong>Anticuerpos antidigoxina (Fab)</strong> + carbón activado.</li>
+            </ul>
+          </article>
+
+          <article class="monograph-card" data-severity="mod">
+            <div class="monograph-head"><h3 class="monograph-title">Insulina e Hipoglucemiantes orales (Sulfonilureas)</h3><span class="chip" data-status="warn">Hipoglucemia prolongada</span></div>
+            <ul class="meta-list">
+              <li><strong>Clínica:</strong> Coma, convulsiones, agitación, diaforesis, hipotermia. Una sola dosis de sulfonilurea es potencialmente mortal en niños.</li>
+              <li><strong>Tratamiento:</strong> <strong>Glucosa hipertónica</strong> (2–3 ampollas de Glucosmon o Dextrosa 50% 50 mL IV) seguida de perfusión continua de SG 10–20% (500 mL/4 h) y controles horarios de glucemia capilar; glucagón IM/IV como coadyuvante.</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="chart-box" style="margin-top: var(--space-md);">
+          <div style="font-family:var(--font-headline); font-weight:700; margin-bottom: var(--space-xs);">Umbrales críticos de cardiotoxicidad en ECG (ADT) y ventana terapéutica de NAC (Paracetamol)</div>
+          <svg viewBox="0 0 760 155" width="100%" height="155" role="img" aria-label="Bandas de referencia clínica para QRS en antidepresivos tricíclicos y tiempo de inicio de N-acetilcisteína" xmlns="http://www.w3.org/2000/svg">
+            <!-- QRS bar -->
+            <text x="10" y="22" font-family="Figtree, sans-serif" font-size="13" font-weight="700" fill="#1b2b33">Duración del QRS en intoxicación por ADT (ms)</text>
+            <rect x="10" y="32" width="220" height="28" rx="4" fill="#2e7d4f" fill-opacity="0.16" stroke="#2e7d4f"/>
+            <text x="20" y="51" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#1d5e3a">&lt; 100 ms · Bajo riesgo</text>
+            <rect x="236" y="32" width="230" height="28" rx="4" fill="#b86e00" fill-opacity="0.16" stroke="#b86e00"/>
+            <text x="246" y="51" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#1b2b33">100–160 ms · Riesgo convulsiones</text>
+            <rect x="472" y="32" width="278" height="28" rx="4" fill="#b3261e" fill-opacity="0.14" stroke="#b3261e"/>
+            <text x="482" y="51" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#b3261e">&gt; 160 ms · Arritmias malignas (HCO3-)</text>
+
+            <!-- NAC window bar -->
+            <text x="10" y="96" font-family="Figtree, sans-serif" font-size="13" font-weight="700" fill="#1b2b33">Inicio de N-acetilcisteína tras ingesta aguda de paracetamol (horas)</text>
+            <rect x="10" y="106" width="320" height="28" rx="4" fill="#2e7d4f" fill-opacity="0.16" stroke="#2e7d4f"/>
+            <text x="20" y="125" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#1d5e3a">0 – 8/10 h · Máxima eficacia hepatoprotectora</text>
+            <rect x="336" y="106" width="214" height="28" rx="4" fill="#0f7c8a" fill-opacity="0.14" stroke="#0f7c8a"/>
+            <text x="346" y="125" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#0a5560">10 – 24 h · Iniciar si niveles tóxicos</text>
+            <rect x="556" y="106" width="194" height="28" rx="4" fill="#b86e00" fill-opacity="0.16" stroke="#b86e00"/>
+            <text x="566" y="125" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#1b2b33">&gt; 24 h · Tratar si medible</text>
+          </svg>
+        </div>
+      </section>
+
+      <!-- BLOQUE 08: ALCOHOLES TÓXICOS -->
+      <section class="clinical-section searchable-section" id="sec-alcoholes" data-category="farmacos">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">8. Intoxicaciones por alcoholes tóxicos (Metanol, Etilenglicol e Isopropanol)</h2>
+            <p class="section-sub">Diferenciación metabólica (brecha aniónica, brecha osmolal y cetonemia), inhibición de alcohol deshidrogenasa y hemodiálisis.</p>
+          </div>
+          <span class="chip" data-status="alert">Emergencia metabólica</span>
+        </div>
+
+        <div class="table-wrap" style="margin-bottom: var(--space-md);">
+          <table>
+            <thead>
+              <tr><th>Alcohol tóxico</th><th>Dosis / Umbral</th><th>Clínica y laboratorio clave</th><th>Tratamiento específico y cofactores</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Metanol</strong></td>
+                <td class="num">10 mL tóxico · 30 mL mortal · Nivel &gt; 0,2 g/L</td>
+                <td>Acidosis metabólica con <strong>brecha aniónica y gap osmolal elevados</strong>, visión "nublada"/ceguera, midriasis, coma. Descartar en intoxicación por <em>thinner</em>.</td>
+                <td><strong>Fomepizol</strong> (15 mg/kg carga, luego 10 mg/kg c/12 h × 4 dosis; ajustar en HD) o <strong>Etanol IV</strong> (bolo 1 mL/kg + 0,1–0,2 mL/kg/h) + <strong>Folinato cálcico</strong> c/4 h × 24 h + <strong>Tiamina 100 mg IV</strong> + Bicarbonato + <strong>Hemodiálisis</strong> (doblar dosis etanol durante HD).</td>
+              </tr>
+              <tr>
+                <td><strong>Etilenglicol</strong></td>
+                <td class="num">&ge; 20 mg/dL (0,2 g/L)</td>
+                <td>Acidosis metabólica grave <strong>sin cetonemia ni cetonuria</strong>, gap osmolal elevado, insuficiencia renal aguda, hipocalcemia.</td>
+                <td><strong>Fomepizol</strong> (elección, especialmente si tratamiento previo con disulfiram) o <strong>Etanol IV</strong> + <strong>Piridoxina</strong> (en alcoholismo) + <strong>Gluconato cálcico</strong> si hipocalcemia + <strong>Hemodiálisis</strong>.</td>
+              </tr>
+              <tr>
+                <td><strong>Isopropanol</strong></td>
+                <td class="num">&gt; 150 mg/dL (gap osmolal &gt;30)</td>
+                <td>Depresión del SNC/coma, irritación GI, hipotensión, acidosis con <strong>cetonemia y cetonuria positivas</strong>.</td>
+                <td>Soporte vital (no requiere bloqueo ADH). Carbón activado ineficaz; considerar aspiración gástrica precoz. HD solo en coma profundo, hipotensión refractaria o niveles &gt; 150 mg/dL.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout" data-status="info">
+          <div class="callout-title">Perla diagnóstica · Brecha aniónica y osmolal</div>
+          <p>En acidosis metabólica pura, la <span class="num">PCO₂ esperada = 1,5 × [HCO₃⁻] (± 6–10)</span>. Una combinación de <strong>brecha aniónica aumentada</strong> (<span class="num">[Na] − [Cl] − [HCO₃] &gt; 12 mEq/L</span>) con lactato/cetonas normales y <strong>gap osmolal elevado</strong> obliga a iniciar bloqueo de la alcohol deshidrogenasa sin esperar confirmación analítica si existe sospecha clínica.</p>
+        </div>
+      </section>
+
+      <!-- BLOQUE 09: MONÓXIDO DE CARBONO, CIANURO, HUMO Y METAHB -->
+      <section class="clinical-section searchable-section" id="sec-gases" data-category="ambiental">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">9. Monóxido de carbono, cianuro, inhalación de humo y metahemoglobinemia</h2>
+            <p class="section-sub">Manejo de hipoxia celular en incendios, oxigenoterapia hiperbárica, antídotos del cianuro y azul de metileno.</p>
+          </div>
+          <span class="chip" data-status="alert">Asociación CO + Cianuro en incendios</span>
+        </div>
+
+        <div class="card-grid">
+          <div class="status-card" data-status="alert">
+            <h3>Monóxido de carbono (CO)</h3>
+            <p><strong>Clínica:</strong> Cefalea, disminución de conciencia, convulsiones, edema cerebral, epidermiólisis cutánea, taquicardia supraventricular. Sospechar si COHb &gt; 3–5% en no fumadores o &gt; 10% en fumadores.</p>
+            <p><strong>Tratamiento:</strong> Retirar del foco, <strong>O₂ al 100%</strong> inmediato. Traslado medicalizado a centro con cámara de <strong>oxígeno hiperbárico</strong> cuando esté indicado (complicaciones neurológicas, embarazo, pérdida de conciencia).</p>
+          </div>
+          <div class="status-card" data-status="alert">
+            <h3>Cianuro e inhalación de humo</h3>
+            <p><strong>Sospecha:</strong> Víctima de incendio en espacio cerrado con coma, shock, parada cardiorrespiratoria y acidosis metabólica láctica severa.</p>
+            <p><strong>Antídoto 1.ª línea:</strong> <strong>Hidroxocobalamina (Cyanokit)</strong> IV fotoprotegida: <strong>5 g en 10 min</strong> (10 g si parada cardíaca; niños &lt; 35 kg: 2,5 g o 5 g); repetir 5 g a la hora si no responde.</p>
+            <p><strong>Coadyuvante/alternativa:</strong> <strong>Tiosulfato sódico 20%</strong> (50 mL en 100 mL SF en 15 min) o <strong>EDTA dicobáltico</strong> 600 mg IV solo si no hay hidroxocobalamina.</p>
+          </div>
+          <div class="status-card" data-status="warn">
+            <h3>Metahemoglobinemia</h3>
+            <p><strong>Gravedad por nivel:</strong> &le;15% asintomático; 15–20% cianosis moderada; 20–45% marcada; 45–70% severa; &gt;70% usualmente letal. Buscar <strong>cuerpos de Heinz</strong> en frotis.</p>
+            <p><strong>Tratamiento:</strong> <strong>Azul de metileno</strong> IV: <strong>1 mg/kg</strong> (2 mg/kg si muy grave) en 100 mL SG5% en 15 min; reevaluar a los 45 min (máximo acumulado <strong>7 mg/kg</strong>). <strong>Contraindicado en déficit de G6PD</strong> (sustituir por <strong>ácido ascórbico</strong>).</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- BLOQUE 10: ORGANOFOSFORADOS Y PESTICIDAS -->
+      <section class="clinical-section searchable-section" id="sec-pesticidas" data-category="ambiental">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">10. Organofosforados, carbamatos, pesticidas y herbicidas</h2>
+            <p class="section-sub">Protección del equipo sanitario (EPI), atropinización precoz, oximas y manejo de paraquat y raticidas cumarínicos.</p>
+          </div>
+          <span class="chip" data-status="alert">Requiere EPI completo</span>
+        </div>
+
+        <div class="two-col">
+          <div class="panel-box">
+            <h3>Organofosforados y Carbamatos</h3>
+            <ul class="compact-list">
+              <li><strong>Tríada sindrómica:</strong> Muscarínico (broncoespasmo, broncorrea, miosis, sialorrea, diarrea, bradicardia), Nicotínico (fasciculaciones, debilidad/parálisis, taquicardia, HTA) y Central (coma, convulsiones, depresión respiratoria).</li>
+              <li><strong>Descontaminación con EPI:</strong> Retirar ropa, lavar piel con agua templada y jabón 15 min; lavado gástrico + CA 50 g si ingesta precoz.</li>
+              <li><strong>Atropina:</strong> Bolos IV de <strong>1 mg cada 2–3 min</strong> hasta revertir broncoespasmo y bradicardia (&gt;20 mg/h en casos graves o perfusión en SF). Suspender si delirio atropínico.</li>
+              <li><strong>Pralidoxima (en OP):</strong> <strong>1 g IV</strong> en 100 mL SG5% en 1 h, fotoprotegida, repetir c/6 h durante 2–3 días.</li>
+            </ul>
+          </div>
+          <div class="panel-box">
+            <h3>Herbicidas, Raticidas y Fluoroacetato</h3>
+            <ul class="compact-list">
+              <li><strong>Paraquat (herbicida):</strong> Induce estrés oxidativo grave y daño pulmonar/renal. Descontaminación digestiva urgente con <strong>Tierra de Fuller</strong> (o carbón activado si no disponible).</li>
+              <li><strong>Raticidas cumarínicos / Warfarinas:</strong> Hipoprotrombinemia y diátesis hemorrágica (también descrita intoxicación transcutánea por polvos contaminados). Antídoto: <strong>Fitomenadiona (Vitamina K) 10 mg IV</strong> en 100 mL SG5% c/12 h + plasma fresco si hemorragia activa.</li>
+              <li><strong>Fluoroacetato (matarratas):</strong> Bloqueo del ciclo de Krebs. Si no hay monoacetato de glicerilo (0,5 mg/kg IV), usar <strong>etanol</strong> como donador alternativo de grupos acetato.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- BLOQUE 11: DOMÉSTICOS Y CÁUSTICOS -->
+      <section class="clinical-section searchable-section" id="sec-causticos" data-category="ambiental">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">11. Productos domésticos y cáusticos</h2>
+            <p class="section-sub">Valoración de perforación, manejo de desengrasantes alcalinos, detergentes y limpiacristales.</p>
+          </div>
+          <span class="chip" data-status="alert">No lavado ni carbón</span>
+        </div>
+
+        <div class="card-grid">
+          <div class="status-card" data-status="alert">
+            <h3>Cáusticos y Desengrasantes (pH 10–13)</h3>
+            <p><strong>Agentes:</strong> Sosa cáustica (hidróxido sódico/potásico), amoníaco, metasilicato, lejías industriales.</p>
+            <p><strong>Clínica de alarma:</strong> Odinofagia, disfagia, sialorrea intensa, disfonía, escaras orofaríngeas, tos (broncoaspiración), dolor abdominal, shock o reacción peritoneal (sugiere <strong>perforación gástrica</strong>). Solicitar siempre <strong>Rx simple de tórax y abdomen</strong>.</p>
+            <p><strong>Contraindicado:</strong> Inducción del vómito, lavado gástrico y carbón activado.</p>
+          </div>
+          <div class="status-card">
+            <h3>Limpiacristales y Detergentes</h3>
+            <p><strong>Limpiacristales (pequeña ingesta accidental):</strong> Dilución con 125–250 mL de agua, agua albuminosa o leche y observación 2–3 h.</p>
+            <p><strong>Limpiacristales (ingesta masiva/deliberada):</strong> Aspiración gástrica simple precoz (sin ipeca ni lavado vigoroso; CA ineficaz). Vigilar 6–8 h por cetonuria, acidosis metabólica (etilenglicol/isopropanol) o depresión del SNC.</p>
+            <p><strong>Detergentes:</strong> Diferenciar irritantes leves de formulaciones cáusticas (lavavajillas industriales/grupos II, V, VI).</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- BLOQUE 12: OCUPACIONAL Y METALES -->
+      <section class="clinical-section searchable-section" id="sec-ocupacional" data-category="ambiental">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">12. Toxicología ocupacional: metales pesados y disolventes</h2>
+            <p class="section-sub">Quelación específica para plomo, mercurio, arsénico, hierro y cobre; manejo de hidrocarburos halogenados y disolventes.</p>
+          </div>
+          <span class="chip" data-status="info">Quelación y soporte</span>
+        </div>
+
+        <div class="table-wrap" style="margin-bottom: var(--space-md);">
+          <table>
+            <thead>
+              <tr><th>Tóxico ocupacional</th><th>Clínica y hallazgos guía</th><th>Antídoto / Quelante y pauta</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Plomo (Pb)</strong></td>
+                <td>Encefalopatía, polineuropatía motora, cólico abdominal. Exposición en baterías, fundiciones y caza.</td>
+                <td><strong>EDTA cálcico-disódico</strong> 1.000 mg en 500 mL SF en 6 h (por <strong>vía central</strong>, c/12 h × 5 días); <strong>Dimercaprol (BAL)</strong> o <strong>D-penicilamina</strong> (10–40 mg/kg/día VO, máx 1 g/día).</td>
+              </tr>
+              <tr>
+                <td><strong>Mercurio (Hg)</strong></td>
+                <td>Exposición crónica: eretismo mercurial, pérdida de memoria/velocidad motora, nefrotoxicidad (IRA oligoanúrica en sales inorgánicas).</td>
+                <td><strong>Dimercaprol (BAL)</strong> 3 mg/kg IM (hasta 24 mg/kg/día en dosis divididas; probar ¼ ampolla 50 mg inicial), <strong>DMSA (succimer)</strong> o <strong>D-penicilamina</strong>.</td>
+              </tr>
+              <tr>
+                <td><strong>Arsénico (As) y Cobre (Cu)</strong></td>
+                <td>Gastroenterocolitis, shock, polineuritis (As); hepatotoxicidad/hemólisis (Cu).</td>
+                <td>As: <strong>Dimercaprol</strong> o <strong>D-penicilamina</strong>. Cu: <strong>D-penicilamina</strong> (estómago vacío) o alternativa <strong>Trientine</strong> 2 g/día VO.</td>
+              </tr>
+              <tr>
+                <td><strong>Hierro (Fe)</strong></td>
+                <td>Gastroenteritis hemorrágica, shock, acidosis metabólica; tabletas <strong>radio-opacas</strong> en Rx abdomen.</td>
+                <td><strong>Deferoxamina</strong> 15 mg/kg/h en 100 mL SG5% (c/4 h si grave; orina color rosado indica quelación activa; alcalinizar orina pH 7–8) + irrigación intestinal PEG.</td>
+              </tr>
+              <tr>
+                <td><strong>Disolventes e hidrocarburos halogenados</strong></td>
+                <td>Tetracloruro de carbono, cloroformo, tetracloroetileno (olor a éter): vértigo, coma, arritmias, neumonitis química (4–6 h), daño hepático/renal. En <em>thinner</em>, descartar metanol.</td>
+                <td>Evitar adrenalina/atropina; usar <strong>lidocaína</strong> (1 mg/kg bolo + 1–4 mg/min) en arritmias ventriculares; <strong>NAC</strong> si hepatotoxicidad por CCl₄; PEEP si edema pulmonar; clindamicina o ampi/sulbactam solo si broncoaspiración confirmada.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- BLOQUE 13: BIOTOXINAS Y MORDEDURAS -->
+      <section class="clinical-section searchable-section" id="sec-biotoxinas" data-category="ambiental">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">13. Setas, plantas tóxicas, toxinas marinas, mordeduras y picaduras</h2>
+            <p class="section-sub">Criterios clínicos de gravedad, antídotos biológicos (sueros) y manejo prehospitalario y hospitalario.</p>
+          </div>
+          <span class="chip" data-status="warn">Sueros en nevera/congelador</span>
+        </div>
+
+        <div class="card-grid">
+          <div class="status-card" data-status="alert">
+            <h3>Setas hepatotóxicas (<em>Amanita phalloides</em>) y plantas</h3>
+            <p><strong>Hepatotóxicas:</strong> Iniciar tratamiento ante la mera sospecha (suspender si ausencia de amanitinas o sin citólisis al 3.er día): reposición hídrica + KCl, carbón activado repetido, <strong>Bencilpenicilina sódica 2M UI IV c/2 h</strong> hasta 72 h (reducir en IR; si alergia: <strong>silibinina</strong>) y <strong>N-acetilcisteína</strong>.</p>
+            <p><strong><em>Amanita muscaria</em>:</strong> Síndrome anticolinérgico. <strong>Cicuta / <em>Coriaria myrtifolia</em>:</strong> Cicutotoxina y coniina; ardor faríngeo, parálisis curarizante ascendente.</p>
+          </div>
+          <div class="status-card">
+            <h3>Mordedura de serpiente y picadura de escorpión</h3>
+            <p><strong>Serpiente:</strong> Traslado rápido, retirar anillos/ropa ajustada, lavar con agua y jabón, inmovilizar con férula. Administrar <strong>suero antiofídico</strong> según clínica en centro equipado.</p>
+            <p><strong>Escorpión:</strong> Especies no letales: hielo local, analgesia, antihistamínicos. Formas sistémicas/neuromusculares: perfusión de <strong>midazolam</strong> (vigilar respiración), <strong>nifedipino/nitroprusiato/prazosina</strong> si HTA/edema pulmonar, <strong>atropina</strong> si bradicardia, y antiveneno específico.</p>
+          </div>
+          <div class="status-card" data-status="warn">
+            <h3>Artrópodos, toxinas marinas y botulismo</h3>
+            <p><strong>Viuda negra (<em>Latrodectus</em>):</strong> Rigidez/dolor muscular: benzodiacepinas, <strong>gluconato cálcico</strong> o antiveneno.</p>
+            <p><strong>Ciempiés (<em>Scolopendra</em>):</strong> Dolor urente, linfangitis estéril, rara rabdomiólisis: lavado, frío local, lidocaína infiltrada/analgesia y profilaxis antitetánica.</p>
+            <p><strong>Marinas y Botulismo:</strong> Ciguatoxina (canales de Na+, termoestable) y escombrointoxicación (rubor, urticaria, broncoespasmo, hipotensión). En botulismo (síndrome miasteniforme): <strong>suero antibotulínico</strong> (congelado).</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- BLOQUE 14: POBLACIONES ESPECIALES -->
+      <section class="clinical-section searchable-section" id="sec-poblaciones" data-category="farmacos">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">14. Toxicología pediátrica, geriátrica y en la gestación</h2>
+            <p class="section-sub">Particularidades fisiopatológicas, fármacos de riesgo vital con dosis mínima en niños, ajuste en fallo orgánico y seguridad obstétrica.</p>
+          </div>
+          <span class="chip" data-status="info">Grupos vulnerables</span>
+        </div>
+
+        <div class="card-grid">
+          <div class="status-card" data-status="alert">
+            <h3>Pediatría · Fármacos letales con dosis mínima</h3>
+            <p>Valoración inicial con <strong>Triángulo de Evaluación Pediátrica (TEP)</strong> + ABCDE. El paracetamol supone el 16% de las consultas y los antitusivos-anticatarrales la 2.ª causa en &lt;4 años. En niños pequeños presentan riesgo vital incluso a dosis bajas:</p>
+            <p><strong>Anfetaminas, antagonistas del calcio, antidepresivos tricíclicos, clonidina, cloroquina, metadona, neurolépticos (clorpromazina, clozapina), propranolol, sulfonilureas y teofilina.</strong></p>
+            <p>Descartar siempre exposición no accidental, negligencia reiterada o abuso (derivar a trabajo social si procede).</p>
+          </div>
+          <div class="status-card">
+            <h3>Gestación y Edad avanzada / Fallo orgánico</h3>
+            <p><strong>Embarazo:</strong> Realizar prueba de embarazo en toda mujer joven intoxicada (descartar ingesta intencional por gestación no deseada). Carbón activado, lavado gástrico e irrigación total pueden realizarse en todos los trimestres asumiendo <strong>mayor riesgo de aspiración y perforación GI</strong> por elevación del fondo uterino.</p>
+            <p><strong>Insuficiencia renal / hepática y Geriatría:</strong> Reducir dosis de penicilina G en IR; en fallo renal o acumulación de fármacos de excreción renal (litio, digoxina, aminoglucósidos, atenolol, metanol/etilenglicol) priorizar <strong>depuración extrarrenal</strong> precoz. Vigilar interacciones y polifarmacia en el anciano.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- BLOQUE 15: ANTÍDOTOS Y CALCULADORA DE DOSIS -->
+      <section class="clinical-section searchable-section" id="sec-antidotos" data-category="antidotos">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">15. Antídotos de uso urgente y calculadora posológica adulto / pediatría</h2>
+            <p class="section-sub">Introduce el peso del paciente para calcular dosis orientativas basadas en las pautas de las fuentes hospitalarias (HUSC, Albacete, FETOC, Ingesa).</p>
+          </div>
+          <span class="chip" data-status="ok">Cálculo en tiempo real</span>
+        </div>
+
+        <div class="panel-box" style="margin-bottom: var(--space-md);">
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-md); align-items:end;">
+            <div class="field-group">
+              <label class="field-label" for="peso-slider">Peso del paciente (kg) — Control deslizante</label>
+              <input type="range" id="peso-slider" min="5" max="140" value="70" oninput="syncWeightFromSlider(this.value)">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="peso-num">Peso exacto (kg)</label>
+              <input type="number" id="peso-num" class="input-control" min="5" max="140" value="70" oninput="syncWeightFromNumber(this.value)">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="grupo-edad">Perfil clínico</label>
+              <select id="grupo-edad" class="select-control" onchange="updateAntidoteCalc()">
+                <option value="adulto">Adulto</option>
+                <option value="pediatria">Pediatría</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="filtro-renal">Ajuste / Precaución orgánica</label>
+              <select id="filtro-renal" class="select-control" onchange="updateAntidoteCalc()">
+                <option value="normal">Función renal/hepática conservada</option>
+                <option value="ir">Insuficiencia renal (IR)</option>
+                <option value="ih">Insuficiencia hepática (IH)</option>
+              </select>
+            </div>
+          </div>
+          <div id="calc-summary" class="callout" data-status="ok" style="margin-bottom:0;"></div>
+        </div>
+
+        <div class="table-wrap">
+          <table id="antidotes-table">
+            <thead>
+              <tr>
+                <th>Antídoto (Presentación)</th>
+                <th>Indicación principal</th>
+                <th>Dosis calculada / Pauta inicial</th>
+                <th>Mantenimiento y ajustes (IR/IH / Observaciones)</th>
+                <th>Almacenamiento hospitalario</th>
+              </tr>
+            </thead>
+            <tbody id="antidotes-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- BLOQUE 16: CASOS CLÍNICOS INTERACTIVOS -->
+      <section class="clinical-section searchable-section" id="sec-casos" data-category="antidotos">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">16. Casos clínicos interactivos resueltos paso a paso</h2>
+            <p class="section-sub">Simulación de decisiones reales en Urgencias basada en los algoritmos y protocolos del cuaderno.</p>
+          </div>
+          <span id="case-score-chip" class="chip" data-status="info">0 / 3 casos resueltos</span>
+        </div>
+
+        <div class="case-tabs" role="tablist" aria-label="Selector de casos clínicos">
+          <button type="button" class="pill-btn" aria-pressed="true" onclick="selectCase(0, this)">Caso 1 · Varón con QRS 180 ms y sequedad</button>
+          <button type="button" class="pill-btn" aria-pressed="false" onclick="selectCase(1, this)">Caso 2 · Visión nublada y gap osmolar</button>
+          <button type="button" class="pill-btn" aria-pressed="false" onclick="selectCase(2, this)">Caso 3 · Incendio con lactato elevado</button>
+        </div>
+
+        <div id="case-container" class="panel-box"></div>
+      </section>
+
+      <!-- BLOQUE 17: BIBLIOGRAFÍA -->
+      <section class="clinical-section" id="sec-bibliografia">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">17. Fuentes y bibliografía del cuaderno</h2>
+            <p class="section-sub">Todo el contenido clínico, dosis y criterios provienen exclusivamente de los siguientes documentos de referencia.</p>
+          </div>
+          <span class="chip">Trazabilidad completa</span>
+        </div>
+        <ul class="compact-list">
+          <li><strong>Guías para el manejo de Urgencias Toxicológicas</strong> — Ministerio de Salud y Protección Social.</li>
+          <li><strong>Guía Práctica de Administración de Antídotos y Antagonistas</strong> — Hospital Universitario San Cecilio (HUSC).</li>
+          <li><strong>Guía de Administración de Antídotos y Antagonistas</strong> — Complejo Hospitalario Universitario de Albacete.</li>
+          <li><strong>Guía Práctica de Antídotos</strong> — INGESA, Ministerio de Sanidad.</li>
+          <li><strong>Intoxicaciones Agudas y Toxicología Clínica</strong> — Fundación Española de Toxicología Clínica (FETOC) · Capítulos de Toxíndromes (Rovira E, Nogué S), Descontaminación Digestiva, Depuración Extrarrenal y Triaje (Hospital Clínic de Barcelona).</li>
+          <li><strong>Manejo de las intoxicaciones agudas en atención primaria</strong> — SAMFyC.</li>
+          <li><strong>INTOXICACIONES (Protocolo de Urgencias e Instituto Nacional de Toxicología)</strong> y <strong>Toxiconet MurciaSalud</strong>.</li>
+          <li><strong>Papel del nefrólogo en las intoxicaciones</strong> — Escuela de Pacientes.</li>
+          <li><strong>Capítulo muestra</strong> — Manual de Toxicología Clínica (McGraw Hill / Olson KR) y <strong>Harrison's Principles of Internal Medicine (22.ª ed.)</strong> — Envenenamientos, mordeduras y picaduras.</li>
+          <li><strong>Position Paper: Single-Dose Activated Charcoal</strong> — EAPCCT, y <strong>Recommendations on the administration of activated charcoal</strong> — Clinical Toxicology Recommendations Collaborative.</li>
+          <li><strong>Recreational Drug Overdose—Clinical Value of Toxicological Analysis</strong> (PMC), <strong>Severe methanol poisoning treated with a novel hemodialysis system</strong>, <strong>Antidotes in Clinical Toxicology—Critical Review</strong> y <strong>Revista de Toxicología 31(1)</strong>.</li>
+        </ul>
+      </section>
+    </main>
+  </div>
+</div>
+
+<api-shim></api-shim>
+<script>
+const APP_STATE = {
+  weight: 70,
+  ageGroup: 'adulto',
+  organFilter: 'normal',
+  checklist: {},
+  casesSolved: {},
+  activeCase: 0
+};
+
+const ANTIDOTES_DATA = [
+  {
+    name: `N-Acetilcisteína (NAC)`,
+    prep: `Flumil Antídoto 20% (vial 10 mL/2 g) · Hidonac`,
+    indication: `Paracetamol (&gt;150 mg/kg niño o &gt;7,5 g adulto), CCl₄, setas hepatotóxicas`,
+    calcFn: (w) => `IV: Bolo ${(150*w).toFixed(0)} mg (150 mg/kg) en 250 mL SG5% en 1h &rarr; ${(50*w).toFixed(0)} mg en 4h &rarr; ${(100*w).toFixed(0)} mg en 16h. VO: ${(140*w).toFixed(0)} mg + 17×${(70*w).toFixed(0)} mg c/4h`,
+    maint: `Prolongar última dosis si transaminasas alteradas al finalizar pauta. Carbón activado la adsorbe in vitro.`,
+    storage: `Armario de antídotos (farmacia)`
+  },
+  {
+    name: `Naloxona`,
+    prep: `Ampollas 0,4 mg / 1 mL`,
+    indication: `Opioides (heroína, metadona, fentanilo), clonidina`,
+    calcFn: (w, age) => age === 'pediatria'
+      ? `0,01–0,1 mg/kg IV/IM/IO (aprox. ${(0.01*w).toFixed(2)}–${(0.1*w).toFixed(1)} mg); perfusión metadona: ${(0.1*w).toFixed(1)} mg/kg`
+      : `Bolo 0,4 mg (coma), 0,8 mg (depresión resp.), 1,2 mg (parada); repetir c/1–2 min hasta 4–10 mg (máx 10–20 mg)`,
+    maint: `Vida media larga (metadona): perfusión 4 mg en 500 mL SG5% en 6 h. Vigilar síndrome de abstinencia y edema pulmonar.`,
+    storage: `Kardex horizontal`
+  },
+  {
+    name: `Flumazenilo`,
+    prep: `Ampollas 0,5 mg/5 mL y 1 mg/10 mL`,
+    indication: `Benzodiacepinas puras`,
+    calcFn: () => `Bolo 0,25 mg IV en 1 min; repetir c/min hasta Glasgow &ge;12 (máx 2 mg = 8 bolos)`,
+    maint: `Perfusión si resedación: 2 mg en 500 mL SG5% en 6 h. CONTRAINDICADO si agitación, epilepsia o coingesta proconvulsivante (ADT).`,
+    storage: `Kardex horizontal`
+  },
+  {
+    name: `Bicarbonato sódico 1M (8,4%)`,
+    prep: `Ampolla 10 mL = 10 mEq (0,84 g)`,
+    indication: `ADT (QRS ancho), salicilatos, barbitúricos, cloro inhalado`,
+    calcFn: (w) => `ADT: Bolo ${(1*w).toFixed(0)}–${(2*w).toFixed(0)} mEq (1–2 mEq/kg) o 50–100 mEq IV en 1 h. Cloro: nebulizar 3 mL 1M + 7 mL agua`,
+    maint: `Mantener pH sérico 7,45–7,50 en ADT; alcalinización urinaria en salicilatos. Riesgo de alcalosis, hipopotasemia e hipernatremia.`,
+    storage: `Almacén de sueros`
+  },
+  {
+    name: `Atropina`,
+    prep: `Ampolla 1 mg / 1 mL`,
+    indication: `Insecticidas organofosforados, carbamatos, bradicardia colinérgica`,
+    calcFn: () => `Bolo IV 1 mg cada 2–3 min hasta revertir broncoespasmo y bradicardia (&gt;20 mg/h en casos graves)`,
+    maint: `Perfusión continua en SF si requerimientos horarios altos. Suspender ante signos de intoxicación atropínica (delirio).`,
+    storage: `Kardex horizontal`
+  },
+  {
+    name: `Pralidoxima (2-PAM)`,
+    prep: `Contrathion vial 200 mg`,
+    indication: `Organofosforados (debilidad muscular, coma)`,
+    calcFn: () => `1 g en 100 mL SG5% IV a pasar en 1 hora`,
+    maint: `Repetir 1 g cada 6 horas durante 2–3 días según evolución. Administrar fotoprotegida.`,
+    storage: `Armario de antídotos`
+  },
+  {
+    name: `Hidroxocobalamina`,
+    prep: `Cyanokit viales 2,5 g + 100 mL disolvente`,
+    indication: `Cianuro e inhalación de humo de incendios`,
+    calcFn: (w) => w < 35
+      ? `Peso &lt;35 kg: 2,5 g IV en 10 min (5 g si parada cardíaca)`
+      : `Adultos (&ge;35 kg): 5 g IV en 10 min (10 g si parada cardíaca), fotoprotegida`,
+    maint: `Repetir 5 g en 15 min a la hora si mala respuesta. Si persiste shock/acidosis, añadir Tiosulfato sódico 20% 50 mL IV.`,
+    storage: `Armario de antídotos (fotoproteger)`
+  },
+  {
+    name: `Azul de metileno`,
+    prep: `Vial 5 mL al 1% (50 mg)`,
+    indication: `Metahemoglobinemia sintomática / &gt;20%`,
+    calcFn: (w) => `Inicial: ${(1*w).toFixed(0)} mg (1 mg/kg) IV en 100 mL SG5% en 15 min (${(2*w).toFixed(0)} mg si muy grave). Máx acumulado: ${(7*w).toFixed(0)} mg (7 mg/kg)`,
+    maint: `Reevaluar a los 45 min. CONTRAINDICADO en déficit de G6PD (usar ácido ascórbico). Vigilar glucemia.`,
+    storage: `Kardex horizontal`
+  },
+  {
+    name: `Fomepizol (4-metilpirazol)`,
+    prep: `Vial 20 mL (5 mg/mL = 100 mg)`,
+    indication: `Metanol, etilenglicol, interacción etanol-disulfiram`,
+    calcFn: (w) => `Carga: ${(15*w).toFixed(0)} mg (15 mg/kg) en 250 mL SF en 45 min &rarr; Mantenimiento: ${(10*w).toFixed(0)} mg (10 mg/kg) a las 12, 24, 36 y 48 h`,
+    maint: `De elección frente a etanol, especialmente si coingesta o tratamiento con disulfiram. Ajustar frecuencia durante hemodiálisis.`,
+    storage: `Farmacia / Antídotos`
+  },
+  {
+    name: `Glucagón`,
+    prep: `Glucagon-Gen ampolla 1 mg`,
+    indication: `Betabloqueantes, calcioantagonistas, hipoglucemia por insulina`,
+    calcFn: (w) => `Bolo IV: ${Math.min(10, 0.1*w).toFixed(1)} mg (0,1 mg/kg, máx 10 mg) en 3 min &rarr; Perfusión: ${Math.min(5, 0.07*w).toFixed(2)} mg/h (0,07 mg/kg/h, máx 5 mg/h)`,
+    maint: `Preparar perfusión de 6 h en 500 mL SG5%. Puede causar hiperglucemia o vómitos.`,
+    storage: `Kardex frigorífico (nevera)`
+  },
+  {
+    name: `Cloruro cálcico 10%`,
+    prep: `Ampolla 10 mL = 1 g (9,13 mEq Ca++)`,
+    indication: `Calcioantagonistas, ácido fluorhídrico, hipermagnesemia`,
+    calcFn: () => `10 mL IV en 5 min; repetir a los 15 min si precisa (máx 40 mL en 1 h)`,
+    maint: `Aporta el doble de Ca++ que el gluconato. Contraindicado si Ca iónico &gt;1,5 mmol/L.`,
+    storage: `Kardex / Carro paradas`
+  },
+  {
+    name: `Ciproheptadina`,
+    prep: `Periactín comprimidos 4 mg`,
+    indication: `Síndrome serotoninérgico moderado-grave`,
+    calcFn: () => `Inicial: 12 mg VO o SNG &rarr; Mantenimiento: 2 mg cada 2 horas durante 24 h`,
+    maint: `Si no responde, valorar olanzapina (10 mg VO/SL) o clorpromazina (50–100 mg IM).`,
+    storage: `Farmacia`
+  },
+  {
+    name: `Fisostigmina`,
+    prep: `Anticholium ampollas 2 mg/5 mL`,
+    indication: `Síndrome anticolinérgico central grave (delirio/coma)`,
+    calcFn: () => `Bolo IV lento 1 mg en 1 min; repetir c/5 min si precisa (máx 8 mg)`,
+    maint: `Monitorización ECG continua. CONTRAINDICADA si bradicardia, hipotensión o trastorno de conducción.`,
+    storage: `Armario de antídotos`
+  },
+  {
+    name: `Deferoxamina`,
+    prep: `Desferin vial 0,5 g`,
+    indication: `Intoxicación grave por hierro o aluminio`,
+    calcFn: (w) => `IV: ${(15*w).toFixed(0)} mg (15 mg/kg) en 100 mL SG5% en 1 hora; repetir c/4 h en casos graves`,
+    maint: `Alcalinizar orina (pH 7–8). La quelación tiñe la orina de color rosado (si persiste a las 24 h, prolongar 6–12 h).`,
+    storage: `Armario de antídotos`
+  },
+  {
+    name: `Fitomenadiona (Vitamina K)`,
+    prep: `Konakion ampolla 10 mg / 1 mL`,
+    indication: `Anticoagulantes y raticidas cumarínicos`,
+    calcFn: () => `10 mg IV en 100 mL SG5%, repetir cada 12 horas según TP/INR`,
+    maint: `Si diátesis hemorrágica activa, asociar plasma fresco congelado.`,
+    storage: `Kardex horizontal`
+  },
+  {
+    name: `Bencilpenicilina G sódica`,
+    prep: `Vial 2 millones UI`,
+    indication: `Setas hepatotóxicas (<em>Amanita phalloides</em>)`,
+    calcFn: () => `2 millones UI IV cada 2 horas hasta 72 h tras la ingesta`,
+    maint: `AJUSTE RENAL: Reducir dosis en insuficiencia renal. Si alergia a penicilina, sustituir por silibinina.`,
+    storage: `Kardex horizontal`
+  },
+  {
+    name: `L-Carnitina / Piridoxina / Lípidos / Idarucizumab / Sugammadex`,
+    prep: `Presentaciones específicas hospitalarias`,
+    indication: `Valproato (L-carnitina) · Isoniazida (Piridoxina) · Anestésicos locales/liposolubles (Lípidos) · Dabigatrán (Idarucizumab) · Rocuronio (Sugammadex)`,
+    calcFn: () => `Piridoxina (INH): 1.500 mg en 100 mL SG5% (15 min) + 3.500 mg en 500 mL SG5% (60 min)`,
+    maint: `Consultar protocolo de farmacia HUSC para L-carnitina, emulsión lipídica e idarucizumab (nevera).`,
+    storage: `Kardex / Nevera / Armario`
+  }
+];
+
+const CLINICAL_CASES = [
+  {
+    title: `Caso 1 · Varón de 34 años con agitación, midriasis y QRS 180 ms`,
+    vignette: `Ingresa en Box de Críticos tras ingesta voluntaria hace 3 horas de medicación desconocida. Presenta TA 148/92 mmHg, FC 128 lpm, Tª 38,3 °C, piel y mucosas muy secas, retención urinaria, midriasis bilateral y agitación. ECG: taquicardia sinusal con QRS de 0,18 s (180 ms).`,
+    steps: [
+      {
+        q: `Paso 1 · ¿Qué toxíndrome presenta el paciente y cuál es el grupo farmacológico más probable?`,
+        options: [
+          { text: `Síndrome colinérgico por organofosforados`, ok: false },
+          { text: `Síndrome anticolinérgico con cardiotoxicidad por antidepresivos tricíclicos (ADT)`, ok: true },
+          { text: `Síndrome serotoninérgico puro por ISRS`, ok: false }
+        ],
+        explanation: `Correcto. La piel y mucosas secas (sin diaforesis), retención urinaria, midriasis, febrícula (&le;38,8 °C) y ensanchamiento del QRS &gt;0,16 s son característicos de intoxicación grave por antidepresivos tricíclicos.`
+      },
+      {
+        q: `Paso 2 · ¿Cuál es el tratamiento específico prioritario para el QRS de 180 ms?`,
+        options: [
+          { text: `Bicarbonato sódico 1M (bolos 1–2 mEq/kg o 50–100 mEq IV) buscando pH 7,45–7,50`, ok: true },
+          { text: `Flumazenilo 0,25 mg IV y procainamida`, ok: false },
+          { text: `Atropina 1 mg IV cada 2 minutos`, ok: false }
+        ],
+        explanation: `Correcto. La alcalinización plasmática con bicarbonato sódico IV es el tratamiento de elección para revertir el bloqueo de los canales rápidos de sodio. El flumazenilo y los antiarrítmicos Ia/Ic están contraindicados.`
+      }
+    ]
+  },
+  {
+    title: `Caso 2 · Mujer de 48 años con visión "nublada" y acidosis metabólica`,
+    vignette: `Acude por deterioro del nivel de conciencia tras consumir bebida de origen desconocido ("disolvente/alcohol"). Gasometría: pH 7,12, HCO₃⁻ 9 mEq/L, lactato normal, brecha aniónica 26 mEq/L y gap osmolal de 38 mOsm/kg. Refiere visión borrosa y escotomas.`,
+    steps: [
+      {
+        q: `Paso 1 · ¿Cuál es la sospecha diagnóstica prioritaria?`,
+        options: [
+          { text: `Intoxicación por isopropanol`, ok: false },
+          { text: `Intoxicación por metanol`, ok: true },
+          { text: `Intoxicación por paracetamol`, ok: false }
+        ],
+        explanation: `Correcto. La combinación de acidosis metabólica grave con brecha aniónica aumentada, gap osmolal elevado y alteraciones visuales ("visión nublada") orienta fuertemente a intoxicación por metanol.`
+      },
+      {
+        q: `Paso 2 · ¿Qué combinación terapéutica está indicada de forma urgente?`,
+        options: [
+          { text: `Carbón activado 50 g y lavado gástrico vigoroso`, ok: false },
+          { text: `Fomepizol IV (o etanol) + Folinato cálcico + Tiamina + Bicarbonato + Hemodiálisis`, ok: true },
+          { text: `Naloxona en perfusión y observación 4 horas`, ok: false }
+        ],
+        explanation: `Correcto. El metanol no es adsorbible por el carbón activado. Requiere bloqueo enzimático de la alcohol deshidrogenasa (fomepizol 15 mg/kg o etanol IV), folinato cálcico como cofactor para metabolizar el ácido fórmico y hemodiálisis precoz.`
+      }
+    ]
+  },
+  {
+    title: `Caso 3 · Rescatado de incendio doméstico en coma y acidosis láctica`,
+    vignette: `Varón de 52 años rescatado de un incendio en espacio cerrado. Glasgow 5, hipotenso (TA 78/45 mmHg), hollín en fosas nasales, SatO₂ por pulsioximetría aparentemente normal, pero acidosis metabólica severa con lactato muy elevado.`,
+    steps: [
+      {
+        q: `Paso 1 · Además de oxígeno al 100% por sospecha de CO, ¿qué intoxicación concomitante amenaza la vida de forma inmediata?`,
+        options: [
+          { text: `Intoxicación por cianuro por inhalación de humo`, ok: true },
+          { text: `Intoxicación por etilenglicol`, ok: false },
+          { text: `Síndrome neuroléptico maligno`, ok: false }
+        ],
+        explanation: `Correcto. En víctimas de incendios en espacios cerrados con coma, shock y acidosis láctica severa, debe asumirse intoxicación simultánea por monóxido de carbono y cianuro.`
+      },
+      {
+        q: `Paso 2 · ¿Cuál es el antídoto específico de primera línea y su pauta?`,
+        options: [
+          { text: `Azul de metileno 1 mg/kg IV en 15 min`, ok: false },
+          { text: `Hidroxocobalamina (Cyanokit) 5 g IV en 10 min fotoprotegida (10 g si parada)`, ok: true },
+          { text: `Deferoxamina 15 mg/kg/h IV`, ok: false }
+        ],
+        explanation: `Correcto. La hidroxocobalamina quela el cianuro formando cianocobalamina atóxica sin inducir metahemoglobinemia (a diferencia de los nitritos). Puede asociarse tiosulfato sódico al 20% si la evolución es desfavorable.`
+      }
+    ]
+  }
+];
+
+let currentCat = 'all';
+
+function saveAppState() {
+  if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+    window.notebookAppApi.setAppState(APP_STATE).catch(() => {});
+  }
+}
+
+function scrollToSection(id) {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function applyGlobalFilter() {
+  const input = document.getElementById('global-search');
+  const q = input ? input.value.trim().toLowerCase() : '';
+  const sections = document.querySelectorAll('.searchable-section');
+  let visibleCount = 0;
+
+  sections.forEach((sec) => {
+    const cat = sec.dataset.category || 'all';
+    const catMatch = currentCat === 'all' || cat === currentCat;
+    const textMatch = !q || sec.textContent.toLowerCase().includes(q);
+    if (catMatch && textMatch) {
+      sec.classList.remove('hidden');
+      visibleCount++;
+    } else {
+      sec.classList.add('hidden');
+    }
+  });
+
+  const rows = document.querySelectorAll('#antidotes-tbody tr');
+  rows.forEach((row) => {
+    if (!q || row.textContent.toLowerCase().includes(q)) {
+      row.classList.remove('hidden');
+    } else {
+      row.classList.add('hidden');
+    }
+  });
+
+  const fb = document.getElementById('search-feedback');
+  if (fb) {
+    fb.textContent = q
+      ? `Filtro activo ("${q}"): ${visibleCount} bloques clínicos coinciden.`
+      : `Mostrando ${visibleCount} de 16 bloques asistenciales.`;
+  }
+}
+
+function setCategoryFilter(cat, btn) {
+  currentCat = cat;
+  document.querySelectorAll('.filter-pills .pill-btn').forEach((b) => {
+    b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+  });
+  applyGlobalFilter();
+}
+
+function resetSearch() {
+  const input = document.getElementById('global-search');
+  if (input) input.value = '';
+  const allBtn = document.querySelector('.filter-pills .pill-btn[data-cat="all"]');
+  setCategoryFilter('all', allBtn);
+}
+
+function toggleChecklist(cb) {
+  const key = cb.dataset.check;
+  const label = cb.closest('.checklist-item');
+  if (cb.checked) {
+    APP_STATE.checklist[key] = true;
+    if (label) label.classList.add('checked');
+  } else {
+    delete APP_STATE.checklist[key];
+    if (label) label.classList.remove('checked');
+  }
+  updateChecklistProgress();
+  saveAppState();
+}
+
+function updateChecklistProgress() {
+  const total = document.querySelectorAll('#abcde-checklist input[type="checkbox"]').length;
+  const done = Object.keys(APP_STATE.checklist).length;
+  const el = document.getElementById('checklist-progress');
+  if (el) el.textContent = `${done}/${total} pasos`;
+}
+
+function resetChecklist(btn) {
+  if (btn && btn.dataset.armed !== 'true') {
+    btn.dataset.armed = 'true';
+    btn.textContent = 'Confirmar reinicio';
+    return;
+  }
+  if (btn) {
+    btn.dataset.armed = 'false';
+    btn.textContent = 'Reiniciar checklist';
+  }
+  APP_STATE.checklist = {};
+  document.querySelectorAll('#abcde-checklist input[type="checkbox"]').forEach((cb) => {
+    cb.checked = false;
+    const label = cb.closest('.checklist-item');
+    if (label) label.classList.remove('checked');
+  });
+  updateChecklistProgress();
+  saveAppState();
+}
+
+function computeDecontam() {
+  const sub = document.getElementById('dd-sustancia')?.value;
+  const time = document.getElementById('dd-tiempo')?.value;
+  const state = document.getElementById('dd-conciencia')?.value;
+  const out = document.getElementById('dd-output');
+  if (!out || !sub || !time || !state) return;
+
+  let msg = '';
+  let status = 'ok';
+
+  if (sub === 'caustico') {
+    status = 'alert';
+    msg = `<strong>Contraindicado el vaciamiento y carbón activado:</strong> No inducir vómito ni colocar sonda de lavado ni administrar carbón activado (no adsorbe cáusticos y dificulta la endoscopia). Solicitar Rx tórax/abdomen y valorar endoscopia precoz.`;
+  } else if (sub === 'bodypacker') {
+    status = 'info';
+    msg = `<strong>Body-packer asintomático:</strong> Indicación de <strong>irrigación intestinal total con polietilenglicol</strong> (250 mL cada 15 min o 1–2 L/h) + Rx de control tras evacuación. Si se torna sintomático (Nivel I), cirugía urgente.`;
+  } else if (sub === 'noadsorbible') {
+    status = 'warn';
+    msg = `<strong>Tóxico NO adsorbible por carbón activado:</strong> El carbón es ineficaz. Si ingesta masiva de hierro o litio, indicar <strong>irrigación intestinal total con PEG</strong> (y Rx abdomen si hierro). Si alcoholes tóxicos/glicoles: priorizar bloqueo ADH (fomepizol/etanol) y hemodiálisis si criterios; aspiración gástrica simple solo si muy precoz.`;
+  } else if (state === 'obnubilado') {
+    status = 'alert';
+    msg = `<strong>Protección previa obligatoria de vía aérea:</strong> Intubar con tubo endotraqueal con neumotaponamiento antes de cualquier maniobra. ${time === 'lt1' || time === '1to2' || sub === 'retard' ? 'En ingesta potencialmente letal reciente (&lt;1–2 h, o hasta 6–12 h en opioides/ADT), realizar lavado gástrico en decúbito lateral izquierdo seguido de carbón activado (1 g/kg).' : 'Fuera de ventana para lavado gástrico; valorar dosis repetidas de carbón activado si fármaco con circulación enterohepática o retard.'}`;
+  } else {
+    if (time === 'lt1' || time === '1to2') {
+      msg = `<strong>Carbón activado (1.ª elección):</strong> Administrar 1 g/kg (25–50 g) vía oral. ${sub === 'retard' ? 'Por retraso de vaciado/liberación sostenida, considerar dosis repetidas (0,25–1 g/kg c/2–4 h) o PEG si ingesta masiva.' : 'El lavado gástrico solo se reserva para ingestas potencialmente letales en la primera hora.'}`;
+    } else if (time === '2to6' && sub === 'retard') {
+      status = 'warn';
+      msg = `<strong>Ventana ampliada por fármaco retard/anticolinérgico/opioide:</strong> El carbón activado sigue siendo útil hasta 6–12 h en ADT u opioides. Valorar dosis repetidas de carbón o irrigación intestinal si comprimidos de liberación sostenida.`;
+    } else {
+      status = 'info';
+      msg = `<strong>Fuera de ventana estándar (&gt; 2–6 h):</strong> No se recomienda descontaminación digestiva rutinaria salvo fármacos de liberación sostenida, circulación enterohepática (MDAC en carbamazepina, teofilina, fenobarbital, salicilatos) o concreciones gástricas.`;
+    }
+  }
+
+  out.dataset.status = status;
+  out.innerHTML = msg;
+}
+
+function filterToxidromes() {
+  const pupil = document.getElementById('tox-pupil')?.value || 'all';
+  const skin = document.getElementById('tox-skin')?.value || 'all';
+  const rows = document.querySelectorAll('#toxidrome-table tbody tr');
+  let count = 0;
+  rows.forEach((tr) => {
+    const pMatch = pupil === 'all' || tr.dataset.pupil === pupil;
+    const sMatch = skin === 'all' || tr.dataset.skin === skin;
+    if (pMatch && sMatch) {
+      tr.classList.remove('hidden');
+      count++;
+    } else {
+      tr.classList.add('hidden');
+    }
+  });
+  const badge = document.getElementById('tox-match-count');
+  if (badge) badge.textContent = `Mostrando ${count} toxíndrome${count === 1 ? '' : 's'}`;
+}
+
+function syncWeightFromSlider(val) {
+  const num = document.getElementById('peso-num');
+  if (num) num.value = val;
+  APP_STATE.weight = Number(val) || 70;
+  updateAntidoteCalc();
+  saveAppState();
+}
+
+function syncWeightFromNumber(val) {
+  const clamped = Math.max(5, Math.min(140, Number(val) || 70));
+  const slider = document.getElementById('peso-slider');
+  if (slider) slider.value = clamped;
+  APP_STATE.weight = clamped;
+  updateAntidoteCalc();
+  saveAppState();
+}
+
+function updateAntidoteCalc() {
+  const ageEl = document.getElementById('grupo-edad');
+  const organEl = document.getElementById('filtro-renal');
+  const w = APP_STATE.weight;
+  const age = ageEl ? ageEl.value : 'adulto';
+  const organ = organEl ? organEl.value : 'normal';
+  APP_STATE.ageGroup = age;
+  APP_STATE.organFilter = organ;
+
+  const summary = document.getElementById('calc-summary');
+  if (summary) {
+    let organNote = `Sin ajuste orgánico especial.`;
+    if (organ === 'ir') organNote = `<strong>Insuficiencia renal:</strong> Reducir bencilpenicilina G; priorizar hemodiálisis precoz en litio, metanol, etilenglicol, salicilatos y fármacos de excreción renal.`;
+    if (organ === 'ih') organNote = `<strong>Insuficiencia hepática:</strong> Prolongar perfusión de NAC (100 mg/kg/16 h) hasta normalizar función hepática; precaución con fármacos de metabolismo hepático (ADT, benzodiacepinas, teofilina).`;
+    summary.innerHTML = `<div class="callout-title">Paciente de ${w} kg · ${age === 'pediatria' ? 'Pediatría' : 'Adulto'}</div><p style="margin:0;">Carbón activado dosis única: <strong>${Math.min(100, w)} g</strong> (1 g/kg) · Lavado gástrico infantil: evitar exceso de agua libre (riesgo de hipotermia/hiponatremia). ${organNote}</p>`;
+  }
+
+  const tbody = document.getElementById('antidotes-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = ANTIDOTES_DATA.map((a) => `
+    <tr>
+      <td><strong>${a.name}</strong><br><span style="color:var(--on-surface-variant); font-size:0.82rem;">${a.prep}</span></td>
+      <td>${a.indication}</td>
+      <td class="num">${a.calcFn(w, age)}</td>
+      <td>${a.maint}</td>
+      <td><span class="chip" data-status="info">${a.storage}</span></td>
+    </tr>
+  `).join('');
+  saveAppState();
+}
+
+function selectCase(idx, btn) {
+  APP_STATE.activeCase = idx;
+  document.querySelectorAll('.case-tabs .pill-btn').forEach((b) => {
+    b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+  });
+  renderCase(idx);
+  saveAppState();
+}
+
+function renderCase(idx) {
+  const c = CLINICAL_CASES[idx];
+  const box = document.getElementById('case-container');
+  if (!c || !box) return;
+
+  const saved = APP_STATE.casesSolved[idx] || {};
+  let html = `<h3 style="margin-top:0;">${c.title}</h3><p>${c.vignette}</p>`;
+  c.steps.forEach((step, sIdx) => {
+    const picked = saved[sIdx];
+    html += `<div style="margin-top: var(--space-md); padding-top: var(--space-md); border-top: 1px solid var(--outline-variant);">
+      <div style="font-weight:700; margin-bottom: var(--space-sm);">${step.q}</div>
+      <div style="display:flex; flex-direction:column; gap: var(--space-xs);">`;
+    step.options.forEach((opt, oIdx) => {
+      let cls = 'case-option';
+      if (picked !== undefined) {
+        if (opt.ok) cls += ' correct';
+        else if (picked === oIdx) cls += ' wrong';
+      }
+      html += `<button type="button" class="${cls}" onclick="answerCase(${idx}, ${sIdx}, ${oIdx})">${opt.text}</button>`;
+    });
+    html += `</div>`;
+    if (picked !== undefined) {
+      const isOk = step.options[picked]?.ok;
+      html += `<div class="callout" data-status="${isOk ? 'ok' : 'alert'}" style="margin-top: var(--space-sm); margin-bottom:0;">${step.explanation}</div>`;
+    }
+    html += `</div>`;
+  });
+  box.innerHTML = html;
+  updateCaseScore();
+}
+
+function answerCase(caseIdx, stepIdx, optIdx) {
+  if (!APP_STATE.casesSolved[caseIdx]) APP_STATE.casesSolved[caseIdx] = {};
+  APP_STATE.casesSolved[caseIdx][stepIdx] = optIdx;
+  renderCase(caseIdx);
+  saveAppState();
+}
+
+function updateCaseScore() {
+  let solved = 0;
+  CLINICAL_CASES.forEach((c, idx) => {
+    const rec = APP_STATE.casesSolved[idx] || {};
+    const allCorrect = c.steps.every((st, sIdx) => rec[sIdx] !== undefined && st.options[rec[sIdx]]?.ok);
+    if (allCorrect) solved++;
+  });
+  const chip = document.getElementById('case-score-chip');
+  if (chip) {
+    chip.textContent = `${solved} / ${CLINICAL_CASES.length} casos resueltos`;
+    chip.dataset.status = solved === CLINICAL_CASES.length ? 'ok' : 'info';
+  }
+}
+
+function setupSidebarObserver() {
+  const links = document.querySelectorAll('#sidebar-nav .nav-link');
+  const sections = document.querySelectorAll('.clinical-section');
+  if (!('IntersectionObserver' in window) || !sections.length) return;
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        links.forEach((l) => {
+          l.classList.toggle('active', l.getAttribute('href') === `#${id}`);
+        });
+      }
+    });
+  }, { rootMargin: '-15% 0px -70% 0px', threshold: 0.05 });
+  sections.forEach((s) => obs.observe(s));
+}
+
+async function initApp() {
+  if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+    try {
+      const state = await window.notebookAppApi.getAppState();
+      if (state && typeof state === 'object') {
+        if (typeof state.weight === 'number') APP_STATE.weight = state.weight;
+        if (state.ageGroup) APP_STATE.ageGroup = state.ageGroup;
+        if (state.organFilter) APP_STATE.organFilter = state.organFilter;
+        if (state.checklist && typeof state.checklist === 'object') APP_STATE.checklist = state.checklist;
+        if (state.casesSolved && typeof state.casesSolved === 'object') APP_STATE.casesSolved = state.casesSolved;
+        if (typeof state.activeCase === 'number') APP_STATE.activeCase = state.activeCase;
+      }
+    } catch (e) {}
+  }
+
+  const slider = document.getElementById('peso-slider');
+  const num = document.getElementById('peso-num');
+  const age = document.getElementById('grupo-edad');
+  const organ = document.getElementById('filtro-renal');
+  if (slider) slider.value = APP_STATE.weight;
+  if (num) num.value = APP_STATE.weight;
+  if (age) age.value = APP_STATE.ageGroup;
+  if (organ) organ.value = APP_STATE.organFilter;
+
+  document.querySelectorAll('#abcde-checklist input[type="checkbox"]').forEach((cb) => {
+    const checked = Boolean(APP_STATE.checklist[cb.dataset.check]);
+    cb.checked = checked;
+    const label = cb.closest('.checklist-item');
+    if (label) label.classList.toggle('checked', checked);
+  });
+
+  updateChecklistProgress();
+  computeDecontam();
+  filterToxidromes();
+  updateAntidoteCalc();
+
+  const tabBtns = document.querySelectorAll('.case-tabs .pill-btn');
+  if (tabBtns[APP_STATE.activeCase]) {
+    selectCase(APP_STATE.activeCase, tabBtns[APP_STATE.activeCase]);
+  } else {
+    renderCase(0);
+  }
+
+  setupSidebarObserver();
+  if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+    window.notebookAppApi.notifyAppReady();
+  }
+}
+
+document.addEventListener('DOMContentLoaded', initApp);
+</script>
+</body>
+</html>

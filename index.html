@@ -62,7 +62,7 @@
         </div>
         <div class="hero-actions">
           <a href="#guias-interactivas" class="btn btn-ecg">
-            <i class="fa-solid fa-laptop-medical"></i> Guías Clínicas Interactivas (10)
+            <i class="fa-solid fa-laptop-medical"></i> Guías Clínicas Interactivas (13)
           </a>
           <a href="#curriculum" class="btn btn-primary">Ver Currículum</a>
           <a href="#blog" class="btn btn-secondary">Leer Artículos</a>
@@ -292,10 +292,36 @@
         <span class="section-subtitle">Biblioteca Interactiva</span>
         <h2>Guías Clínicas Interactivas</h2>
         <div class="section-bar"></div>
-        <p class="guides-section-lead">Herramientas clínicas interactivas para consulta rápida en urgencias y atención primaria: algoritmos diagnósticos y terapéuticos, banderas rojas, vademécum de urgencias y casos clínicos de autoevaluación.</p>
+        <p class="guides-section-lead">Herramientas clínicas interactivas organizadas por ámbito asistencial — urgencias y atención primaria — con algoritmos diagnósticos y terapéuticos, banderas rojas, vademécum, calculadoras y casos clínicos.</p>
       </div>
 
-      <div class="interactive-guides-grid">
+      <!-- Filtro de Categorías de Guías -->
+      <div class="guides-filter-bar" id="guidesFilters" role="tablist" aria-label="Filtrar guías por categoría">
+        <button type="button" class="guide-filter-btn active" data-guide-filter="all" role="tab" aria-selected="true">
+          <i class="fa-solid fa-layer-group"></i> Todas <span class="guide-filter-count">13</span>
+        </button>
+        <button type="button" class="guide-filter-btn" data-guide-filter="urgencias" role="tab" aria-selected="false">
+          <i class="fa-solid fa-kit-medical"></i> Urgencias Clínicas <span class="guide-filter-count">12</span>
+        </button>
+        <button type="button" class="guide-filter-btn" data-guide-filter="atencion-primaria" role="tab" aria-selected="false">
+          <i class="fa-solid fa-hand-holding-heart"></i> Atención Primaria <span class="guide-filter-count">1</span>
+        </button>
+      </div>
+
+      <!-- Categoría: Urgencias Clínicas -->
+      <div class="guides-category-group" data-guide-category="urgencias">
+        <div class="guides-category-header">
+          <div class="guides-category-title-wrap">
+            <span class="guides-category-icon"><i class="fa-solid fa-kit-medical"></i></span>
+            <div>
+              <h3>Urgencias Clínicas</h3>
+              <p>Protocolos de actuación tiempo-dependiente, algoritmos de triaje y manejo agudo en servicios de urgencias.</p>
+            </div>
+          </div>
+          <span class="guides-category-count">12 guías</span>
+        </div>
+
+        <div class="interactive-guides-grid">
         <div class="interactive-resource-card">
           <div class="resource-info">
             <span class="video-badge"><i class="fa-solid fa-heart-pulse"></i> Cardiología y Urgencias</span>
@@ -433,6 +459,65 @@
               <i class="fa-solid fa-head-side-virus"></i> Abrir Guía
               <i class="fa-solid fa-arrow-right"></i>
             </a>
+          </div>
+        </div>
+
+        <div class="interactive-resource-card">
+          <div class="resource-info">
+            <span class="video-badge"><i class="fa-solid fa-truck-medical"></i> Trauma y Politrauma Grave</span>
+            <h3>Trauma y Politraumatismo en Urgencias</h3>
+            <p class="video-desc">Manual operativo basado en ATLS (10.ª y 11.ª ed.), ACS-TQIP y Guía Europea de Sangrado: 25 capítulos clínicos, algoritmos interactivos, escalas de decisión, farmacología en trauma y casos resueltos.</p>
+          </div>
+          <div class="resource-action">
+            <a href="trauma-y-politraumatismo.html" class="btn btn-ecg">
+              <i class="fa-solid fa-truck-medical"></i> Abrir Guía
+              <i class="fa-solid fa-arrow-right"></i>
+            </a>
+          </div>
+        </div>
+
+        <div class="interactive-resource-card">
+          <div class="resource-info">
+            <span class="video-badge"><i class="fa-solid fa-flask-vial"></i> Toxicología Clínica</span>
+            <h3>Toxicología de Urgencias e Intoxicaciones Agudas</h3>
+            <p class="video-desc">Guía interactiva de consulta rápida en 15 bloques clínicos: estabilización ABCDE, descontaminación digestiva, toxíndromes, sobredosis, alcoholes tóxicos, tabla de antídotos con calculadora posológica y casos clínicos.</p>
+          </div>
+          <div class="resource-action">
+            <a href="toxicologia-urgencias.html" class="btn btn-ecg">
+              <i class="fa-solid fa-flask-vial"></i> Abrir Guía
+              <i class="fa-solid fa-arrow-right"></i>
+            </a>
+          </div>
+        </div>
+        </div>
+      </div>
+
+      <!-- Categoría: Atención Primaria -->
+      <div class="guides-category-group guides-category-primary-care" data-guide-category="atencion-primaria">
+        <div class="guides-category-header">
+          <div class="guides-category-title-wrap">
+            <span class="guides-category-icon"><i class="fa-solid fa-hand-holding-heart"></i></span>
+            <div>
+              <h3>Atención Primaria</h3>
+              <p>Guías clínicas de medicina de familia, seguimiento domiciliario, cuidados paliativos y atención integral al paciente.</p>
+            </div>
+          </div>
+          <span class="guides-category-count">1 guía</span>
+        </div>
+
+        <div class="interactive-guides-grid">
+          <div class="interactive-resource-card">
+            <div class="resource-info">
+              <span class="video-badge video-badge-palliative"><i class="fa-solid fa-hand-holding-heart"></i> Medicina Paliativa y AP</span>
+              <h3>Guía Clínica Integral de Sedación Paliativa</h3>
+              <p class="video-desc">Referencia práctica para el alivio del sufrimiento refractario al final de la vida en España (SECPAL, OMC y Ministerio de Sanidad): marco ético-legal, perfil de 8 fármacos, calculadora de perfusión SC/IV, escalas RASS-PAL y 10 casos clínicos.</p>
+            </div>
+            <div class="resource-action">
+              <a href="sedacion-paliativa.html" class="btn btn-ecg">
+                <i class="fa-solid fa-hand-holding-heart"></i> Abrir Guía
+                <i class="fa-solid fa-arrow-right"></i>
+              </a>
+            </div>
           </div>
         </div>
       </div>
