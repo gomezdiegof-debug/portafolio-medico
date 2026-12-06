@@ -1,0 +1,2107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="vitals">
+  <title>Neutropenia febril: guía clínica avanzada y toma de decisiones</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Figtree:wght@300..900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Vitals) */
+      --background: #ffffff;
+      --surface-container-low: #f1f7f8;
+      --surface-container: #e3f1f3;
+      --surface-container-high: #d5e9ec;
+
+      /* Text */
+      --on-surface: #1b2b33;
+      --on-surface-variant: #46585f;
+
+      /* Rules */
+      --outline: #7b9198;
+      --outline-variant: #d5e3e5;
+
+      /* Accents */
+      --primary: #0f7c8a;
+      --on-primary: #ffffff;
+      --primary-container: #e3f1f3;
+      --on-primary-container: #0a5560;
+      --secondary: #1d5e3a;
+      --tertiary: #2e7d4f;
+      --error: #b3261e;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #0f7c8a;
+      --data-2: #2e7d4f;
+      --data-3: #b86e00;
+      --data-4: #5c5fb0;
+      --data-context: #b8c7ca;
+
+      /* Semantic & focus */
+      --positive: #2e7d4f;
+      --warning: #b86e00;
+      --warning-bg: #fdf4e3;
+      --warning-ink: #7a4900;
+      --focus: #0f7c8a;
+
+      /* Fonts */
+      --font-headline: 'Figtree', sans-serif;
+      --font-body: 'Atkinson Hyperlegible', sans-serif;
+      --font-label: 'Figtree', sans-serif;
+
+      /* Shape */
+      --rounded: 0.625rem;
+      --rounded-lg: 0.875rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --top-bar: 6px solid var(--primary);
+      --status-bar-width: 4px;
+      --card-border: 1px solid var(--outline-variant);
+      --card-lift: 0 1px 2px rgb(27 43 51 / 0.05), 0 6px 16px rgb(27 43 51 / 0.05);
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.125rem, 1.4rem + 2.8vw, 3.35rem);
+      --headline-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.125rem);
+      --subhead-size: clamp(1.1875rem, 1.05rem + 0.5vw, 1.4375rem);
+      --body-size: clamp(1.0625rem, 1rem + 0.2vw, 1.125rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-shell {
+      border-top: var(--top-bar);
+      min-height: 100vh;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1120px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .title {
+      font-size: var(--display-size);
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      line-height: 1.08;
+    }
+    .section-title {
+      font-size: var(--headline-size);
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      line-height: 1.14;
+      margin-bottom: var(--space-sm);
+    }
+    .subhead {
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+      margin-bottom: var(--space-sm);
+    }
+    .kicker {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--primary);
+      display: block;
+      margin-bottom: var(--space-xs);
+    }
+    .lede {
+      font-size: 1.125rem;
+      line-height: 1.6;
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      margin: var(--space-sm) 0 0 0;
+    }
+    .prose {
+      max-width: 68ch;
+      margin: 0 0 var(--space-md) 0;
+    }
+    .prose + .prose {
+      margin-top: var(--space-sm);
+    }
+    .muted-note {
+      font-size: 0.9375rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Hero & Navigation Index */
+    .hero-header {
+      padding-top: var(--space-md);
+      padding-bottom: var(--space-lg);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    .hero-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .toc-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-top: var(--space-lg);
+    }
+    .toc-link {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--on-primary-container);
+      background-color: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-md);
+      text-decoration: none;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .toc-link:hover {
+      background-color: var(--surface-container);
+      border-color: var(--primary);
+    }
+
+    /* Vitals Treatments: Status Card, Chip, Callout */
+    .status-card {
+      background: var(--background);
+      border: var(--card-border);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .status-card[data-status="ok"] { border-left-color: var(--tertiary); }
+    .status-card[data-status="alert"] { border-left-color: var(--error); }
+    .status-card[data-status="warn"] { border-left-color: var(--warning); }
+
+    .kpi-label {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+      line-height: 1.1;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-caption {
+      font-size: 0.9375rem;
+      line-height: 1.45;
+      color: var(--on-surface-variant);
+    }
+    .status-card[data-status="alert"] .kpi-caption { color: var(--error); }
+    .status-card[data-status="ok"] .kpi-caption { color: var(--secondary); }
+    .status-card[data-status="warn"] .kpi-caption { color: var(--warning-ink); }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      background: color-mix(in srgb, var(--tertiary) 14%, var(--background));
+      color: var(--secondary);
+      white-space: nowrap;
+    }
+    .chip[data-status="info"] {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .chip[data-status="alert"] {
+      background: color-mix(in srgb, var(--error) 10%, var(--background));
+      color: var(--error);
+    }
+    .chip[data-status="warn"] {
+      background: var(--warning-bg);
+      color: var(--warning-ink);
+    }
+
+    .callout {
+      background-color: var(--primary-container);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      color: var(--on-primary-container);
+    }
+    .callout[data-status="alert"] {
+      background-color: color-mix(in srgb, var(--error) 8%, var(--background));
+      border-left-color: var(--error);
+      color: var(--on-surface);
+    }
+    .callout[data-status="warn"] {
+      background-color: var(--warning-bg);
+      border-left-color: var(--warning);
+      color: var(--on-surface);
+    }
+    .callout-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: var(--space-xs);
+      display: block;
+    }
+
+    /* Section bands & Layouts */
+    .guide-section {
+      padding-top: var(--space-lg);
+      padding-bottom: var(--space-lg);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    .guide-section:last-of-type {
+      border-bottom: none;
+    }
+    .wash-band {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      border: 1px solid var(--outline-variant);
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .card-grid-wide {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .split-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .split-layout-equal {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    /* Buttons & Interactive Controls */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .btn {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.9375rem;
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      cursor: pointer;
+      border: 1px solid var(--primary);
+      background-color: var(--background);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover {
+      background-color: var(--surface-container-low);
+    }
+    .btn.active, .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover, .btn.active:hover {
+      background-color: var(--on-primary-container);
+      border-color: var(--on-primary-container);
+    }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Filter Pills */
+    .filter-pill {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--outline-variant);
+      background-color: var(--background);
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .filter-pill:hover {
+      background-color: var(--surface-container-low);
+      border-color: var(--primary);
+      color: var(--on-surface);
+    }
+    .filter-pill.active {
+      background-color: var(--primary);
+      border-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      background: var(--background);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9375rem;
+    }
+    thead th {
+      background-color: var(--surface-container-low);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+      padding: var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    tbody td {
+      padding: var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: top;
+    }
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+    tbody tr:hover {
+      background-color: var(--surface-container-low);
+    }
+
+    /* Form Controls for MASCC & Checklists */
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+      display: block;
+      margin-bottom: var(--space-xs);
+    }
+    .toggle-row {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+      padding: var(--space-sm) var(--space-md);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      background: var(--background);
+      cursor: pointer;
+      min-height: 44px;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .toggle-row:hover {
+      background-color: var(--surface-container-low);
+    }
+    .toggle-row.checked {
+      background-color: var(--surface-container-low);
+      border-color: var(--primary);
+    }
+    .toggle-row input[type="checkbox"],
+    .toggle-row input[type="radio"] {
+      width: 20px;
+      height: 20px;
+      margin: 2px 0 0 0;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .toggle-text {
+      flex: 1;
+      font-size: 0.9375rem;
+      line-height: 1.45;
+    }
+    .toggle-pts {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* SVG & Visualization Containers */
+    .viz-box {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      min-height: 300px;
+    }
+    .viz-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.0625rem;
+      color: var(--on-surface);
+      margin-bottom: var(--space-xs);
+    }
+    .range-band {
+      fill: var(--tertiary);
+      fill-opacity: 0.12;
+      stroke: none;
+    }
+    .alert-band {
+      fill: var(--error);
+      fill-opacity: 0.08;
+      stroke: none;
+    }
+    .warn-band {
+      fill: var(--data-3);
+      fill-opacity: 0.1;
+      stroke: none;
+    }
+
+    /* Collapsible Details (Progressive Disclosure for secondary reference) */
+    details.clinical-details {
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      background: var(--background);
+      padding: var(--space-sm) var(--space-md);
+    }
+    details.clinical-details + details.clinical-details {
+      margin-top: var(--space-sm);
+    }
+    details.clinical-details summary {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      padding: var(--space-xs) 0;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      list-style: none;
+    }
+    details.clinical-details summary::-webkit-details-marker {
+      display: none;
+    }
+    details.clinical-details[open] summary {
+      border-bottom: 1px solid var(--outline-variant);
+      margin-bottom: var(--space-md);
+      padding-bottom: var(--space-sm);
+      color: var(--primary);
+    }
+
+    /* Quiz / Clinical Vignettes */
+    .quiz-option {
+      width: 100%;
+      text-align: left;
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: 0.96875rem;
+      line-height: 1.45;
+      cursor: pointer;
+      min-height: 44px;
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .quiz-option:hover:not(:disabled) {
+      background-color: var(--surface-container-low);
+      border-color: var(--primary);
+    }
+    .quiz-option.selected-correct {
+      background-color: color-mix(in srgb, var(--tertiary) 12%, var(--background));
+      border-color: var(--tertiary);
+    }
+    .quiz-option.selected-wrong {
+      background-color: color-mix(in srgb, var(--error) 8%, var(--background));
+      border-color: var(--error);
+    }
+    .quiz-feedback {
+      margin-top: var(--space-md);
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      border-left: var(--status-bar-width) solid var(--primary);
+      background: var(--surface-container-low);
+      font-size: 0.9375rem;
+    }
+    .quiz-feedback[data-status="ok"] {
+      border-left-color: var(--tertiary);
+      background: color-mix(in srgb, var(--tertiary) 10%, var(--background));
+    }
+    .quiz-feedback[data-status="alert"] {
+      border-left-color: var(--error);
+      background: color-mix(in srgb, var(--error) 8%, var(--background));
+    }
+
+    /* Compact clinical lists */
+    .clinical-list {
+      margin: var(--space-xs) 0 0 0;
+      padding-left: 1.25rem;
+    }
+    .clinical-list li {
+      margin-bottom: var(--space-xs);
+    }
+
+    /* Container queries for dense split cards */
+    .card-wrapper { container-type: inline-size; }
+    @container (max-width: 620px) {
+      .split-layout, .split-layout-equal {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .split-layout, .split-layout-equal {
+        grid-template-columns: 1fr;
+      }
+      .wash-band, .panel, .viz-box {
+        padding: var(--space-md);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    .portfolio-back-bar {
+      width: 100%;
+      flex: 0 0 100%;
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--outline-variant);
+    }
+
+    .portfolio-back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      color: var(--on-primary-container);
+      font-family: 'Figtree', sans-serif;
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-decoration: none;
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .portfolio-back-link:hover {
+      background: var(--surface-container);
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .portfolio-author-tag {
+      font-family: 'Figtree', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <main class="page-grid">
+
+      <!-- CABECERA Y MÉTRICAS CRÍTICAS -->
+      <header class="hero-header">
+        <div class="portfolio-back-bar">
+          <a class="portfolio-back-link" href="index.html">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+            Volver al Portafolio
+          </a>
+          <span class="portfolio-author-tag">DIEGO GOMEZ | Médico de Familia &amp; SST</span>
+        </div>
+        <div class="hero-meta-row">
+          <span class="chip" data-status="info">Guía clínica de posgrado y práctica hospitalaria</span>
+          <span class="chip" data-status="alert">Emergencia médica oncohematológica</span>
+        </div>
+        <h1 class="title">Neutropenia febril: fisiopatología, estratificación de riesgo y manejo antimicrobiano</h1>
+        <p class="lede">
+          Documento técnico de referencia para médicos especialistas y en formación avanzada. Integra los umbrales diagnósticos, los defectos inmunes asociados a la terapia antineoplásica, el abordaje empírico de la primera hora, el manejo evolutivo de la fiebre persistente o recrudeciente, la profilaxis, el uso de factores estimulantes y los síndromes infecciosos por órgano.
+        </p>
+
+        <nav aria-label="Índice de secciones de la guía" class="toc-strip">
+          <a class="toc-link" href="#sec-definiciones">1. Definiciones y ventana crítica</a>
+          <a class="toc-link" href="#sec-fisiopatologia">2. Fisiopatología y etiología</a>
+          <a class="toc-link" href="#sec-diagnostico">3. Diagnóstico y escala MASCC</a>
+          <a class="toc-link" href="#sec-manejo-inicial">4. Tratamiento inicial y desescalada</a>
+          <a class="toc-link" href="#sec-evolucion">5. Fiebre persistente y recrudeciente</a>
+          <a class="toc-link" href="#sec-sindromes">6. Síndromes infecciosos específicos</a>
+          <a class="toc-link" href="#sec-prevencion">7. G-CSF, granulocitos y profilaxis</a>
+          <a class="toc-link" href="#sec-casos">8. Casos clínicos de aplicación</a>
+        </nav>
+      </header>
+
+      <section aria-label="Indicadores operativos esenciales">
+        <div class="card-grid">
+          <article class="status-card" data-status="alert">
+            <span class="kpi-label">Definición de fiebre</span>
+            <span class="kpi-value">≥ 38.3 °C</span>
+            <span class="kpi-caption">Toma oral única, o ≥ 38.0 °C sostenida durante ≥ 1 hora</span>
+          </article>
+          <article class="status-card" data-status="alert">
+            <span class="kpi-label">Neutropenia grave</span>
+            <span class="kpi-value">&lt; 0.5 × 10⁹/L</span>
+            <span class="kpi-caption">(&lt; 500/µL) o descenso previsto &lt; 0.5 × 10⁹/L en 48 h</span>
+          </article>
+          <article class="status-card" data-status="info">
+            <span class="kpi-label">Ventana terapéutica</span>
+            <span class="kpi-value">&lt; 60 min</span>
+            <span class="kpi-caption">Evaluación clínica e inicio de antibiótico tras hemocultivos</span>
+          </article>
+          <article class="status-card" data-status="warn">
+            <span class="kpi-label">Documentación habitual</span>
+            <span class="kpi-value">~40% / ~10%</span>
+            <span class="kpi-caption">Infección probada en ~40% de episodios; bacteriemia en ~10%</span>
+          </article>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 1: DEFINICIONES Y CINÉTICA -->
+      <section id="sec-definiciones" class="guide-section">
+        <span class="kicker">Sección 01 · Criterios operativos y cinética de riesgo</span>
+        <h2 class="section-title">La atenuación inflamatoria oculta la infección: por qué la primera hora define el pronóstico</h2>
+
+        <div class="split-layout">
+          <div>
+            <p class="prose">
+              La <strong>neutropenia</strong> se define por un recuento absoluto de neutrófilos (RAN o ANC) inferior a <strong>1.5 × 10⁹/L</strong> (&lt; 1,500 células/µL). Se clasifica como <strong>neutropenia grave</strong> cuando el ANC cae por debajo de <strong>0.5 × 10⁹/L</strong> (&lt; 500/µL) y como <strong>neutropenia profunda</strong> cuando desciende por debajo de <strong>0.1 × 10⁹/L</strong> (&lt; 100/µL). La susceptibilidad infecciosa aumenta en cuanto el ANC baja de 1,000/µL y se acelera exponencialmente por debajo de 500/µL o cuando la aplasia se prolonga <strong>≥ 7 días</strong>.
+            </p>
+            <p class="prose">
+              Se establece el diagnóstico de <strong>neutropenia febril (NF)</strong> ante una temperatura oral única <strong>≥ 38.3 °C</strong> (o ≥ 38.0 °C mantenida durante ≥ 1 hora) en un paciente con ANC &lt; 0.5 × 10⁹/L, o con ANC &lt; 1.0 × 10⁹/L en fase de descenso previsto hacia &lt; 0.5 × 10⁹/L en las siguientes 48 horas.
+            </p>
+            <div class="callout" data-status="alert">
+              <span class="callout-title">Principio clínico fundamental: infección sin signos inflamatorios clásicos</span>
+              Durante la neutropenia grave, la escasez de granulocitos impide formar pus, exudados fluctuantes o consolidaciones radiológicas floridas. Un paciente neutropénico infectado puede carecer de fiebre (especialmente bajo corticoterapia) y manifestar únicamente dolor focal inexplicado, hipersensibilidad, eritema sutil, hipotensión o confusión. Ante cualquier sospecha de infección en un paciente neutropénico, debe aplicarse la misma urgencia diagnóstica y antibioterapia empírica inmediata en <strong>&lt; 1 hora</strong>, sin demorar el primer bolo antibiótico por radiografías o pruebas complementarias.
+            </div>
+          </div>
+
+          <!-- Visual interactivo 1: Espectro ANC & ICAHT -->
+          <div class="viz-box">
+            <div class="viz-title">Espectro de riesgo infeccioso según profundidad y duración del ANC</div>
+            <p class="muted-note" style="margin-bottom: var(--space-md);">
+              Seleccione un perfil clínico para proyectar su zona de riesgo en la escala de neutrófilos y los patógenos predominantes.
+            </p>
+            <div class="btn-row" style="margin-bottom: var(--space-md);" role="group" aria-label="Selector de escenario neutropénico">
+              <button type="button" class="filter-pill active" id="anc-btn-solid" onclick="selectAncScenario('solid')">Tumor sólido (&lt; 7 días)</button>
+              <button type="button" class="filter-pill" id="anc-btn-aml" onclick="selectAncScenario('aml')">Inducción LMA (≥ 10–14 días)</button>
+              <button type="button" class="filter-pill" id="anc-btn-cart" onclick="selectAncScenario('cart')">ICAHT post-CAR-T</button>
+            </div>
+
+            <svg id="anc-svg" viewBox="0 0 480 210" width="100%" role="img" aria-labelledby="anc-svg-title" style="display:block; max-width:100%; height:auto;">
+              <title id="anc-svg-title">Bandas de riesgo infeccioso según recuento absoluto de neutrófilos</title>
+              <!-- Zonas de referencia -->
+              <rect x="20" y="24" width="440" height="36" class="range-band" rx="4" />
+              <rect x="20" y="64" width="440" height="36" class="warn-band" rx="4" />
+              <rect x="20" y="104" width="440" height="44" class="alert-band" rx="4" />
+              <rect x="20" y="152" width="440" height="42" class="alert-band" rx="4" />
+
+              <!-- Líneas divisorias -->
+              <line x1="20" y1="62" x2="460" y2="62" stroke="var(--outline)" stroke-dasharray="4 3" stroke-width="1" />
+              <line x1="20" y1="102" x2="460" y2="102" stroke="var(--error)" stroke-dasharray="4 3" stroke-width="1.2" />
+              <line x1="20" y1="150" x2="460" y2="150" stroke="var(--error)" stroke-width="1.5" />
+
+              <!-- Etiquetas eje Y -->
+              <text x="28" y="46" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--secondary)">≥ 1.5 × 10⁹/L · Rango normal / seguro</text>
+              <text x="28" y="86" font-family="var(--font-label)" font-size="11" font-weight="600" fill="var(--warning-ink)">0.5 – 1.5 × 10⁹/L · Neutropenia leve-moderada</text>
+              <text x="28" y="128" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--error)">0.1 – 0.5 × 10⁹/L · Neutropenia grave (riesgo bacteriano ↑)</text>
+              <text x="28" y="176" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--error)">&lt; 0.1 × 10⁹/L · Profunda (riesgo fúngico si ≥ 7–14 d)</text>
+
+              <!-- Marcador dinámico del escenario -->
+              <g id="anc-marker-group" transform="translate(0, 0)">
+                <line x1="365" y1="18" x2="365" y2="196" stroke="var(--primary)" stroke-width="2" stroke-dasharray="2 2" />
+                <circle id="anc-marker-dot" cx="365" cy="126" r="8" fill="var(--error)" stroke="var(--background)" stroke-width="2.5" />
+                <rect id="anc-marker-pill" x="275" y="108" width="80" height="22" rx="11" fill="var(--on-surface)" />
+                <text id="anc-marker-label" x="315" y="123" text-anchor="middle" font-family="var(--font-label)" font-size="10" font-weight="700" fill="var(--background)">&lt; 0.5 · ≤ 7d</text>
+              </g>
+            </svg>
+
+            <div id="anc-scenario-detail" class="status-card" data-status="info" style="margin-top: var(--space-md);">
+              <span class="kpi-label" id="anc-detail-title">Escenario: Quimioterapia estándar de tumor sólido</span>
+              <p class="muted-note" id="anc-detail-text" style="color: var(--on-surface);">
+                Duración habitual &lt; 7 días. El riesgo predominante es bacteriano (flora cutánea y entérica). Si el paciente permanece clínicamente estable, sin comorbilidades ni mucositis severa, suele clasificar como bajo riesgo tras evaluar la escala MASCC.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gradación ICAHT (Tabla 13.3 Bedside Hematology) -->
+        <details class="clinical-details" style="margin-top: var(--space-lg);">
+          <summary>
+            <span>Criterios de consenso EHA/EBMT para gradación de hematotoxicidad asociada a células efectoras inmunitarias (ICAHT)</span>
+            <span class="chip" data-status="info">Terapia celular / CAR-T</span>
+          </summary>
+          <p class="prose">
+            En receptores de terapia celular adoptiva (CAR-T) y anticuerpos biespecíficos, la neutropenia sigue un patrón bifásico que requiere clasificación específica (ICAHT temprana en los días 0–30 y tardía después del día +30):
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Fase ICAHT</th>
+                  <th>Grado 1</th>
+                  <th>Grado 2</th>
+                  <th>Grado 3</th>
+                  <th>Grado 4</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Temprana (Día 0–30):</strong> duración ANC ≤ 0.5 × 10⁹/L</td>
+                  <td class="tabular">&lt; 7 días</td>
+                  <td class="tabular">7–13 días</td>
+                  <td class="tabular">≥ 14 días</td>
+                  <td>Nunca &gt; 0.5 × 10⁹/L</td>
+                </tr>
+                <tr>
+                  <td><strong>Temprana (Día 0–30):</strong> duración ANC ≤ 0.1 × 10⁹/L</td>
+                  <td>—</td>
+                  <td>—</td>
+                  <td class="tabular">≥ 7 días</td>
+                  <td class="tabular">≥ 14 días</td>
+                </tr>
+                <tr>
+                  <td><strong>Tardía (&gt; Día +30):</strong> medida en ≥ 2 puntos temporales</td>
+                  <td class="tabular">ANC ≤ 1.5 × 10⁹/L</td>
+                  <td class="tabular">ANC ≤ 1.0 × 10⁹/L</td>
+                  <td class="tabular">ANC ≤ 0.5 × 10⁹/L</td>
+                  <td class="tabular">ANC ≤ 0.1 × 10⁹/L</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="muted-note" style="margin-top: var(--space-sm);">
+            <strong>Nota de seguridad:</strong> Antes de iniciar G-CSF precoz en pacientes con terapia celular debe consultarse obligatoriamente con el médico senior por el riesgo teórico de síndrome de liberación de citocinas (CRS) o síndrome similar a HLH asociado a células efectoras (IEC-HS).
+          </p>
+        </details>
+      </section>
+
+      <!-- SECCIÓN 2: FISIOPATOLOGÍA Y ETIOLOGÍA -->
+      <section id="sec-fisiopatologia" class="guide-section">
+        <span class="kicker">Sección 02 · Fisiopatología, microbioma y epidemiología</span>
+        <h2 class="section-title">De la lesión de barrera mucosa al espectro microbiológico actual</h2>
+
+        <div class="card-grid-wide" style="margin-bottom: var(--space-lg);">
+          <div class="panel">
+            <h3 class="subhead">1. El eje neutropenia–lesión de barrera mucosa (MBI)</h3>
+            <p class="prose">
+              La quimioterapia citotóxica (como los esquemas de inducción con antraciclinas más citarabina en leucemia mieloide aguda) y la radioterapia provocan una agresión dual: depletan simultáneamente neutrófilos, monocitos y linfocitos circulantes, y destruyen el epitelio de rápido recambio de la cavidad oral y del tracto gastrointestinal.
+            </p>
+            <p class="prose">
+              En consecuencia, la gran mayoría de las infecciones durante la neutropenia están causadas por <strong>microorganismos del propio microbioma del paciente</strong> (flora cutánea e intestinal) que translocan a través de mucosas ulceradas (mucositis oral, enterocolitis neutropénica o tiflitis, abscesos perirrectales) o acceden mediante disrupción física por catéteres venosos centrales y heridas quirúrgicas.
+            </p>
+          </div>
+          <div class="panel">
+            <h3 class="subhead">2. Etiología documentada y cambio epidemiológico</h3>
+            <p class="prose">
+              Con métodos diagnósticos convencionales (cultivos, serología e imagen), solo se logra documentar microbiológica o clínicamente una infección en alrededor del <strong>40% de los episodios de NF</strong> (~50% en LMA), mientras que la bacteriemia se confirma únicamente en el <strong>~10% de los casos</strong>. Sin embargo, las técnicas recientes de PCR para ADN libre de células en plasma identifican un potencial agente bacteriano en la mayoría de los episodios.
+            </p>
+            <p class="prose">
+              Las series contemporáneas muestran proporciones equivalentes de bacteriemias por <strong>Gram-positivos</strong> (estafilococos coagulasa-negativos, <em>Streptococcus</em> spp. incluido el grupo <em>viridans</em>, <em>Enterococcus</em> spp. incluido VRE y <em>S. aureus</em>) y <strong>Gram-negativos</strong> (<em>Enterobacterales</em> y <em>Pseudomonas aeruginosa</em>), siendo las bacteriemias por Gram-negativos las asociadas a mayor mortalidad precoz.
+            </p>
+          </div>
+        </div>
+
+        <!-- Factores intrínsecos de la neoplasia -->
+        <div class="wash-band" style="margin-bottom: var(--space-lg);">
+          <h3 class="subhead">Factores intrínsecos de la neoplasia subyacente</h3>
+          <div class="card-grid">
+            <div>
+              <strong>Tumores sólidos y obstrucción anatómica</strong>
+              <ul class="clinical-list">
+                <li><strong>Vía aérea:</strong> neumonía postobstructiva en cáncer pulmonar.</li>
+                <li><strong>Vía biliar / páncreas:</strong> colangitis recurrente por obstrucción ductal.</li>
+                <li><strong>Tracto urinario:</strong> uropatía obstructiva e ITU complicada.</li>
+                <li><strong>Cabeza y cuello:</strong> infección local y neumonía aspirativa.</li>
+                <li><strong>Colon:</strong> abscesos locales e invasión mucosa con bacteriemia por flora entérica (<em>Streptococcus gallolyticus</em>, <em>Clostridium septicum</em>).</li>
+              </ul>
+            </div>
+            <div>
+              <strong>Déficits inmunes en neoplasias hematológicas</strong>
+              <ul class="clinical-list">
+                <li><strong>LMA / SMD:</strong> pancitopenia al debut y fallo medular (p. ej., mutaciones germinales como deficiencia de <em>GATA2</em>).</li>
+                <li><strong>Mieloma múltiple y LLC:</strong> hipogammaglobulinemia con infecciones sinopulmonares por encapsulados y mala respuesta vacunal.</li>
+                <li><strong>Tricoleucemia:</strong> predisposición característica a micobacterias no tuberculosas.</li>
+                <li><strong>Leucemias/linfomas T (HTLV-1):</strong> déficit celular T con riesgo de <em>P. jirovecii</em>, <em>Cryptococcus neoformans</em>, tuberculosis y estrongiloidiasis diseminada.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Explorador interactivo Tabla 79-1 Harrison's -->
+        <div class="panel">
+          <div class="viz-title">Explorador interactivo de defectos inmunes y patógenos predominantes</div>
+          <p class="muted-note" style="margin-bottom: var(--space-md);">
+            Filtre por el defecto de defensa predominante del huésped para revisar los patógenos esperables y los perfiles de pacientes de mayor riesgo.
+          </p>
+          <div class="btn-row" style="margin-bottom: var(--space-md);" role="group" aria-label="Filtro de defectos inmunes">
+            <button type="button" class="filter-pill active" onclick="filterDefects('all', this)">Todos los defectos</button>
+            <button type="button" class="filter-pill" onclick="filterDefects('neutropenia', this)">Neutropenia (&lt; 500/µL)</button>
+            <button type="button" class="filter-pill" onclick="filterDefects('prolonged', this)">Prolongada (≥ 10 d, &lt; 100/µL)</button>
+            <button type="button" class="filter-pill" onclick="filterDefects('tcell', this)">Déficit celular T</button>
+            <button type="button" class="filter-pill" onclick="filterDefects('bcell', this)">Déficit celular B</button>
+            <button type="button" class="filter-pill" onclick="filterDefects('mucosal', this)">Lesión mucosa / Corticoides / Asplenia</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width: 24%;">Defecto inmune</th>
+                  <th style="width: 38%;">Patógenos predominantes</th>
+                  <th style="width: 38%;">Pacientes de mayor riesgo</th>
+                </tr>
+              </thead>
+              <tbody id="defects-tbody">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 3: DIAGNÓSTICO Y ESTRATIFICACIÓN MASCC -->
+      <section id="sec-diagnostico" class="guide-section">
+        <span class="kicker">Sección 03 · Valoración en &lt; 60 minutos y estratificación clínica</span>
+        <h2 class="section-title">Evaluación sistemática, microbiología dirigida y calculadora MASCC</h2>
+
+        <div class="card-grid-wide" style="margin-bottom: var(--space-lg);">
+          <div class="status-card" data-status="info">
+            <h3 class="subhead">Exploración física dirigida (revisión diaria)</h3>
+            <p class="muted-note" style="margin-bottom: var(--space-sm);">Busque signos sutiles en los portales de entrada más frecuentes:</p>
+            <ul class="clinical-list">
+              <li><strong>Signos vitales y gravedad:</strong> cribado inmediato de choque o fallo respiratorio con escalas <strong>qSOFA</strong> (FR ≥ 22/min, PAS ≤ 100 mmHg, alteración mental) o <strong>NEWS</strong>.</li>
+              <li><strong>Catéter venoso central (CVC):</strong> eritema, dolor, induración o secreción en túnel/sitio de salida.</li>
+              <li><strong>Cavidad oral y ORL:</strong> mucositis, gingivitis, dolor facial/sinusal, rinorrea, faringoamigdalitis, alteración visual o auditiva.</li>
+              <li><strong>Abdomen y región perianal:</strong> dolor abdominal, diarrea, estreñimiento, fisuras o absceso perirrectal (inspección cuidadosa sin manipulaciones traumáticas).</li>
+              <li><strong>Pulmón, urogenital, piel y SNC:</strong> tos/disnea/crepitantes, disuria/dolor en flanco, lesiones cutáneas nodulares o necróticas, cefalea o focalidad neurológica.</li>
+            </ul>
+          </div>
+
+          <div class="status-card" data-status="info">
+            <h3 class="subhead">Estudios analíticos, microbiológicos e imagen</h3>
+            <ul class="clinical-list">
+              <li><strong>Laboratorio básico:</strong> hemograma con diferencial, PCR, función renal y hepática, electrolitos. Si hay gravedad: coagulación (TP, TTPa, fibrinógeno, dímero-D para descartar CID), lactato sérico y gasometría arterial.</li>
+              <li><strong>Hemocultivos (≥ 2 sets):</strong> cada set con 1 frasco aerobio y 1 anaerobio (≥ 10 mL/frasco). Si porta CVC, extraer 1 set del catéter y 1 periférico para <strong>tiempo diferencial de positividad</strong> (crecimiento en catéter ≥ 2 h antes que periférico confirma CLABSI).</li>
+              <li><strong>Muestras según foco:</strong> esputo (bacterias/hongos), antígeno urinario de <em>Legionella</em>, PCR múltiple viral respiratoria; toxina/cultivo de <em>C. difficile</em> si diarrea; urocultivo; galactomanano sérico, β-D-glucano y PCR fúngica si sospecha de IFD.</li>
+              <li><strong>Imagenología:</strong> <strong>TC de tórax sin contraste</strong> (preferida a la radiografía simple) si hay síntomas respiratorios; TC de senos si clínica sinusal; eco/TC abdominal si sospecha de colitis neutropénica. En alto riesgo con fiebre ≥ 3 días, valorar TC torácica y sinusal aun sin signos focales.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Calculadora MASCC + Criterios de Alto Riesgo -->
+        <div class="wash-band card-wrapper">
+          <div class="viz-title">Calculadora interactiva de riesgo MASCC y criterios de exclusión ambulatoria</div>
+          <p class="muted-note" style="margin-bottom: var(--space-md);">
+            Determine la puntuación MASCC y verifique simultáneamente la ausencia de factores independientes de alto riesgo antes de decidir el entorno de tratamiento (ambulatorio frente a hospitalización).
+          </p>
+
+          <div class="split-layout">
+            <div class="control-group">
+              <span class="field-label">1. Variables del índice MASCC (puntuación máxima: 26 puntos)</span>
+
+              <div role="radiogroup" aria-label="Carga de síntomas de neutropenia febril" class="control-group" style="gap: var(--space-xs);">
+                <label class="toggle-row" id="lbl-burden-mild">
+                  <input type="radio" name="mascc-burden" value="5" checked onchange="updateMascc()">
+                  <span class="toggle-text">Carga de enfermedad por NF con síntomas <strong>leves o ausentes</strong></span>
+                  <span class="toggle-pts">+5 pts</span>
+                </label>
+                <label class="toggle-row" id="lbl-burden-mod">
+                  <input type="radio" name="mascc-burden" value="3" onchange="updateMascc()">
+                  <span class="toggle-text">Carga de enfermedad por NF con síntomas <strong>moderados</strong></span>
+                  <span class="toggle-pts">+3 pts</span>
+                </label>
+                <label class="toggle-row" id="lbl-burden-sev">
+                  <input type="radio" name="mascc-burden" value="0" onchange="updateMascc()">
+                  <span class="toggle-text">Síntomas <strong>graves o estado moribundo</strong></span>
+                  <span class="toggle-pts">0 pts</span>
+                </label>
+              </div>
+
+              <label class="toggle-row" id="lbl-nobp">
+                <input type="checkbox" id="mascc-nobp" checked onchange="updateMascc()">
+                <span class="toggle-text">Sin hipotensión arterial (PAS &gt; 90 mmHg)</span>
+                <span class="toggle-pts">+5 pts</span>
+              </label>
+
+              <label class="toggle-row" id="lbl-nocopd">
+                <input type="checkbox" id="mascc-nocopd" checked onchange="updateMascc()">
+                <span class="toggle-text">Sin enfermedad pulmonar obstructiva crónica (EPOC)</span>
+                <span class="toggle-pts">+4 pts</span>
+              </label>
+
+              <label class="toggle-row" id="lbl-nofungal">
+                <input type="checkbox" id="mascc-nofungal" checked onchange="updateMascc()">
+                <span class="toggle-text">Tumor sólido, o neoplasia hematológica sin infección fúngica previa</span>
+                <span class="toggle-pts">+4 pts</span>
+              </label>
+
+              <label class="toggle-row" id="lbl-nodehyd">
+                <input type="checkbox" id="mascc-nodehyd" checked onchange="updateMascc()">
+                <span class="toggle-text">Sin deshidratación que requiera fluidos parenterales</span>
+                <span class="toggle-pts">+3 pts</span>
+              </label>
+
+              <label class="toggle-row" id="lbl-outpatient">
+                <input type="checkbox" id="mascc-outpatient" checked onchange="updateMascc()">
+                <span class="toggle-text">Estado ambulatorio al inicio de la fiebre</span>
+                <span class="toggle-pts">+3 pts</span>
+              </label>
+
+              <label class="toggle-row" id="lbl-age60">
+                <input type="checkbox" id="mascc-age60" onchange="updateMascc()">
+                <span class="toggle-text">Edad &lt; 60 años</span>
+                <span class="toggle-pts">+2 pts</span>
+              </label>
+
+              <span class="field-label" style="margin-top: var(--space-sm);">2. Criterios independientes de alto riesgo o exclusión de manejo oral</span>
+              <label class="toggle-row">
+                <input type="checkbox" id="hr-prolonged" onchange="updateMascc()">
+                <span class="toggle-text">Neutropenia prolongada esperada (&gt; 7 días) con ANC &lt; 0.1 × 10⁹/L</span>
+                <span class="toggle-pts" style="color: var(--error);">Alto riesgo</span>
+              </label>
+              <label class="toggle-row">
+                <input type="checkbox" id="hr-comorb" onchange="updateMascc()">
+                <span class="toggle-text">Comorbilidad crítica (hipoxemia, mucositis severa, dolor abdominal/SNC, infección de CVC, fallo renal/hepático)</span>
+                <span class="toggle-pts" style="color: var(--error);">Alto riesgo</span>
+              </label>
+              <label class="toggle-row">
+                <input type="checkbox" id="hr-fq" onchange="updateMascc()">
+                <span class="toggle-text">Profilaxis activa previa con fluoroquinolona o incapacidad para vía oral / falta de soporte domiciliario</span>
+                <span class="toggle-pts" style="color: var(--error);">Requiere IV</span>
+              </label>
+            </div>
+
+            <!-- Panel de resultado MASCC -->
+            <div style="display: flex; flex-direction: column; gap: var(--space-md);">
+              <div id="mascc-result-card" class="status-card" data-status="ok">
+                <span class="kpi-label">Resultado de estratificación</span>
+                <div style="display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-sm);">
+                  <span class="kpi-value" id="mascc-score-display">24 / 26 pts</span>
+                  <span class="chip" id="mascc-risk-chip" data-status="ok">Bajo riesgo</span>
+                </div>
+                <p id="mascc-disposition" style="margin: var(--space-xs) 0 0 0; font-weight: 700;">
+                  Candidato a manejo ambulatorio o ingreso breve con pauta oral.
+                </p>
+                <p id="mascc-rationale" class="muted-note" style="color: var(--on-surface);">
+                  Puntuación ≥ 21 puntos sin criterios clínicos de alto riesgo ni contraindicación para vía oral. Verifique fácil acceso hospitalario y presencia de cuidador en domicilio.
+                </p>
+              </div>
+
+              <div class="panel">
+                <span class="kpi-label">Esquema empírico sugerido</span>
+                <p id="mascc-regimen" style="margin: var(--space-xs) 0 0 0; font-size: 0.96875rem;">
+                  <strong>Pauta oral de 1.ª línea:</strong> Amoxicilina-clavulánico 875/125 mg c/8–12 h + Ciprofloxacino 750 mg c/12 h (o Levofloxacino 750 mg c/24 h). En alergia a penicilina: Clindamicina 600 mg c/6–8 h + Ciprofloxacino 750 mg c/12 h.
+                </p>
+              </div>
+
+              <div class="callout" data-status="info">
+                <span class="callout-title">Interpretación clínica y matices de hospitalización</span>
+                Un índice <strong>MASCC &lt; 21 puntos</strong> identifica directamente a los pacientes que requieren ingreso hospitalario y antibioterapia intravenosa. Asimismo, factores intrínsecos (adherencia previa, movilidad, episodios neutropénicos previos) y extrínsecos (distancia al hospital, protocolo institucional) pueden indicar hospitalización aun con MASCC ≥ 21.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 4: MANEJO INICIAL Y DESESCALADA -->
+      <section id="sec-manejo-inicial" class="guide-section">
+        <span class="kicker">Sección 04 · Terapia antimicrobiana empírica y ajuste</span>
+        <h2 class="section-title">Antibioterapia empírica de primera línea, escalado dirigido y criterios de suspensión</h2>
+
+        <p class="prose">
+          Tras una anamnesis y exploración física rápidas y la obtención de hemocultivos, la piedra angular del tratamiento es la administración inmediata de un agente de amplio espectro con <strong>actividad frente a <em>Pseudomonas aeruginosa</em></strong>. En el paciente estable de alto riesgo, los grandes ensayos avalan la <strong>monoterapia intravenosa</strong> con un β-lactámico antipseudomónico como régimen troncal («backbone regimen»), reservando la terapia combinada empírica para indicaciones clínicas concretas.
+        </p>
+
+        <!-- Selector interactivo de esquema antibiótico -->
+        <div class="wash-band" style="margin-bottom: var(--space-lg);">
+          <div class="viz-title">Selector de pauta antimicrobiana según perfil clínico y sospecha microbiológica</div>
+          <p class="muted-note" style="margin-bottom: var(--space-md);">
+            Seleccione el escenario del paciente para consultar los fármacos, las dosis estándar de adulto y los matices farmacocinéticos.
+          </p>
+          <div class="btn-row" style="margin-bottom: var(--space-md);" role="group" aria-label="Perfiles terapéuticos">
+            <button type="button" class="filter-pill active" onclick="selectRegimen('high_stable', this)">Alto riesgo estable (IV)</button>
+            <button type="button" class="filter-pill" onclick="selectRegimen('low_oral', this)">Bajo riesgo ambulatorio (VO)</button>
+            <button type="button" class="filter-pill" onclick="selectRegimen('septic_shock', this)">Choque séptico / Inestable</button>
+            <button type="button" class="filter-pill" onclick="selectRegimen('gram_pos', this)">CVC / Celulitis / SARM</button>
+            <button type="button" class="filter-pill" onclick="selectRegimen('mdr', this)">Colonización BLEE / MDR</button>
+          </div>
+
+          <div id="regimen-panel" class="status-card" data-status="info">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <div class="split-layout-equal">
+          <div class="panel">
+            <h3 class="subhead">Distinción CLABSI frente a lesión de barrera mucosa (MBI)</h3>
+            <p class="prose">
+              Si un hemocultivo resulta positivo para un organismo de flora intestinal (<em>Enterobacterales</em>, enterococos) sin signos locales de infección en el catéter, se considera secundario a translocación por MBI. Si crece flora cutánea (p. ej., <em>Staphylococcus</em> coagulasa-negativo) en un solo frasco tras &gt; 24 h, suele representar contaminación o colonización del catéter; conviene repetir hemocultivos periféricos y centrales.
+            </p>
+            <p class="muted-note">
+              <strong>Ecocardiografía:</strong> no se recomienda de rutina ante cualquier bacteriemia en NF, pero es obligatoria ante bacteriemia por <em>Staphylococcus aureus</em>, hemocultivos persistentemente positivos, soplo de nueva aparición o fenómenos embólicos.
+            </p>
+          </div>
+
+          <div class="panel">
+            <h3 class="subhead">Duración y desescalada segura de antibióticos</h3>
+            <ul class="clinical-list">
+              <li><strong>Foco o microorganismo identificado:</strong> completar la duración estándar específica de esa infección (o más si la inmunosupresión persiste).</li>
+              <li><strong>Sin foco identificado tras resolución de fiebre (habitualmente en 24–72 h):</strong>
+                <ul>
+                  <li>Si existe <strong>recuperación de neutrófilos</strong> (ANC &gt; 0.5 × 10⁹/L): suspender la antibioterapia empírica tras <strong>≥ 48 horas de apirexia</strong>.</li>
+                  <li>Si el paciente está <strong>clínicamente estable sin recuperación medular</strong>: protocolos como ECIL contemplan suspender tras <strong>3–5 días de apirexia</strong> y recuperación clínica, con independencia del ANC (valorando reinstaurar profilaxis antibacteriana sistémica hasta recuperar médula), equilibrando menor selección de resistencias frente al riesgo de infección insuficientemente tratada.</li>
+                </ul>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 5: EVOLUCIÓN DE LA FIEBRE -->
+      <section id="sec-evolucion" class="guide-section">
+        <span class="kicker">Sección 05 · Reevaluación evolutiva más allá de las 72 horas</span>
+        <h2 class="section-title">Fiebre persistente, fiebre recrudeciente y recuperación de neutrófilos</h2>
+
+        <p class="prose">
+          Uno de los errores más frecuentes en la práctica hospitalaria es escalar o rotar antibacterianos de forma reactiva ante una fiebre persistente en un paciente hemodinámicamente estable. Las guías distinguen tres trayectorias evolutivas con implicaciones diagnósticas y terapéuticas radicalmente distintas.
+        </p>
+
+        <!-- Línea temporal evolutiva interactiva -->
+        <div class="viz-box" style="margin-bottom: var(--space-lg);">
+          <div class="viz-title">Línea de decisión clínica en la evolución de la neutropenia febril</div>
+          <p class="muted-note" style="margin-bottom: var(--space-md);">
+            Pulse sobre cada fase clínica para inspeccionar el umbral temporal, el riesgo etiológico predominante y la conducta recomendada.
+          </p>
+
+          <svg viewBox="0 0 720 110" width="100%" role="img" aria-labelledby="timeline-svg-title" style="display:block; margin-bottom: var(--space-md);">
+            <title id="timeline-svg-title">Fases evolutivas de la neutropenia febril</title>
+            <line x1="60" y1="45" x2="660" y2="45" stroke="var(--outline-variant)" stroke-width="4" stroke-linecap="round" />
+
+            <!-- Nodos -->
+            <g class="timeline-node" onclick="selectPhase('h1')" style="cursor:pointer;">
+              <circle id="node-h1" cx="70" cy="45" r="16" fill="var(--primary)" stroke="var(--background)" stroke-width="3" />
+              <text x="70" y="49" text-anchor="middle" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--background)">1</text>
+              <text x="70" y="82" text-anchor="middle" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--on-surface)">Hora 0–1</text>
+              <text x="70" y="96" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">Debut NF</text>
+            </g>
+
+            <g class="timeline-node" onclick="selectPhase('d3')" style="cursor:pointer;">
+              <circle id="node-d3" cx="220" cy="45" r="14" fill="var(--surface-container-high)" stroke="var(--primary)" stroke-width="2" />
+              <text x="220" y="49" text-anchor="middle" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--on-surface)">2</text>
+              <text x="220" y="82" text-anchor="middle" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--on-surface)">Días 1–3</text>
+              <text x="220" y="96" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">Reevaluación</text>
+            </g>
+
+            <g class="timeline-node" onclick="selectPhase('d5')" style="cursor:pointer;">
+              <circle id="node-d5" cx="380" cy="45" r="14" fill="var(--surface-container-high)" stroke="var(--data-3)" stroke-width="2" />
+              <text x="380" y="49" text-anchor="middle" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--on-surface)">3</text>
+              <text x="380" y="82" text-anchor="middle" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--on-surface)">Días 4–7</text>
+              <text x="380" y="96" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">Fiebre persistente</text>
+            </g>
+
+            <g class="timeline-node" onclick="selectPhase('recr')" style="cursor:pointer;">
+              <circle id="node-recr" cx="530" cy="45" r="14" fill="var(--surface-container-high)" stroke="var(--error)" stroke-width="2" />
+              <text x="530" y="49" text-anchor="middle" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--on-surface)">4</text>
+              <text x="530" y="82" text-anchor="middle" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--on-surface)">Recrudecencia</text>
+              <text x="530" y="96" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">Tras 48–96 h afebril</text>
+            </g>
+
+            <g class="timeline-node" onclick="selectPhase('recov')" style="cursor:pointer;">
+              <circle id="node-recov" cx="655" cy="45" r="14" fill="var(--surface-container-high)" stroke="var(--tertiary)" stroke-width="2" />
+              <text x="655" y="49" text-anchor="middle" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--on-surface)">5</text>
+              <text x="655" y="82" text-anchor="middle" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--on-surface)">Recuperación</text>
+              <text x="655" y="96" text-anchor="middle" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">Salida de aplasia</text>
+            </g>
+          </svg>
+
+          <div class="btn-row" style="margin-bottom: var(--space-md);">
+            <button type="button" class="btn active" id="phase-btn-h1" onclick="selectPhase('h1')">1. Hora 0–1</button>
+            <button type="button" class="btn" id="phase-btn-d3" onclick="selectPhase('d3')">2. Días 1–3</button>
+            <button type="button" class="btn" id="phase-btn-d5" onclick="selectPhase('d5')">3. Días 4–7 (Persistente)</button>
+            <button type="button" class="btn" id="phase-btn-recr" onclick="selectPhase('recr')">4. Recrudeciente</button>
+            <button type="button" class="btn" id="phase-btn-recov" onclick="selectPhase('recov')">5. Recuperación ANC</button>
+          </div>
+
+          <div id="phase-detail-box" class="status-card" data-status="info">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Comparativa estrategia antifúngica empírica vs preemptiva -->
+        <div class="split-layout-equal">
+          <div class="status-card" data-status="warn">
+            <span class="kpi-label">Estrategia clásica · Días 4–7</span>
+            <h3 class="subhead">Tratamiento antifúngico empírico</h3>
+            <p class="prose">
+              Consiste en iniciar cobertura antifúngica de amplio espectro tras 4–7 días (clásicamente ≥ 5 días) de fiebre persistente bajo antibióticos sin causa identificada. Los agentes mejor estudiados son <strong>caspofungina</strong> (equinocandina) y <strong>anfotericina B liposomal</strong> (también voriconazol o isavuconazonio según perfil y toxicidad).
+            </p>
+            <p class="muted-note">
+              Si el paciente ya recibe profilaxis eficaz frente a mohos (p. ej., <strong>posaconazol</strong> en inducción de LMA), no suele modificarse el antifúngico únicamente por fiebre persistente estable salvo nueva sospecha de resistencia o falta de absorción.
+            </p>
+          </div>
+
+          <div class="status-card" data-status="ok">
+            <span class="kpi-label">Estrategia guiada por biomarcadores · Días 4–7</span>
+            <h3 class="subhead">Tratamiento antifúngico preemptivo (anticipado)</h3>
+            <p class="prose">
+              Realiza búsqueda dirigida de infección fúngica invasiva oculta mediante <strong>TC de tórax de alta resolución</strong>, <strong>galactomanano sérico</strong>, <strong>β-D-glucano</strong> y <strong>PCR fúngica</strong>, reservando el inicio del antifúngico para los casos con hallazgos clínicos, radiológicos o micológicos positivos.
+            </p>
+            <p class="muted-note">
+              Los ensayos clínicos aleatorizados muestran resultados de supervivencia equivalentes a la estrategia empírica clásica con una reducción significativa en la exposición y toxicidad antifúngica.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 6: SÍNDROMES INFECCIOSOS ESPECÍFICOS -->
+      <section id="sec-sindromes" class="guide-section">
+        <span class="kicker">Sección 06 · Enfoque sindrómico por órgano y patógenos centinela</span>
+        <h2 class="section-title">Síndromes infecciosos específicos asociados a la neutropenia febril</h2>
+
+        <p class="prose">
+          Cuando la fiebre neutropénica se acompaña de síntomas localizadores o hallazgos específicos en piel, pulmón, tubo digestivo o sistema nervioso central, el régimen antibiótico estándar resulta insuficiente y exige ajustes diagnósticos y terapéuticos precisos.
+        </p>
+
+        <div class="card-grid-wide">
+          <article class="status-card" data-status="info">
+            <span class="kpi-label">Respiratorio</span>
+            <h3 class="subhead">Neumonía y sinusitis neutropénica</h3>
+            <p class="muted-note" style="color: var(--on-surface); margin-bottom: var(--space-xs);">
+              <strong>Diagnóstico:</strong> TC de tórax sin contraste (o TC de senos si clínica facial). Solicitar esputo, hemocultivos, PCR de virus respiratorios, antígeno urinario de <em>Legionella</em>, galactomanano y β-D-glucano. Si persisten infiltrados sin respuesta o patrón difuso/multifocal, realizar <strong>broncoscopia precoz con lavado broncoalveolar (BAL)</strong> o biopsia guiada de nódulos. Atención a coinfecciones simultáneas (p. ej., <em>P. jirovecii</em> + <em>Aspergillus</em> en LMA).
+            </p>
+            <p class="muted-note" style="color: var(--on-surface);">
+              <strong>Tratamiento:</strong> β-lactámico antipseudomónico + <strong>vancomicina</strong> + agente activo frente a <em>Legionella</em> (azitromicina, fluoroquinolona o doxiciclina). Si hay riesgo de <em>Stenotrophomonas maltophilia</em> (exposición previa a carbapenémicos), añadir <strong>TMP-SMX</strong> o levofloxacino.
+            </p>
+          </article>
+
+          <article class="status-card" data-status="alert">
+            <span class="kpi-label">Piel y tejidos blandos</span>
+            <h3 class="subhead">Regla de biopsia obligatoria y síndromes graves</h3>
+            <ul class="clinical-list" style="font-size: 0.9375rem;">
+              <li><strong>Toda lesión cutánea focal</strong> en un neutropénico febril debe <strong>biopsiarse</strong> (histología + cultivos bacteriano/fúngico).</li>
+              <li><strong>Ectima gangrenoso:</strong> pápula eritematosa dolorosa que necrosa y ulcera; clásica de <em>P. aeruginosa</em>, pero también causada por otros Gram-negativos o mohos como <em>Fusarium</em> spp.</li>
+              <li><strong>Mionecrosis / fascitis:</strong> placas dolorosas múltiples por <em>Clostridium septicum</em> (asociado a cáncer colorrectal).</li>
+              <li><strong>Candidiasis diseminada:</strong> múltiples pápulas eritematosas sobreelevadas con fiebre.</li>
+              <li><strong>Bulas hemorrágicas:</strong> celulitis por Gram-negativos o <em>Vibrio vulnificus</em> (hepatopatía + mariscos).</li>
+              <li><strong>Púrpura febril de nueva aparición:</strong> tratar como <em>púrpura fulminans</em> hasta demostrar lo contrario (ceftriaxona 100 mg/kg/24 h o cefotaxima 50 mg/kg/24 h urgentes).</li>
+            </ul>
+          </article>
+
+          <article class="status-card" data-status="warn">
+            <span class="kpi-label">Gastrointestinal y hepatobiliar</span>
+            <h3 class="subhead">Tiflitis, <em>Clostridioides difficile</em> y colecistitis</h3>
+            <ul class="clinical-list" style="font-size: 0.9375rem;">
+              <li><strong>Enterocolitis neutropénica (tiflitis):</strong> dolor abdominal, fiebre y diarrea sanguinolenta con hemocultivos frecuentemente negativos tras mucositis citotóxica; confirmar con ecografía o TC abdominal y cubrir bacilos entéricos y anaerobios.</li>
+              <li><strong>Diarrea por <em>C. difficile</em> (CDAD):</strong> testar a todo neutropénico hospitalizado con diarrea. Primera línea: <strong>fidaxomicina</strong> (alternativa: vancomicina oral). En íleo o CDAD fulminante: añadir <strong>metronidazol IV</strong>. Si hubo CDAD en el año previo, administrar profilaxis con vancomicina oral 125 mg/día al iniciar antibióticos de NF.</li>
+              <li><strong>Colecistitis:</strong> más de la mitad son alitiásicas en leucemia aguda; manejo conservador con colecistostomía percutánea hasta recuperación de neutrófilos para colecistectomía segura.</li>
+            </ul>
+          </article>
+
+          <article class="status-card" data-status="alert">
+            <span class="kpi-label">Sistema Nervioso Central y Urinario</span>
+            <h3 class="subhead">Meningitis atípicas, abscesos e ITU</h3>
+            <ul class="clinical-list" style="font-size: 0.9375rem;">
+              <li><strong>Bacilos Gram-negativos (incl. <em>P. aeruginosa</em>):</strong> meningitis secundaria a bacteriemia o extensión sinusal.</li>
+              <li><strong><em>Rothia mucilaginosa</em> y <em>Bacillus cereus</em>:</strong> meningitis y abscesos cerebrales graves en leucemia aguda tratados con éxito mediante <strong>meropenem + vancomicina</strong>.</li>
+              <li><strong><em>Listeria monocytogenes</em>:</strong> meningitis o rombencefalitis en déficit celular T/corticoides; tratar con <strong>ampicilina + gentamicina</strong> (TMP-SMX si alergia).</li>
+              <li><strong><em>Nocardia</em> y <em>Toxoplasma gondii</em>:</strong> absceso cerebral por inmunosupresión T (TMP-SMX profiláctico confiere protección parcial). Encefalitis por HSV: fiebre, alteración de conciencia y lesión temporal unilateral.</li>
+              <li><strong>Tracto urinario:</strong> tratar toda bacteriuria detectada en NF; si la ITU es el foco probable, realizar TC para descartar obstrucción tumoral, litiasis, pielonefritis o prostatitis.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 7: G-CSF, TRANSFUSIÓN DE GRANULOCITOS Y PROFILAXIS -->
+      <section id="sec-prevencion" class="guide-section">
+        <span class="kicker">Sección 07 · Modulación mieloide y prevención de infecciones</span>
+        <h2 class="section-title">Factores estimulantes de colonias (G-CSF), transfusión de granulocitos y profilaxis antimicrobiana</h2>
+
+        <!-- Simulador de G-CSF y Profilaxis -->
+        <div class="wash-band" style="margin-bottom: var(--space-lg);">
+          <div class="viz-title">Verificador clínico de indicación de G-CSF / GM-CSF y profilaxis antimicrobiana</div>
+          <p class="muted-note" style="margin-bottom: var(--space-md);">
+            Seleccione el contexto clínico del paciente oncohematológico para consultar las recomendaciones basadas en las guías ASCO/IDSA y de práctica clínica en leucemia.
+          </p>
+          <div class="btn-row" style="margin-bottom: var(--space-md);" role="group" aria-label="Contexto de profilaxis y G-CSF">
+            <button type="button" class="filter-pill active" onclick="selectProphylaxis('primary', this)">Profilaxis primaria (1.er ciclo QT)</button>
+            <button type="button" class="filter-pill" onclick="selectProphylaxis('secondary', this)">Profilaxis secundaria (ciclos siguientes)</button>
+            <button type="button" class="filter-pill" onclick="selectProphylaxis('therapeutic_nf', this)">Uso terapéutico en NF instaurada</button>
+            <button type="button" class="filter-pill" onclick="selectProphylaxis('aml_high', this)">Inducción LMA / Neutropenia ≥ 7–10 d</button>
+            <button type="button" class="filter-pill" onclick="selectProphylaxis('tcell_act', this)">Corticoides prolongados / CAR-T / TPH</button>
+          </div>
+          <div id="prophylaxis-panel" class="status-card" data-status="info">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <div class="split-layout-equal">
+          <div class="panel">
+            <h3 class="subhead">Posología, cronología y contraindicaciones de G-CSF</h3>
+            <ul class="clinical-list">
+              <li><strong>Pautas estándar:</strong> Filgrastim (G-CSF) <strong>5 µg/kg/día SC</strong>; Sargramostim (GM-CSF) <strong>250 µg/m²/día SC</strong>; Pegfilgrastim dosis única de <strong>6 mg SC a las 24 horas</strong> tras finalizar la quimioterapia.</li>
+              <li><strong>Ventana de administración:</strong> iniciar entre las <strong>24 y 72 horas posteriores</strong> a la quimioterapia y mantener hasta alcanzar un ANC de 10,000/µL (o recuperación segura).</li>
+              <li><strong>Regla de seguridad crítica:</strong> <strong>NUNCA administrar concurrentemente</strong> con quimioterapia citotóxica ni radioterapia.</li>
+              <li><strong>LMA y SMD:</strong> en LMA, el G-CSF aporta beneficio mínimo o nulo en inducción (no recomendado en inducción ni con fin paliativo) y el GM-CSF puede resultar perjudicial. En SMD, no es de uso rutinario (solo intermitente si neutropenia con infecciones recurrentes).</li>
+              <li><strong>Post-anti-CD20:</strong> la neutropenia tardía prolongada y fluctuante tras terapia anti-CD20 responde favorablemente al G-CSF.</li>
+            </ul>
+          </div>
+
+          <div class="panel">
+            <h3 class="subhead">Transfusión de concentrados de granulocitos</h3>
+            <p class="prose">
+              Herramienta excepcional que exige coordinación inmediata con el banco de sangre (recolección por aféresis tras estimulación del donante con corticoides e infusión rápida).
+            </p>
+            <ul class="clinical-list">
+              <li><strong>Indicaciones estrictas:</strong> aplasia febril (ANC &lt; 100/µL) con infección bacteriana o fúngica grave no controlada con antimicrobianos óptimos (ej. celulitis facial o pélvica, sepsis documentada, neumonía progresiva) o defectos funcionales neutrofílicos (enfermedad granulomatosa crónica).</li>
+              <li><strong>Condición indispensable:</strong> <strong>expectativa realista de recuperación medular en pocos días</strong>. Está contraindicada en cuidados paliativos.</li>
+              <li><strong>Dosis y compatibilidad:</strong> unidad de adulto <strong>200–650 mL</strong>; rigen normas estrictas de compatibilidad ABO.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="callout" data-status="info" style="margin-top: var(--space-lg);">
+          <span class="callout-title">Inmunoglobulinas en LLC / Hipogammaglobulinemia y prevención general</span>
+          En pacientes con LLC e infecciones recurrentes o agudas junto a <strong>IgG total &lt; 4 g/L</strong>, está indicado el reemplazo con inmunoglobulinas (las formulaciones subcutáneas logran niveles valle mayores, menos efectos adversos y mejor calidad de vida que las intravenosas), sin recomendarse profilaxis antibacteriana rutinaria generalizada en todos los pacientes con LLC. En pacientes con tumores sólidos en remisión sin quimioterapia activa (o solo hormonoterapia), aplican las medidas generales poblacionales: higiene de manos, seguridad alimentaria y vacunación según calendario.
+        </div>
+      </section>
+
+      <!-- SECCIÓN 8: AUTOEVALUACIÓN CLÍNICA (CASOS) -->
+      <section id="sec-casos" class="guide-section">
+        <span class="kicker">Sección 08 · Entrenamiento en decisiones de guardia</span>
+        <h2 class="section-title">Casos clínicos integrados de nivel especialista</h2>
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-md); margin-bottom: var(--space-md);">
+          <p class="muted-note" id="quiz-progress-summary">
+            Responda los cuatro escenarios clínicos para consolidar la aplicación práctica. Su progreso se guarda automáticamente en la sesión.
+          </p>
+          <button type="button" class="btn" id="quiz-reset-btn" onclick="resetQuiz(this)">Reiniciar casos</button>
+        </div>
+
+        <div id="quiz-container" style="display: flex; flex-direction: column; gap: var(--space-lg);">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- FUENTES -->
+      <footer class="wash-band" style="margin-top: var(--space-md);">
+        <span class="kpi-label">Fuentes médicas y bibliografía de referencia</span>
+        <p class="muted-note" style="margin-top: var(--space-xs); color: var(--on-surface);">
+          Contenido clínico fundamentado íntegramente en el material fuente consultado: <em>Bedside Hematology</em> (Cap. 6: Febrile neutropenia; Cap. 12: Infusion reactions; Cap. 13: ICAHT EHA/EBMT grading; Cap. 16.4: Granulocyte transfusion); <em>Harrison’s Principles of Internal Medicine</em>, 22.ª edición (Cap. 78: Indications for G-CSF/GM-CSF, Tabla 78-8; Cap. 79: Infections in Patients with Cancer, Tabla 79-1; Cap. 110: Acute Myeloid Leukemia; Cap. 119: Hematopoietic Cell Transplantation); y <em>EHA Guidelines on management of chronic lymphocytic leukemia</em> (Inmunoglobulinas y profilaxis). Recomendaciones integradas de ASCO, IDSA, ECIL y NCCN citadas en dichas fuentes.
+        </p>
+      </footer>
+
+    </main>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // DATA MODELS (Strictly grounded in sources, template literals used)
+    // =========================================================================
+    const ancScenarios = {
+      solid: {
+        cy: 126,
+        pillText: `< 0.5 · ≤ 7 d`,
+        dotColor: `var(--data-3)`,
+        status: `info`,
+        title: `Escenario: Quimioterapia estándar de tumor sólido (duración ≤ 7 días)`,
+        text: `Neutropenia grave esperada de corta duración (≤ 7 días). El riesgo principal corresponde a bacterias de la flora cutánea y entérica. Si el paciente está clínicamente estable, sin comorbilidades ni mucositis severa, y alcanza MASCC ≥ 21 sin profilaxis quinolónica previa, es candidato a manejo ambulatorio con terapia oral.`
+      },
+      aml: {
+        cy: 173,
+        pillText: `< 0.1 · ≥ 14 d`,
+        dotColor: `var(--error)`,
+        status: `alert`,
+        title: `Escenario: Inducción o reinducción de LMA (ANC < 0.1 × 10⁹/L durante ≥ 10–14 días)`,
+        text: `Neutropenia profunda y prolongada asociada a mucositis intensa (antraciclina + citarabina). Máximo riesgo de translocación bacteriana (estreptococos viridans, enterococos, Enterobacterales, P. aeruginosa), candidemia, reactivación de HSV y aspergilosis invasiva. Requiere hospitalización, profilaxis con fluoroquinolona + posaconazol + aciclovir y cobertura IV inmediata ante fiebre.`
+      },
+      cart: {
+        cy: 148,
+        pillText: `ICAHT G3–4`,
+        dotColor: `var(--error)`,
+        status: `warn`,
+        title: `Escenario: Hematotoxicidad post-terapia celular / CAR-T (ICAHT grados 3–4)`,
+        text: `Citopenia bifásica tras linfodepleción e infusión de CAR-T (Grado 3 si ANC ≤ 0.5 × 10⁹/L ≥ 14 días o ≤ 0.1 × 10⁹/L ≥ 7 días; Grado 4 si nunca supera 0.5 o ≤ 0.1 ≥ 14 días). Precisa profilaxis individualizada (levofloxacino, TMP-SMX si corticoides/CD4 < 200, aciclovir, y anti-moho si aplasia prolongada). Consultar senior antes de G-CSF temprano por riesgo de CRS/IEC-HS.`
+      }
+    };
+
+    const immuneDefects = [
+      {
+        cat: `neutropenia`,
+        defect: `Neutropenia (ANC < 500/µL)`,
+        pathogens: `Bacterias Gram-negativas (Enterobacterales, Pseudomonas aeruginosa) y Gram-positivas (Staphylococcus coagulasa-negativo, estreptococos viridans, Enterococcus spp., S. aureus).`,
+        patients: `Quimioterapia citotóxica; neoplasias hematológicas subyacentes (mielodisplasia, leucemia aguda).`
+      },
+      {
+        cat: `prolonged`,
+        defect: `Neutropenia prolongada (≥ 10 días) y profunda (ANC < 100/µL)`,
+        pathogens: `Mayor riesgo de infecciones bacterianas graves, candidemia, aspergilosis invasiva y otros mohos (Fusarium, Mucorales), reactivación de HSV e infecciones virales respiratorias.`,
+        patients: `Inducción/reinducción en leucemia aguda; pancitopenia por neoplasia hematológica refractaria/recaída; acondicionamiento mieloablativo para TPH y linfodepleción en terapia celular.`
+      },
+      {
+        cat: `tcell`,
+        defect: `Inmunodeficiencia de células T`,
+        pathogens: `Bacterias intracelulares (Listeria monocytogenes, Salmonella), Nocardia, TB y micobacterias no tuberculosas; reactivación herpética (HSV, VZV, CMV, EBV, HHV-6); candidiasis mucosa, Pneumocystis jirovecii, hongos dimórficos, Cryptococcus neoformans, mohos, Toxoplasma gondii e hiperinfección por Strongyloides.`,
+        patients: `Neoplasias T primarias, neoplasias asociadas a VIH/HTLV-1, corticosteroides prolongados, bloqueo TNF-α, inhibidores JAK, análogos de purinas, alemtuzumab, EICH (GVHD) y linfodepleción para terapia celular.`
+      },
+      {
+        cat: `bcell`,
+        defect: `Inmunodeficiencia de células B`,
+        pathogens: `Bacterias encapsuladas (Streptococcus pneumoniae, Haemophilus influenzae, Neisseria meningitidis), virus respiratorios, reactivación de HSV/VZV/VHB y leucoencefalopatía multifocal progresiva (virus JC).`,
+        patients: `Neoplasias linfoides (LLC, mieloma múltiple), terapia deplectora de células B (rituximab/anti-CD20, inhibidores de BTK), TPH (esp. con EICH crónica), biespecíficos y CAR-T anti-CD19.`
+      },
+      {
+        cat: `mucosal`,
+        defect: `Lesión de barrera mucosa (MBI)`,
+        pathogens: `Infecciones locales por flora oral y GI (infecciones dentales, enterocolitis neutropénica/tiflitis, infección perianal); bacteriemia frecuentemente polimicrobiana (coliformes, estreptococos orales, enterococos, anaerobios).`,
+        patients: `Quimioterapia citotóxica combinada con neutropenia y mucositis; radioterapia en tumores de cabeza y cuello o cáncer rectal (daño tisular local e isquemia).`
+      },
+      {
+        cat: `mucosal`,
+        defect: `Corticosteroides sistémicos (ej. ≥ 20 mg/día prednisona ≥ 28 días)`,
+        pathogens: `Efecto supresor amplio sobre inmunidad innata y adaptativa; infecciones bacterianas y virales comunes, y patógenos oportunistas de inmunidad T (Pneumocystis jirovecii, Nocardia, Toxoplasma).`,
+        patients: `Regímenes antineoplásicos en LLA, linfomas y mieloma múltiple; tratamiento de edema en tumores del SNC o manejo de toxicidades inmunomediadas (CRS/ICANS/EICH).`
+      },
+      {
+        cat: `mucosal`,
+        defect: `Esplenectomía y asplenia funcional`,
+        pathogens: `Sepsis fulminante por bacterias encapsuladas (S. pneumoniae, H. influenzae, N. meningitidis), malaria y babesiosis.`,
+        patients: `Esplenectomía quirúrgica o asplenia funcional en enfermedad injerto contra huésped (EICH) crónica.`
+      }
+    ];
+
+    const regimenData = {
+      high_stable: {
+        status: `info`,
+        title: `Paciente de alto riesgo o ingresado, clínicamente estable (Monoterapia IV)`,
+        body: `
+          <ul class="clinical-list">
+            <li><strong>Piperacilina-tazobactam:</strong> IV 4.5 g cada 6 h (4 × 4.5 g). Mantener la primera dosis completa sin ajuste; ajustar dosis posteriores según aclaramiento de creatinina. Preferir <strong>infusión extendida</strong> de β-lactámicos cuando sea posible.</li>
+            <li><strong>Cefepima:</strong> IV 2 g cada 8 h (3 × 2 g) (alternativa validada: ceftazidima).</li>
+            <li><strong>Carbapenémicos:</strong> <strong>Meropenem</strong> IV 1 g cada 8 h (3 × 1 g) o <strong>Imipenem-cilastatina</strong> IV 500 mg cada 6 h (4 × 500 mg) — de elección si existe colonización previa por Gram-negativos resistentes a aminopenicilinas.</li>
+          </ul>
+          <p class="muted-note" style="margin-top: var(--space-sm);">La cobertura frente a Gram-positivos (vancomicina) NO debe añadirse de rutina al régimen inicial en pacientes estables sin criterios específicos.</p>
+        `
+      },
+      low_oral: {
+        status: `ok`,
+        title: `Paciente de bajo riesgo (MASCC ≥ 21, tumor sólido, sin profilaxis quinolónica)`,
+        body: `
+          <ul class="clinical-list">
+            <li><strong>Régimen 1:</strong> Amoxicilina-clavulánico 875/125 mg cada 8–12 h + Ciprofloxacino 750 mg cada 12 h VO.</li>
+            <li><strong>Régimen 2:</strong> Amoxicilina-clavulánico 875/125 mg cada 8–12 h + Levofloxacino 750 mg cada 24 h VO.</li>
+            <li><strong>Alergia a penicilina:</strong> Clindamicina 600 mg cada 6–8 h + Ciprofloxacino 750 mg cada 12 h VO.</li>
+          </ul>
+          <p class="muted-note" style="margin-top: var(--space-sm); color: var(--error);"><strong>Contraindicación clave:</strong> si el paciente ya tomaba una fluoroquinolona como profilaxis, NO utilizar pautas orales con quinolonas; indicar terapia intravenosa.</p>
+        `
+      },
+      septic_shock: {
+        status: `alert`,
+        title: `Paciente clínicamente inestable, hipotensión o choque séptico / fallo orgánico`,
+        body: `
+          <ul class="clinical-list">
+            <li><strong>Esquema inicial ampliado inmediato:</strong> <strong>Vancomicina + Meropenem</strong> (y valorar añadir un <strong>aminoglucósido</strong> en casos complicados o resistentes, evitando aminoglucósidos si existe insuficiencia renal).</li>
+            <li><strong>Riesgo de candidiasis invasiva:</strong> añadir una <strong>equinocandina</strong> (p. ej. caspofungina) en el paciente séptico de alto riesgo.</li>
+            <li><strong>Monitorización:</strong> lactato sérico, gasometría arterial, estudio de coagulación (CID) y valoración precoz por UCI.</li>
+          </ul>
+        `
+      },
+      gram_pos: {
+        status: `warn`,
+        title: `Sospecha de infección asociada a CVC, celulitis, mucositis severa o SARM`,
+        body: `
+          <ul class="clinical-list">
+            <li><strong>Cuándo añadir glucopéptido/anti-Gram+:</strong> signos inflamatorios en CVC, celulitis de partes blandas, mucositis grave, hipotensión, hemocultivo positivo para cocos Gram-positivos pendiente de identificación o colonización conocida por SARM / neumococo resistente.</li>
+            <li><strong>Fármacos:</strong> <strong>Vancomicina</strong> (IV 1 g c/12 h), <strong>Linezolid</strong> (IV 600 mg c/12 h) o <strong>Daptomicina</strong> (IV 6 mg/kg/día; evitar daptomicina en neumonía por inactivación por surfactante; preferir linezolid/daptomicina si VRE o nefrotoxicidad).</li>
+          </ul>
+        `
+      },
+      mdr: {
+        status: `alert`,
+        title: `Sospecha o colonización por patógenos multirresistentes (BLEE, MDR P. aeruginosa)`,
+        body: `
+          <ul class="clinical-list">
+            <li><strong>Enterobacterales productores de BLEE (ESBL):</strong> <strong>Meropenem</strong> (IV 1 g c/8 h) o <strong>Imipenem-cilastatina</strong> (IV 500 mg c/6 h), especialmente ante sepsis de origen urinario o abdominal.</li>
+            <li><strong>Pseudomonas aeruginosa MDR u otros MDR:</strong> interconsulta obligatoria con <strong>Enfermedades Infecciosas</strong> para dirigir terapia combinada o nuevos β-lactámicos según epidemiología local y antibiograma.</li>
+            <li><strong><em>Stenotrophomonas maltophilia</em> (en neumonía tras carbapenémicos):</strong> añadir TMP-SMX o levofloxacino.</li>
+          </ul>
+        `
+      }
+    };
+
+    const phaseData = {
+      h1: {
+        status: `info`,
+        title: `Fase 1 · Hora 0–1: Evaluación de urgencia e inicio antibiótico`,
+        text: `Examinar al paciente en < 1 hora (qSOFA/NEWS, CVC, boca, periné, pulmón, piel). Extraer ≥ 2 sets de hemocultivos (incluyendo set de CVC si presente) e iniciar de inmediato monoterapia IV antipseudomónica (o pauta oral en bajo riesgo estricto). Ninguna prueba de imagen debe retrasar la primera dosis.`
+      },
+      d3: {
+        status: `info`,
+        title: `Fase 2 · Días 1–3: Reevaluación clínica y microbiológica`,
+        text: `La fiebre suele ceder en 24–72 horas tras iniciar antibióticos. Revisar cultivos a las 48–72 h. Si el paciente está estable y la fiebre persiste SIN nuevos hallazgos clínicos ni microbiológicos, NO rotar ni añadir antibacterianos empíricamente. Si la fiebre persiste ≥ 3 días en alto riesgo, solicitar TC de tórax y senos paranasales sin contraste aunque no haya síntomas focales.`
+      },
+      d5: {
+        status: `warn`,
+        title: `Fase 3 · Días 4–7: Fiebre persistente estable (riesgo de IFD)`,
+        text: `A partir del día 4–7 (clásicamente ≥ 5 días) de fiebre persistente bajo antibióticos de amplio espectro, aumenta sustancialmente el riesgo de infección fúngica invasiva (IFD). Aplicar estrategia antifúngica empírica (caspofungina o anfotericina B liposomal) o estrategia preemptiva guiada por TC torácica, galactomanano sérico, β-D-glucano y PCR fúngica.`
+      },
+      recr: {
+        status: `alert`,
+        title: `Fase 4 · Fiebre recrudeciente (reaparición tras 48–96 h de apirexia en neutropenia)`,
+        text: `Situación de alto riesgo distinta al primer episodio: cuando la fiebre reaparece tras 48–96 horas afebril manteniendo la neutropenia y el antibiótico inicial, en la mayoría de los casos SÍ existe una infección intercurrente (bacteriana resistente, fúngica o viral). Se recomienda modificar empíricamente los antimicrobianos ampliando cobertura frente a bacterias resistentes y hongos, y realizar estudio diagnóstico intensivo (TC y valorar PET-TC).`
+      },
+      recov: {
+        status: `ok`,
+        title: `Fase 5 · Desescalada o fiebre en el momento de recuperación de neutrófilos`,
+        text: `Si se resuelve la fiebre sin foco y el ANC supera 0.5 × 10⁹/L, suspender el antibiótico empírico tras ≥ 48 h de apirexia. Si permanece estable sin recuperación medular, valorar suspensión tras 3–5 días de apirexia. Si aparece fiebre coincidiendo con la recuperación del ANC, vigilar reconstitución inflamatoria sobre focos ocultos (p. ej., infiltrados pulmonares o candidiasis hepatoesplénica).`
+      }
+    };
+
+    const prophylaxisData = {
+      primary: {
+        status: `info`,
+        title: `G-CSF en profilaxis primaria (desde el primer ciclo de quimioterapia)`,
+        body: `
+          <p class="prose"><strong>NO</strong> está indicado de forma rutinaria. Se indica cuando:</p>
+          <ul class="clinical-list">
+            <li>La probabilidad esperada de neutropenia febril del esquema es <strong>≥ 20%</strong>.</li>
+            <li>Existe neutropenia preexistente o infección activa antes del ciclo.</li>
+            <li>Edad <strong>&gt; 65 años</strong> tratada por linfoma con intención curativa o regímenes equivalentes.</li>
+            <li>Mal estado funcional (performance status), quimioterapia previa extensa o esquemas dosis-densos en ensayo/evidencia sólida.</li>
+          </ul>
+        `
+      },
+      secondary: {
+        status: `info`,
+        title: `G-CSF en profilaxis secundaria (ciclos posteriores)`,
+        body: `
+          <p class="prose"><strong>NO</strong> se indica tras una neutropenia breve sin fiebre. Está indicado en ciclos siguientes si:</p>
+          <ul class="clinical-list">
+            <li>El paciente presentó un episodio de <strong>neutropenia febril en el ciclo previo</strong>.</li>
+            <li>Ocurrió neutropenia prolongada (incluso sin fiebre) que obligó a retrasar la administración del tratamiento.</li>
+          </ul>
+        `
+      },
+      therapeutic_nf: {
+        status: `warn`,
+        title: `Uso terapéutico de G-CSF cuando la neutropenia (afebril o febril) ya está instaurada`,
+        body: `
+          <ul class="clinical-list">
+            <li><strong>Neutropénico afebril:</strong> sin evidencia de beneficio clínico.</li>
+            <li><strong>Neutropenia febril ya establecida:</strong> sin evidencia de beneficio rutinario en pacientes estables. Puede considerarse en casos de deterioro clínico grave (sepsis, neumonía o infección fúngica), aunque su beneficio real sigue siendo incierto.</li>
+            <li><strong>TPH / movilización:</strong> sí está indicado para movilizar progenitores hematopoyéticos y acelerar el injerto mieloide tras el trasplante.</li>
+          </ul>
+        `
+      },
+      aml_high: {
+        status: `alert`,
+        title: `Profilaxis antimicrobiana en inducción de LMA y neutropenia prolongada (≥ 7–10 días)`,
+        body: `
+          <ul class="clinical-list">
+            <li><strong>Antibacteriana:</strong> considerar fluoroquinolona (<strong>levofloxacino</strong>) si ANC previsto &lt; 500/µL durante ≥ 7 días (reduce episodios de NF, infecciones documentadas y metaanálisis sugieren beneficio en supervivencia).</li>
+            <li><strong>Antifúngica:</strong> en inducción/reinducción de LMA o aplasia profunda prolongada, <strong>posaconazol</strong> reduce las infecciones fúngicas invasivas y mejora la supervivencia (fluconazol solo en riesgo estándar de TPH).</li>
+            <li><strong>Antiviral:</strong> <strong>aciclovir</strong> o valaciclovir en pacientes seropositivos para HSV/VZV.</li>
+            <li><strong>G-CSF en LMA:</strong> beneficio mínimo o nulo en inducción (no recomendado); GM-CSF sin beneficio y potencialmente perjudicial.</li>
+          </ul>
+        `
+      },
+      tcell_act: {
+        status: `ok`,
+        title: `Profilaxis en corticoterapia prolongada, receptores de CAR-T y TPH alogénico`,
+        body: `
+          <ul class="clinical-list">
+            <li><strong>Anti-<em>Pneumocystis</em> (PJP):</strong> <strong>TMP-SMX</strong> durante corticoterapia sistémica prolongada (≥ 20 mg/día prednisona ≥ 28 días) o mientras CD4 &lt; 200/µL (aporta además protección parcial frente a <em>Listeria</em>, <em>Nocardia</em> y <em>Toxoplasma</em>).</li>
+            <li><strong>Tras terapia celular adoptiva (CAR-T):</strong> levofloxacino durante neutropenia, TMP-SMX si corticoides o CD4 &lt; 200/µL, aciclovir, y profilaxis anti-moho (posaconazol) si neutropenia prolongada, individualizando según líneas previas y TPH previo.</li>
+            <li><strong>Tras TPH alogénico:</strong> antibiótico amplio espectro al bajar de 500/µL según protocolo del centro, antifúngico (fluconazol o anti-moho si alto riesgo/IFD previa) y aciclovir/valaciclovir si HSV+.</li>
+          </ul>
+        `
+      }
+    };
+
+    const quizCases = [
+      {
+        id: `q1`,
+        title: `Caso 1 · Estratificación ambulatoria vs. ingreso`,
+        stem: `Mujer de 54 años con cáncer de mama tratado con quimioterapia ambulatoria. Acude por fiebre de 38.4 °C hace 2 horas. Refiere síntomas leves, PAS 122/76 mmHg, sin EPOC, sin deshidratación ni infección fúngica previa, y su ANC es de 0.35 × 10⁹/L (duración prevista 4 días). Su oncólogo le había pautado levofloxacino profiláctico hace 5 días. ¿Cuál es la decisión correcta?`,
+        options: [
+          `Tiene un índice MASCC de 26 puntos (bajo riesgo), por lo que puede irse a casa con amoxicilina-clavulánico + ciprofloxacino oral.`,
+          `Tiene un índice MASCC de 26 puntos, pero por haber recibido profilaxis previa con fluoroquinolona debe recibir antibioterapia intravenosa.`,
+          `Tiene un índice MASCC de 19 puntos, por lo que requiere ingreso hospitalario con cefepima IV.`,
+          `Debe suspenderse todo antibiótico y administrarse G-CSF terapéutico durante 48 horas en observación.`
+        ],
+        correct: 1,
+        explanation: `Su puntuación MASCC es máxima (26/26: síntomas leves +5, sin hipotensión +5, sin EPOC +4, tumor sólido +4, sin deshidratación +3, ambulatoria +3, edad <60 +2). Sin embargo, las guías establecen que las pautas orales con quinolonas solo son apropiadas en pacientes que NO hayan recibido una fluoroquinolona como profilaxis; ante exposición previa a quinolonas se recomiendan agentes intravenosos.`
+      },
+      {
+        id: `q2`,
+        title: `Caso 2 · Fiebre persistente al día 5 en paciente estable`,
+        stem: `Varón de 61 años en inducción por LMA (ANC 0.05 × 10⁹/L) en su 5.º día de tratamiento empírico con piperacilina-tazobactam IV. Persiste febril (38.3 °C), pero está hemodinámicamente estable, sin focalidad nueva en la exploración diaria y con hemocultivos iniciales negativos. ¿Qué conducta se ajusta mejor a la evidencia?`,
+        options: [
+          `Rotar de inmediato piperacilina-tazobactam a meropenem y añadir vancomicina IV únicamente por la persistencia de la fiebre.`,
+          `Suspender piperacilina-tazobactam tras 5 días de fiebre sin foco y esperar recuperación medular.`,
+          `Mantener el mismo régimen antibacteriano (al no haber deterioro clínico ni nuevos datos microbiológicos) e iniciar evaluación de infección fúngica invasiva o estrategia antifúngica empírica/preemptiva.`,
+          `Administrar GM-CSF subcutáneo urgente para acelerar la salida de la aplasia en la inducción.`
+        ],
+        correct: 2,
+        explanation: `En un paciente estable sin cambios clínicos ni nuevos hallazgos microbiológicos, la fiebre persistente aislada NO justifica modificar la cobertura antibacteriana. A partir de los 4–7 días de fiebre neutropénica persistente aumenta la probabilidad de IFD, por lo que procede una estrategia antifúngica empírica (caspofungina o anfotericina B liposomal) o preemptiva (TC de tórax, galactomanano, β-D-glucano, PCR fúngica). Además, el GM-CSF no aporta beneficio y puede ser perjudicial en inducción de LMA.`
+      },
+      {
+        id: `q3`,
+        title: `Caso 3 · Lesión cutánea focal en el paciente neutropénico`,
+        stem: `Paciente con neutropenia profunda tras acondicionamiento mieloablativo que desarrolla una pápula eritematosa dolorosa en el muslo con rápida evolución hacia una escara necrótica ulcerada central (ectima gangrenoso). ¿Cuál es la prioridad diagnóstica y terapéutica?`,
+        options: [
+          `Mantener observación clínica 48 h y aplicar mupirocina tópica antes de biopsiar para evitar sangrado.`,
+          `Biopsiar la lesión cutánea focal de inmediato (histología y cultivos bacteriano/fúngico) y asegurar cobertura antipseudomónica IV y valoración antifúngica si procede (p. ej., Fusarium).`,
+          `Tratar exclusivamente con vancomicina IV asumiendo celulitis estafilocócica por el aspecto necrótico.`,
+          `Diferir la biopsia hasta que las plaquetas y los neutrófilos superen 1.0 × 10⁹/L.`
+        ],
+        correct: 1,
+        explanation: `Como regla clínica en neutropenia febril, toda lesión cutánea focal debe biopsiarse de forma precoz porque el diagnóstico diferencial incluye cuadros letales (ectima gangrenoso por P. aeruginosa u otros Gram-negativos, mohos invasivos como Fusarium spp. o candidiasis diseminada). Requiere cobertura antipseudomónica inmediata y valoración dirigida frente a hongos.`
+      },
+      {
+        id: `q4`,
+        title: `Caso 4 · Fiebre recrudeciente vs. resolución sin foco`,
+        stem: `Un paciente con leucemia aguda neutropénico febril quedó afebril tras 48 horas de cefepima IV sin identificarse foco. Tras permanecer 72 horas sin fiebre y manteniendo neutropenia (ANC 0.08 × 10⁹/L) con cefepima sin cambios, reaparece fiebre de 38.7 °C. ¿Qué diferencia este escenario del episodio inicial?`,
+        options: [
+          `Es una fiebre farmacológica benigna por cefepima; basta con suspender el antibiótico.`,
+          `Se trata de fiebre recrudeciente: a diferencia del primer episodio, casi siempre existe una infección subyacente (bacteriana resistente, fúngica o viral), obligando a modificar empíricamente la cobertura e intensificar la imagen (TC / considerar PET-TC).`,
+          `Al tener hemocultivos previos negativos, no se debe modificar la pauta antibiótica inicial mientras la presión arterial sea normal.`,
+          `Está indicada de inmediato la transfusión de granulocitos aunque el paciente reciba terapia exclusivamente paliativa.`
+        ],
+        correct: 1,
+        explanation: `La fiebre recrudeciente (reaparición tras 48–96 horas de apirexia en neutropenia persistente) suele asociarse a una infección documentable por bacterias resistentes, hongos o virus. Exige modificación empírica del régimen antimicrobiano y procedimientos diagnósticos intensivos (cultivos repetidos, TC y considerar PET-TC). La transfusión de granulocitos se reserva solo para infección grave refractaria cuando se espera pronta recuperación medular, nunca en contexto paliativo.`
+      }
+    ];
+
+    // =========================================================================
+    // STATE MANAGEMENT (notebookAppApi symmetric persistence)
+    // =========================================================================
+    let appState = {
+      ancScenario: 'solid',
+      defectFilter: 'all',
+      regimen: 'high_stable',
+      phase: 'h1',
+      prophylaxis: 'primary',
+      quizAnswers: {}
+    };
+
+    async function saveAppState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (err) {
+        // Silent fallback if running standalone outside host
+      }
+    }
+
+    // =========================================================================
+    // INTERACTIVE HANDLERS (Hoisted function declarations)
+    // =========================================================================
+    function selectAncScenario(key) {
+      const data = ancScenarios[key];
+      if (!data) return;
+      appState.ancScenario = key;
+
+      ['solid', 'aml', 'cart'].forEach(function(k) {
+        const btn = document.getElementById('anc-btn-' + k);
+        if (btn) btn.classList.toggle('active', k === key);
+      });
+
+      const dot = document.getElementById('anc-marker-dot');
+      const pill = document.getElementById('anc-marker-pill');
+      const lbl = document.getElementById('anc-marker-label');
+      const card = document.getElementById('anc-scenario-detail');
+      const titleEl = document.getElementById('anc-detail-title');
+      const textEl = document.getElementById('anc-detail-text');
+
+      if (dot) {
+        dot.setAttribute('cy', String(data.cy));
+        dot.setAttribute('fill', data.dotColor);
+      }
+      if (pill) pill.setAttribute('y', String(data.cy - 11));
+      if (lbl) {
+        lbl.setAttribute('y', String(data.cy + 4));
+        lbl.textContent = data.pillText;
+      }
+      if (card) card.setAttribute('data-status', data.status);
+      if (titleEl) titleEl.textContent = data.title;
+      if (textEl) textEl.textContent = data.text;
+
+      saveAppState();
+    }
+
+    function filterDefects(category, btnEl) {
+      appState.defectFilter = category;
+      const group = btnEl ? btnEl.parentElement : null;
+      if (group) {
+        const pills = group.querySelectorAll('.filter-pill');
+        pills.forEach(function(p) { p.classList.remove('active'); });
+      }
+      if (btnEl) btnEl.classList.add('active');
+      renderDefectsTable(category);
+      saveAppState();
+    }
+
+    function renderDefectsTable(category) {
+      const tbody = document.getElementById('defects-tbody');
+      if (!tbody) return;
+      const rows = immuneDefects.filter(function(item) {
+        return category === 'all' || item.cat === category;
+      });
+      tbody.innerHTML = rows.map(function(row) {
+        return `
+          <tr>
+            <td><strong>${row.defect}</strong></td>
+            <td>${row.pathogens}</td>
+            <td>${row.patients}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function updateMascc() {
+      let score = 0;
+      const burdenRadios = document.querySelectorAll('input[name="mascc-burden"]');
+      burdenRadios.forEach(function(r) {
+        const parent = r.closest('.toggle-row');
+        if (r.checked) {
+          score += parseInt(r.value, 10);
+          if (parent) parent.classList.add('checked');
+        } else if (parent) {
+          parent.classList.remove('checked');
+        }
+      });
+
+      const checks = [
+        { id: 'mascc-nobp', pts: 5 },
+        { id: 'mascc-nocopd', pts: 4 },
+        { id: 'mascc-nofungal', pts: 4 },
+        { id: 'mascc-nodehyd', pts: 3 },
+        { id: 'mascc-outpatient', pts: 3 },
+        { id: 'mascc-age60', pts: 2 }
+      ];
+      checks.forEach(function(c) {
+        const el = document.getElementById(c.id);
+        if (!el) return;
+        const parent = el.closest('.toggle-row');
+        if (el.checked) {
+          score += c.pts;
+          if (parent) parent.classList.add('checked');
+        } else if (parent) {
+          parent.classList.remove('checked');
+        }
+      });
+
+      const hrProlonged = document.getElementById('hr-prolonged');
+      const hrComorb = document.getElementById('hr-comorb');
+      const hrFq = document.getElementById('hr-fq');
+
+      [hrProlonged, hrComorb, hrFq].forEach(function(el) {
+        if (!el) return;
+        const parent = el.closest('.toggle-row');
+        if (parent) parent.classList.toggle('checked', el.checked);
+      });
+
+      const hasOverride = (hrProlonged && hrProlonged.checked) || (hrComorb && hrComorb.checked);
+      const hasFqOrOralBlock = (hrFq && hrFq.checked);
+
+      const scoreDisplay = document.getElementById('mascc-score-display');
+      const riskChip = document.getElementById('mascc-risk-chip');
+      const resultCard = document.getElementById('mascc-result-card');
+      const dispEl = document.getElementById('mascc-disposition');
+      const ratEl = document.getElementById('mascc-rationale');
+      const regEl = document.getElementById('mascc-regimen');
+
+      if (scoreDisplay) scoreDisplay.textContent = `${score} / 26 pts`;
+
+      if (score < 21 || hasOverride) {
+        if (resultCard) resultCard.setAttribute('data-status', 'alert');
+        if (riskChip) {
+          riskChip.setAttribute('data-status', 'alert');
+          riskChip.textContent = `Alto riesgo`;
+        }
+        if (dispEl) dispEl.textContent = `Requiere hospitalización e inicio inmediato de antibioterapia IV.`;
+        if (ratEl) {
+          ratEl.textContent = score < 21
+            ? `Puntuación MASCC < 21 puntos: indica alto riesgo de complicaciones médicas graves e ingreso hospitalario obligatorio.`
+            : `Aunque el MASCC es ≥ 21, existen factores clínicos independientes de alto riesgo (neutropenia > 7 días con ANC < 0.1 o comorbilidad crítica) que contraindican el manejo ambulatorio.`;
+        }
+        if (regEl) {
+          regEl.innerHTML = `<strong>Monoterapia IV de 1.ª línea:</strong> Piperacilina-tazobactam 4.5 g c/6 h (infusión extendida), Cefepima 2 g c/8 h o Meropenem 1 g c/8 h / Imipenem 500 mg c/6 h. Añadir vancomicina o aminoglucósido si hay choque séptico, sospecha de CVC o SARM.`;
+        }
+      } else if (hasFqOrOralBlock) {
+        if (resultCard) resultCard.setAttribute('data-status', 'warn');
+        if (riskChip) {
+          riskChip.setAttribute('data-status', 'warn');
+          riskChip.textContent = `MASCC ≥ 21 · Requiere IV`;
+        }
+        if (dispEl) dispEl.textContent = `Bajo riesgo por MASCC, pero contraindicada la pauta oral estándar.`;
+        if (ratEl) ratEl.textContent = `La exposición previa a profilaxis con fluoroquinolona, la intolerancia digestiva o la falta de soporte domiciliario impiden el manejo oral ambulatorio; se recomiendan agentes intravenosos.`;
+        if (regEl) regEl.innerHTML = `<strong>Pauta recomendada:</strong> Iniciar tratamiento IV antipseudomónico (Cefepima, Piperacilina-tazobactam o Carbapenem) en ámbito hospitalario u hospital de día supervisado según estabilidad.`;
+      } else {
+        if (resultCard) resultCard.setAttribute('data-status', 'ok');
+        if (riskChip) {
+          riskChip.setAttribute('data-status', 'ok');
+          riskChip.textContent = `Bajo riesgo`;
+        }
+        if (dispEl) dispEl.textContent = `Candidato a manejo ambulatorio o ingreso breve con pauta oral.`;
+        if (ratEl) ratEl.textContent = `Puntuación ≥ 21 puntos sin criterios clínicos de alto riesgo ni contraindicación para vía oral. Verifique fácil acceso hospitalario y presencia de cuidador en domicilio.`;
+        if (regEl) regEl.innerHTML = `<strong>Pauta oral de 1.ª línea:</strong> Amoxicilina-clavulánico 875/125 mg c/8–12 h + Ciprofloxacino 750 mg c/12 h (o Levofloxacino 750 mg c/24 h). En alergia a penicilina: Clindamicina 600 mg c/6–8 h + Ciprofloxacino 750 mg c/12 h.`;
+      }
+    }
+
+    function selectRegimen(key, btnEl) {
+      const data = regimenData[key];
+      if (!data) return;
+      appState.regimen = key;
+      if (btnEl && btnEl.parentElement) {
+        btnEl.parentElement.querySelectorAll('.filter-pill').forEach(function(p) { p.classList.remove('active'); });
+        btnEl.classList.add('active');
+      }
+      const panel = document.getElementById('regimen-panel');
+      if (panel) {
+        panel.setAttribute('data-status', data.status);
+        panel.innerHTML = `<span class="kpi-label">${data.title}</span>${data.body}`;
+      }
+      saveAppState();
+    }
+
+    function selectPhase(key) {
+      const data = phaseData[key];
+      if (!data) return;
+      appState.phase = key;
+
+      ['h1', 'd3', 'd5', 'recr', 'recov'].forEach(function(k) {
+        const btn = document.getElementById('phase-btn-' + k);
+        if (btn) btn.classList.toggle('active', k === key);
+        const node = document.getElementById('node-' + k);
+        if (node) {
+          if (k === key) {
+            node.setAttribute('r', '17');
+            node.setAttribute('fill', 'var(--primary)');
+          } else {
+            node.setAttribute('r', '14');
+            node.setAttribute('fill', 'var(--surface-container-high)');
+          }
+        }
+      });
+
+      const box = document.getElementById('phase-detail-box');
+      if (box) {
+        box.setAttribute('data-status', data.status);
+        box.innerHTML = `
+          <span class="kpi-label">${data.title}</span>
+          <p class="prose" style="margin: var(--space-xs) 0 0 0; max-width: none;">${data.text}</p>
+        `;
+      }
+      saveAppState();
+    }
+
+    function selectProphylaxis(key, btnEl) {
+      const data = prophylaxisData[key];
+      if (!data) return;
+      appState.prophylaxis = key;
+      if (btnEl && btnEl.parentElement) {
+        btnEl.parentElement.querySelectorAll('.filter-pill').forEach(function(p) { p.classList.remove('active'); });
+        btnEl.classList.add('active');
+      }
+      const panel = document.getElementById('prophylaxis-panel');
+      if (panel) {
+        panel.setAttribute('data-status', data.status);
+        panel.innerHTML = `<span class="kpi-label">${data.title}</span>${data.body}`;
+      }
+      saveAppState();
+    }
+
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      if (!container) return;
+
+      let answeredCount = 0;
+      let correctCount = 0;
+
+      container.innerHTML = quizCases.map(function(q, qIdx) {
+        const chosen = appState.quizAnswers[q.id];
+        const hasChosen = typeof chosen === 'number';
+        if (hasChosen) {
+          answeredCount++;
+          if (chosen === q.correct) correctCount++;
+        }
+
+        const optionsHtml = q.options.map(function(opt, oIdx) {
+          let cls = 'quiz-option';
+          if (hasChosen) {
+            if (oIdx === q.correct) cls += ' selected-correct';
+            else if (oIdx === chosen) cls += ' selected-wrong';
+          }
+          const letter = ['A', 'B', 'C', 'D'][oIdx];
+          return `
+            <button type="button" class="${cls}" onclick="answerQuiz('${q.id}', ${oIdx})">
+              <strong>${letter}.</strong>
+              <span>${opt}</span>
+            </button>
+          `;
+        }).join('');
+
+        let feedbackHtml = '';
+        if (hasChosen) {
+          const isRight = chosen === q.correct;
+          feedbackHtml = `
+            <div class="quiz-feedback" data-status="${isRight ? 'ok' : 'alert'}">
+              <strong>${isRight ? 'Respuesta correcta.' : 'Revisión clínica recomendada.'}</strong>
+              ${q.explanation}
+            </div>
+          `;
+        }
+
+        return `
+          <article class="panel" aria-label="${q.title}">
+            <span class="kpi-label">Autoevaluación ${qIdx + 1} de ${quizCases.length}</span>
+            <h3 class="subhead" style="margin-top: var(--space-xs);">${q.title}</h3>
+            <p class="prose" style="max-width: none;">${q.stem}</p>
+            <div style="display: flex; flex-direction: column; gap: var(--space-sm);">
+              ${optionsHtml}
+            </div>
+            ${feedbackHtml}
+          </article>
+        `;
+      }).join('');
+
+      const summary = document.getElementById('quiz-progress-summary');
+      if (summary) {
+        if (answeredCount === 0) {
+          summary.textContent = `Responda los cuatro escenarios clínicos para consolidar la aplicación práctica. Su progreso se guarda automáticamente en la sesión.`;
+        } else {
+          summary.textContent = `Progreso actual: ${answeredCount} de ${quizCases.length} casos respondidos (${correctCount} aciertos).`;
+        }
+      }
+    }
+
+    function answerQuiz(qId, optIdx) {
+      appState.quizAnswers[qId] = optIdx;
+      renderQuiz();
+      saveAppState();
+    }
+
+    function resetQuiz(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = `Confirmar reinicio`;
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.textContent = `Reiniciar casos`;
+      appState.quizAnswers = {};
+      renderQuiz();
+      saveAppState();
+    }
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            appState = Object.assign(appState, saved);
+            if (!appState.quizAnswers || typeof appState.quizAnswers !== 'object') {
+              appState.quizAnswers = {};
+            }
+          }
+        }
+      } catch (err) {
+        // Proceed with defaults
+      }
+
+      selectAncScenario(appState.ancScenario || 'solid');
+      const defectKey = appState.defectFilter || 'all';
+      renderDefectsTable(defectKey);
+
+      const defectBtnMap = {
+        all: 0,
+        neutropenia: 1,
+        prolonged: 2,
+        tcell: 3,
+        bcell: 4,
+        mucosal: 5
+      };
+      const defectsTbody = document.getElementById('defects-tbody');
+      if (defectsTbody && defectsTbody.parentElement && defectsTbody.parentElement.previousElementSibling) {
+        const dBtns = defectsTbody.parentElement.previousElementSibling.querySelectorAll('.filter-pill');
+        dBtns.forEach(function(b, idx) {
+          b.classList.toggle('active', idx === (defectBtnMap[defectKey] || 0));
+        });
+      }
+
+      const regBtnMap = {
+        high_stable: 0,
+        low_oral: 1,
+        septic_shock: 2,
+        gram_pos: 3,
+        mdr: 4
+      };
+      const regKey = appState.regimen || 'high_stable';
+      selectRegimen(regKey, null);
+
+      selectPhase(appState.phase || 'h1');
+      selectProphylaxis(appState.prophylaxis || 'primary', null);
+      updateMascc();
+      renderQuiz();
+
+      // Sync active filter pills after restoring state
+      const regPanel = document.getElementById('regimen-panel');
+      if (regPanel && regPanel.previousElementSibling) {
+        const btns = regPanel.previousElementSibling.querySelectorAll('.filter-pill');
+        btns.forEach(function(b, idx) {
+          b.classList.toggle('active', idx === (regBtnMap[regKey] || 0));
+        });
+      }
+
+      const propBtnMap = {
+        primary: 0,
+        secondary: 1,
+        therapeutic_nf: 2,
+        aml_high: 3,
+        tcell_act: 4
+      };
+      const propKey = appState.prophylaxis || 'primary';
+      const propPanel = document.getElementById('prophylaxis-panel');
+      if (propPanel && propPanel.previousElementSibling) {
+        const btns = propPanel.previousElementSibling.querySelectorAll('.filter-pill');
+        btns.forEach(function(b, idx) {
+          b.classList.toggle('active', idx === (propBtnMap[propKey] || 0));
+        });
+      }
+
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+          window.notebookAppApi.notifyAppReady();
+        }
+      } catch (err) {
+        // Standalone ignore
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
