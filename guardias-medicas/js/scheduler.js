@@ -1,11 +1,13 @@
 /**
  * Algoritmo de Asignación Equitativa de Guardias Médicas (España)
+ * Soporta un número configurable de médicos por guardia/día (por defecto 2, de 1 hasta 10).
+ *
  * Prioridades estrictas:
- *  1. Parejas obligatorias (2 médicos distintos por día).
- *  2. Descanso obligatorio (sin días consecutivos).
+ *  1. Cobertura obligatoria: exactamente K médicos distintos cada día del calendario.
+ *  2. Descanso obligatorio: sin guardias en días consecutivos.
  *  3. Respeto absoluto a restricciones (vacaciones/días bloqueados, exclusiones Sáb/Dom/Fest y cupos fijos exactos).
  *  4. Equidad total de horas (17h ordinarias / 24h fin de semana y festivo nacional/autonómico/local) y tipos de día.
- *  5. Variedad de parejas (minimizar coincidencias repetidas en el mes).
+ *  5. Variedad y mezcla equilibrada de equipos/parejas a lo largo del mes.
  */
 (function (global) {
   'use strict';
@@ -15,6 +17,12 @@
   function getDoctorLabels(count) {
     const n = Math.max(1, Math.min(26, Number(count) || 1));
     return ALPHABET.slice(0, n).split('');
+  }
+
+  function clampDoctorsPerShift(val) {
+    const k = Math.floor(Number(val));
+    if (isNaN(k) || k < 1) return 2;
+    return Math.min(10, k);
   }
 
   function createPRNG(seed) {
@@ -109,16 +117,22 @@
   }
 
   /**
-   * Pre-validación matemática de factibilidad antes de ejecutar el algoritmo.
+   * Pre-validación matemática de factibilidad para K médicos por guardia.
    */
-  function validateFeasibility(days, doctorCount, doctorRulesMap) {
+  function validateFeasibility(days, doctorCount, doctorRulesMap, doctorsPerShift) {
+    const K = clampDoctorsPerShift(doctorsPerShift);
     const D = days.length;
-    const totalSlots = D * 2;
+    const totalSlots = D * K;
+    const minDoctors = 2 * K;
     const errors = [];
 
-    if (doctorCount < 4) {
-      errors.push('Se necesitan al menos 4 médicos participantes para asignar 2 médicos por día sin repetir días consecutivos.');
-      return { feasible: false, errors: errors };
+    if (doctorCount < minDoctors) {
+      errors.push(
+        'Se necesitan al menos ' + minDoctors + ' médicos participantes para asignar ' + K +
+        (K === 1 ? ' médico por día' : ' médicos por guardia cada día') +
+        ' sin repetir días consecutivos.'
+      );
+      return { feasible: false, errors: errors, doctorsPerShift: K };
     }
 
     const rules = normalizeDoctorRules(doctorCount, doctorRulesMap);
@@ -129,29 +143,36 @@
       eligibleMatrix.push(row);
     }
 
-    // 1. Verificar al menos 2 médicos elegibles cada día
+    // 1. Verificar al menos K médicos elegibles cada día
     const impossibleDays = [];
     for (let d = 0; d < D; d++) {
       let avail = 0;
       for (let i = 0; i < doctorCount; i++) {
         if (eligibleMatrix[i][d]) avail++;
       }
-      if (avail < 2) {
-        impossibleDays.push('día ' + days[d].day + ' (' + (days[d].isLocalHoliday ? 'festivo local' : days[d].type) + ')');
+      if (avail < K) {
+        impossibleDays.push('día ' + days[d].day + ' (' + avail + '/' + K + ' disp.)');
       }
     }
     if (impossibleDays.length > 0) {
-      errors.push('Hay días con menos de 2 médicos disponibles por las exclusiones o vacaciones bloqueadas: ' + impossibleDays.slice(0, 5).join(', ') + (impossibleDays.length > 5 ? '...' : '') + '.');
+      errors.push(
+        'Hay días con menos de ' + K + ' médicos disponibles por las exclusiones o vacaciones bloqueadas: ' +
+        impossibleDays.slice(0, 5).join(', ') + (impossibleDays.length > 5 ? '...' : '') + '.'
+      );
     }
 
-    // 2. Verificar que en cada par de días consecutivos existan al menos 4 médicos elegibles en unión
+    // 2. Verificar que en cada par de días consecutivos existan al menos 2*K médicos elegibles en unión
     for (let d = 0; d < D - 1; d++) {
       let unionAvail = 0;
       for (let i = 0; i < doctorCount; i++) {
         if (eligibleMatrix[i][d] || eligibleMatrix[i][d + 1]) unionAvail++;
       }
-      if (unionAvail < 4) {
-        errors.push('Entre los días ' + days[d].day + ' y ' + days[d + 1].day + ' no hay al menos 4 médicos disponibles en conjunto para respetar el descanso (revise vacaciones y exclusiones).');
+      if (unionAvail < minDoctors) {
+        errors.push(
+          'Entre los días ' + days[d].day + ' y ' + days[d + 1].day +
+          ' no hay al menos ' + minDoctors + ' médicos disponibles en conjunto para cubrir ' +
+          K + ' por día respetando el descanso.'
+        );
         break;
       }
     }
@@ -182,11 +203,11 @@
     }
 
     if (sumFixed > totalSlots) {
-      errors.push('La suma de cupos fijos (' + sumFixed + ') supera el total de turnos del mes (' + totalSlots + ' turnos para ' + D + ' días).');
+      errors.push('La suma de cupos fijos (' + sumFixed + ') supera el total de turnos del mes (' + totalSlots + ' turnos para ' + D + ' días × ' + K + ' médicos).');
     }
 
     if (fixedCount === doctorCount && sumFixed !== totalSlots) {
-      errors.push('Todos los médicos tienen cupo fijo, pero la suma (' + sumFixed + ') debe ser exactamente igual a ' + totalSlots + ' turnos (2 por cada día del mes).');
+      errors.push('Todos los médicos tienen cupo fijo, pero la suma (' + sumFixed + ') debe ser exactamente igual a ' + totalSlots + ' turnos (' + K + ' por cada día del mes).');
     }
 
     if (sumMaxCapacityAll < totalSlots) {
@@ -198,18 +219,18 @@
       errors: errors,
       rules: rules,
       eligibleMatrix: eligibleMatrix,
-      maxCapByDoctor: maxCapByDoctor
+      maxCapByDoctor: maxCapByDoctor,
+      doctorsPerShift: K
     };
   }
 
   /**
-   * Calcula objetivos proporcionales ideales para la función de coste de equidad
-   * (respetando topes de capacidad si algún médico bloquea muchos días de vacaciones).
+   * Calcula objetivos proporcionales ideales para la función de coste de equidad.
    */
-  function computeFairTargets(days, rules, eligibleMatrix, maxCapByDoctor) {
+  function computeFairTargets(days, rules, eligibleMatrix, maxCapByDoctor, K) {
     const N = rules.length;
     const D = days.length;
-    const totalSlots = D * 2;
+    const totalSlots = D * K;
 
     let sumFixed = 0;
     const freeIndices = [];
@@ -229,7 +250,6 @@
       }
     }
 
-    // Reparto equitativo con tope de capacidad (water-filling) para médicos libres con muchas vacaciones
     if (freeIndices.length > 0) {
       let uncapped = freeIndices.slice();
       let left = remainingSlots;
@@ -239,8 +259,8 @@
         changed = false;
         const share = left / uncapped.length;
         const nextUncapped = [];
-        for (let k = 0; k < uncapped.length; k++) {
-          const i = uncapped[k];
+        for (let idx = 0; idx < uncapped.length; idx++) {
+          const i = uncapped[idx];
           if (maxCapByDoctor[i] < share) {
             expectedShifts[i] = maxCapByDoctor[i];
             left -= maxCapByDoctor[i];
@@ -254,19 +274,19 @@
 
       if (uncapped.length > 0) {
         const finalShare = left / uncapped.length;
-        for (let k = 0; k < uncapped.length; k++) {
-          expectedShifts[uncapped[k]] = finalShare;
+        for (let idx = 0; idx < uncapped.length; idx++) {
+          expectedShifts[uncapped[idx]] = finalShare;
         }
       }
     }
 
     const avgFreeShifts = freeIndices.length > 0 ? remainingSlots / freeIndices.length : 0;
 
-    // Contar slots por tipo de día
+    // Contar slots por tipo de día (K slots cada día)
     const typeSlots = { ordinario: 0, sabado: 0, domingo: 0, festivo: 0 };
     const typeDays = { ordinario: [], sabado: [], domingo: [], festivo: [] };
     for (let d = 0; d < D; d++) {
-      typeSlots[days[d].type] += 2;
+      typeSlots[days[d].type] += K;
       typeDays[days[d].type].push(d);
     }
 
@@ -292,7 +312,6 @@
           }
         }
         if (eligibleCountInType > 0 && expectedShifts[i] > 0) {
-          // Ponderar por expectedShifts y disponibilidad real en ese tipo de día
           const availabilityRatio = eligibleCountInType / typeDays[t].length;
           weights[i] = expectedShifts[i] * Math.sqrt(availabilityRatio);
           weightSum += weights[i];
@@ -321,22 +340,30 @@
 
     const targetFreeHours = freeIndices.length > 0 ? (totalMonthHours - expectedFixedHours) / freeIndices.length : 0;
 
+    // Coincidencia media teórica entre cualquier pareja de médicos
+    const possiblePairs = (N * (N - 1)) / 2;
+    const pairsPerDay = (K * (K - 1)) / 2;
+    const avgPairCooccurrence = possiblePairs > 0 ? (D * pairsPerDay) / possiblePairs : 0;
+
     return {
+      K: K,
       freeIndices: freeIndices,
       avgFreeShifts: avgFreeShifts,
       expectedShifts: expectedShifts,
       targetByType: targetByType,
       target24h: target24h,
-      targetFreeHours: targetFreeHours
+      targetFreeHours: targetFreeHours,
+      avgPairCooccurrence: avgPairCooccurrence
     };
   }
 
   /**
    * Evalúa un cuadrante completo (estadísticas por médico, conflictos y métricas de equidad).
    */
-  function evaluateSchedule(days, assignments, doctorCount, doctorRulesMap) {
+  function evaluateSchedule(days, assignments, doctorCount, doctorRulesMap, doctorsPerShift) {
     const D = days.length;
     const N = doctorCount;
+    const K = clampDoctorsPerShift(doctorsPerShift || (assignments && assignments[0] ? assignments[0].length : 2));
     const rules = normalizeDoctorRules(N, doctorRulesMap);
     const labels = getDoctorLabels(N);
 
@@ -371,25 +398,32 @@
     const pairMap = {};
 
     for (let d = 0; d < D; d++) {
-      const pair = assignments[d];
-      if (!pair || pair.length !== 2) continue;
-      const a = pair[0];
-      const b = pair[1];
+      const shiftDocs = assignments[d];
+      if (!Array.isArray(shiftDocs) || shiftDocs.length === 0) continue;
       const dayObj = days[d];
 
-      if (a === b) {
-        conflicts.push({
-          type: 'duplicate',
-          day: dayObj.day,
-          message: 'Día ' + dayObj.day + ': ' + formatDoctorDisplay(labels[a], rules[a].name) + ' está duplicado en la misma guardia.'
-        });
-        conflictDaySlots[d + '-0'] = true;
-        conflictDaySlots[d + '-1'] = true;
+      // Detectar duplicados dentro del mismo día
+      const seenSlotsByDoc = {};
+      for (let s = 0; s < shiftDocs.length; s++) {
+        const docIdx = shiftDocs[s];
+        if (seenSlotsByDoc[docIdx] !== undefined) {
+          conflicts.push({
+            type: 'duplicate',
+            day: dayObj.day,
+            message: 'Día ' + dayObj.day + ': ' + formatDoctorDisplay(labels[docIdx], rules[docIdx].name) + ' está duplicado en la misma guardia.'
+          });
+          conflictDaySlots[d + '-' + seenSlotsByDoc[docIdx]] = true;
+          conflictDaySlots[d + '-' + s] = true;
+        } else {
+          seenSlotsByDoc[docIdx] = s;
+        }
       }
 
-      [a, b].forEach(function (docIdx, slotIdx) {
+      // Evaluar cada médico asignado en el día d
+      for (let s = 0; s < shiftDocs.length; s++) {
+        const docIdx = shiftDocs[s];
         const st = stats[docIdx];
-        if (!st) return;
+        if (!st) continue;
 
         if (rules[docIdx].blockedDaysSet[dayObj.day]) {
           conflicts.push({
@@ -398,7 +432,7 @@
             doctor: labels[docIdx],
             message: 'Día ' + dayObj.day + ': ' + formatDoctorDisplay(labels[docIdx], rules[docIdx].name) + ' tiene ese día bloqueado por vacaciones.'
           });
-          conflictDaySlots[d + '-' + slotIdx] = true;
+          conflictDaySlots[d + '-' + s] = true;
         } else if (!isDoctorEligibleOnDay(dayObj, rules[docIdx])) {
           conflicts.push({
             type: 'exclusion',
@@ -406,7 +440,7 @@
             doctor: labels[docIdx],
             message: 'Día ' + dayObj.day + ': ' + formatDoctorDisplay(labels[docIdx], rules[docIdx].name) + ' tiene restricción para ' + (dayObj.isLocalHoliday ? 'festivo local' : dayObj.type) + '.'
           });
-          conflictDaySlots[d + '-' + slotIdx] = true;
+          conflictDaySlots[d + '-' + s] = true;
         }
 
         if (st.daysWorked.length > 0 && st.daysWorked[st.daysWorked.length - 1] === d - 1) {
@@ -416,13 +450,18 @@
             doctor: labels[docIdx],
             message: 'Días ' + days[d - 1].day + ' y ' + dayObj.day + ': ' + formatDoctorDisplay(labels[docIdx], rules[docIdx].name) + ' hace guardias consecutivas.'
           });
-          conflictDaySlots[d + '-' + slotIdx] = true;
-          const prevPair = assignments[d - 1];
-          if (prevPair[0] === docIdx) conflictDaySlots[(d - 1) + '-0'] = true;
-          if (prevPair[1] === docIdx) conflictDaySlots[(d - 1) + '-1'] = true;
+          conflictDaySlots[d + '-' + s] = true;
+          const prevDayDocs = assignments[d - 1] || [];
+          for (let ps = 0; ps < prevDayDocs.length; ps++) {
+            if (prevDayDocs[ps] === docIdx) conflictDaySlots[(d - 1) + '-' + ps] = true;
+          }
         }
 
-        st.daysWorked.push(d);
+        // Evitar doble conteo en daysWorked si hubo duplicado manual en el mismo día
+        if (st.daysWorked.length === 0 || st.daysWorked[st.daysWorked.length - 1] !== d) {
+          st.daysWorked.push(d);
+        }
+
         st.totalShifts += 1;
         st.totalHours += dayObj.hours;
 
@@ -443,14 +482,20 @@
           st.shifts24hCount += 1;
           if (dayObj.isLocalHoliday) st.localFestivoCount += 1;
         }
-      });
+      }
 
-      if (a !== b) {
-        const p1 = Math.min(a, b);
-        const p2 = Math.max(a, b);
-        const key = labels[p1] + '-' + labels[p2];
-        if (!pairMap[key]) pairMap[key] = [];
-        pairMap[key].push(dayObj.day);
+      // Contabilizar todas las parejas que coinciden en el día d
+      for (let i = 0; i < shiftDocs.length; i++) {
+        for (let j = i + 1; j < shiftDocs.length; j++) {
+          const a = shiftDocs[i];
+          const b = shiftDocs[j];
+          if (a === b) continue;
+          const p1 = a < b ? a : b;
+          const p2 = a < b ? b : a;
+          const key = labels[p1] + '-' + labels[p2];
+          if (!pairMap[key]) pairMap[key] = [];
+          pairMap[key].push(dayObj.day);
+        }
       }
     }
 
@@ -465,9 +510,12 @@
     }
 
     const repeatedPairs = [];
+    let maxPairCooccurrence = 0;
     Object.keys(pairMap).forEach(function (k) {
-      if (pairMap[k].length > 1) {
-        repeatedPairs.push({ pair: k, count: pairMap[k].length, days: pairMap[k] });
+      const cnt = pairMap[k].length;
+      if (cnt > maxPairCooccurrence) maxPairCooccurrence = cnt;
+      if (cnt > 1) {
+        repeatedPairs.push({ pair: k, count: cnt, days: pairMap[k] });
       }
     });
     repeatedPairs.sort(function (x, y) { return y.count - x.count; });
@@ -488,10 +536,12 @@
     const totalShiftsMonth = stats.reduce(function (acc, s) { return acc + s.totalShifts; }, 0);
 
     return {
+      doctorsPerShift: K,
       stats: stats,
       conflicts: conflicts,
       conflictDaySlots: conflictDaySlots,
       repeatedPairs: repeatedPairs,
+      maxPairCooccurrence: maxPairCooccurrence,
       repeatedPairTotalExcess: repeatedPairs.reduce(function (acc, p) { return acc + (p.count - 1); }, 0),
       freeHoursMin: isFinite(minH) ? minH : 0,
       freeHoursMax: isFinite(maxH) ? maxH : 0,
@@ -503,9 +553,9 @@
   }
 
   /**
-   * Calcula la energía blanda (menor es mejor) para una solución 100% factible.
+   * Calcula la energía blanda (menor es mejor) para una solución 100% factible con K médicos/día.
    */
-  function computeSoftEnergy(days, assignments, N, rules, targets) {
+  function computeSoftEnergy(days, assignments, N, K, rules, targets) {
     const D = days.length;
     const totalShifts = new Int16Array(N);
     const hours = new Int16Array(N);
@@ -517,53 +567,54 @@
     const lastDay = new Int16Array(N);
     lastDay.fill(-10);
 
-    const pairCounts = new Int16Array(N * N);
+    const trackPairs = K >= 2;
+    const pairCounts = trackPairs ? new Int16Array(N * N) : null;
     let twoDayGaps = 0;
 
     for (let d = 0; d < D; d++) {
-      const a = assignments[d][0];
-      const b = assignments[d][1];
+      const shiftDocs = assignments[d];
       const dayObj = days[d];
       const h = dayObj.hours;
       const t = dayObj.type;
 
-      totalShifts[a]++;
-      totalShifts[b]++;
-      hours[a] += h;
-      hours[b] += h;
+      for (let s = 0; s < K; s++) {
+        const doc = shiftDocs[s];
+        totalShifts[doc]++;
+        hours[doc] += h;
 
-      if (d - lastDay[a] === 2) twoDayGaps++;
-      if (d - lastDay[b] === 2) twoDayGaps++;
-      lastDay[a] = d;
-      lastDay[b] = d;
+        if (d - lastDay[doc] === 2) twoDayGaps++;
+        lastDay[doc] = d;
 
-      if (t === 'ordinario') {
-        ord[a]++;
-        ord[b]++;
-      } else if (t === 'sabado') {
-        sab[a]++;
-        sab[b]++;
-        s24[a]++;
-        s24[b]++;
-      } else if (t === 'domingo') {
-        dom[a]++;
-        dom[b]++;
-        s24[a]++;
-        s24[b]++;
-      } else {
-        fest[a]++;
-        fest[b]++;
-        s24[a]++;
-        s24[b]++;
+        if (t === 'ordinario') {
+          ord[doc]++;
+        } else if (t === 'sabado') {
+          sab[doc]++;
+          s24[doc]++;
+        } else if (t === 'domingo') {
+          dom[doc]++;
+          s24[doc]++;
+        } else {
+          fest[doc]++;
+          s24[doc]++;
+        }
       }
 
-      const lo = a < b ? a : b;
-      const hi = a < b ? b : a;
-      pairCounts[lo * N + hi]++;
+      if (trackPairs) {
+        for (let i = 0; i < K; i++) {
+          const a = shiftDocs[i];
+          for (let j = i + 1; j < K; j++) {
+            const b = shiftDocs[j];
+            const lo = a < b ? a : b;
+            const hi = a < b ? b : a;
+            pairCounts[lo * N + hi]++;
+          }
+        }
+      }
     }
 
     let energy = 0;
 
+    // 1. Equidad de horas totales entre médicos sin cupo fijo
     const freeIdx = targets.freeIndices;
     if (freeIdx.length > 1) {
       let minFreeH = 1e9;
@@ -602,6 +653,7 @@
       }
     }
 
+    // 2. Equidad proporcional de guardias 24h y por tipo específico de día
     let maxDev24 = 0;
     for (let i = 0; i < N; i++) {
       const d24 = s24[i] - targets.target24h[i];
@@ -621,27 +673,58 @@
     }
     energy += maxDev24 * maxDev24 * 1200;
 
-    for (let i = 0; i < N; i++) {
-      const base = i * N;
-      for (let j = i + 1; j < N; j++) {
-        const cnt = pairCounts[base + j];
-        if (cnt > 1) {
-          const excess = cnt - 1;
-          energy += excess * excess * 950 + excess * 350;
+    // 3. Variedad y mezcla equilibrada de parejas/equipos
+    if (trackPairs) {
+      const avgP = targets.avgPairCooccurrence;
+      if (K === 2) {
+        for (let i = 0; i < N; i++) {
+          const base = i * N;
+          for (let j = i + 1; j < N; j++) {
+            const cnt = pairCounts[base + j];
+            if (cnt > 1) {
+              const excess = cnt - 1;
+              energy += excess * excess * 950 + excess * 350;
+            }
+          }
+        }
+      } else {
+        // Para equipos grandes (3–10 médicos/guardia), equilibrar las coincidencias alrededor de la media teórica
+        const pairWeight = Math.max(40, Math.round(420 / K));
+        for (let i = 0; i < N; i++) {
+          const base = i * N;
+          for (let j = i + 1; j < N; j++) {
+            const diff = pairCounts[base + j] - avgP;
+            energy += diff * diff * pairWeight;
+          }
         }
       }
     }
 
-    energy += twoDayGaps * 18;
+    // 4. Desempate de confort en descanso
+    energy += twoDayGaps * 16;
     return energy;
   }
 
   function worksOnDay(assignments, D, d, doc) {
     if (d < 0 || d >= D) return false;
-    return assignments[d][0] === doc || assignments[d][1] === doc;
+    const arr = assignments[d];
+    for (let s = 0; s < arr.length; s++) {
+      if (arr[s] === doc) return true;
+    }
+    return false;
   }
 
-  function findFeasibleAssignment(days, N, rules, eligibleMatrix, rng) {
+  function worksOnDayExceptSlot(dayArr, excludeSlot, doc) {
+    for (let s = 0; s < dayArr.length; s++) {
+      if (s !== excludeSlot && dayArr[s] === doc) return true;
+    }
+    return false;
+  }
+
+  /**
+   * Fase A: Construye y repara una asignación inicial de K médicos/día hasta lograr 0 violaciones duras.
+   */
+  function findFeasibleAssignment(days, N, K, rules, eligibleMatrix, rng) {
     const D = days.length;
     const eligibleByDay = new Array(D);
     for (let d = 0; d < D; d++) {
@@ -661,10 +744,12 @@
     const counts = new Int16Array(N);
 
     for (let d = 0; d < D; d++) {
+      const prevDaySet = d > 0 ? assignments[d - 1] : null;
       const cands = eligibleByDay[d].slice();
+
       cands.sort(function (a, b) {
-        const prevA = d > 0 && (assignments[d - 1][0] === a || assignments[d - 1][1] === a) ? 1 : 0;
-        const prevB = d > 0 && (assignments[d - 1][0] === b || assignments[d - 1][1] === b) ? 1 : 0;
+        const prevA = prevDaySet && prevDaySet.indexOf(a) !== -1 ? 1 : 0;
+        const prevB = prevDaySet && prevDaySet.indexOf(b) !== -1 ? 1 : 0;
         if (prevA !== prevB) return prevA - prevB;
 
         const needA = rules[a].fixedQuota !== null ? (rules[a].fixedQuota - counts[a]) : 0;
@@ -674,33 +759,40 @@
         if (overA !== overB) return overA - overB;
         if ((needA > 0) !== (needB > 0)) return needB - needA;
 
-        const scoreA = counts[a] + rng() * 1.6;
-        const scoreB = counts[b] + rng() * 1.6;
-        return scoreA - scoreB;
+        return (counts[a] + rng() * 1.6) - (counts[b] + rng() * 1.6);
       });
 
-      const first = cands[0];
-      const second = cands[1];
-      assignments[d] = [first, second];
-      counts[first]++;
-      counts[second]++;
+      const chosen = new Array(K);
+      for (let s = 0; s < K; s++) {
+        const doc = cands[s];
+        chosen[s] = doc;
+        counts[doc]++;
+      }
+      assignments[d] = chosen;
     }
 
     function computeHardPenalty() {
       let pen = 0;
       for (let d = 0; d < D; d++) {
-        const a = assignments[d][0];
-        const b = assignments[d][1];
-        if (a === b) pen += 1000;
-        if (d > 0) {
-          const pa = assignments[d - 1][0];
-          const pb = assignments[d - 1][1];
-          if (a === pa || a === pb) pen += 50;
-          if (b === pa || b === pb) pen += 50;
+        const cur = assignments[d];
+        for (let i = 0; i < K; i++) {
+          const doc = cur[i];
+          for (let j = i + 1; j < K; j++) {
+            if (cur[j] === doc) pen += 1000;
+          }
+          if (d > 0) {
+            const prev = assignments[d - 1];
+            for (let p = 0; p < K; p++) {
+              if (prev[p] === doc) {
+                pen += 50;
+                break;
+              }
+            }
+          }
         }
       }
-      for (let k = 0; k < fixedDoctors.length; k++) {
-        const i = fixedDoctors[k];
+      for (let idx = 0; idx < fixedDoctors.length; idx++) {
+        const i = fixedDoctors[idx];
         const diff = Math.abs(counts[i] - rules[i].fixedQuota);
         if (diff > 0) pen += diff * 40;
       }
@@ -710,21 +802,20 @@
     let currentPen = computeHardPenalty();
     if (currentPen === 0) return assignments;
 
-    const maxSteps = 24000;
+    const maxSteps = 24000 + K * 3500;
     let temp = 120;
     const cooling = Math.pow(0.2 / 120, 1 / maxSteps);
 
     for (let step = 0; step < maxSteps && currentPen > 0; step++) {
       if (rng() < 0.58) {
         const d = Math.floor(rng() * D);
-        const s = rng() < 0.5 ? 0 : 1;
+        const s = Math.floor(rng() * K);
         const oldDoc = assignments[d][s];
-        const otherDoc = assignments[d][1 - s];
         const cands = eligibleByDay[d];
-        if (cands.length <= 2) continue;
+        if (cands.length <= K) continue;
 
         const newDoc = cands[Math.floor(rng() * cands.length)];
-        if (newDoc === oldDoc || newDoc === otherDoc) continue;
+        if (newDoc === oldDoc || worksOnDayExceptSlot(assignments[d], s, newDoc)) continue;
 
         assignments[d][s] = newDoc;
         counts[oldDoc]--;
@@ -743,13 +834,13 @@
         const d1 = Math.floor(rng() * D);
         let d2 = Math.floor(rng() * (D - 1));
         if (d2 >= d1) d2++;
-        const s1 = rng() < 0.5 ? 0 : 1;
-        const s2 = rng() < 0.5 ? 0 : 1;
+        const s1 = Math.floor(rng() * K);
+        const s2 = Math.floor(rng() * K);
         const u = assignments[d1][s1];
         const v = assignments[d2][s2];
         if (u === v) continue;
         if (!eligibleMatrix[u][d2] || !eligibleMatrix[v][d1]) continue;
-        if (assignments[d1][1 - s1] === v || assignments[d2][1 - s2] === u) continue;
+        if (worksOnDayExceptSlot(assignments[d1], s1, v) || worksOnDayExceptSlot(assignments[d2], s2, u)) continue;
 
         assignments[d1][s1] = v;
         assignments[d2][s2] = u;
@@ -776,7 +867,7 @@
     if (u === v) return false;
 
     if (!eligibleMatrix[u][d2] || !eligibleMatrix[v][d1]) return false;
-    if (assignments[d1][1 - s1] === v || assignments[d2][1 - s2] === u) return false;
+    if (worksOnDayExceptSlot(assignments[d1], s1, v) || worksOnDayExceptSlot(assignments[d2], s2, u)) return false;
 
     if (d1 - 1 >= 0 && d1 - 1 !== d2 && worksOnDay(assignments, D, d1 - 1, v)) return false;
     if (d1 + 1 < D && d1 + 1 !== d2 && worksOnDay(assignments, D, d1 + 1, v)) return false;
@@ -787,26 +878,30 @@
     return true;
   }
 
-  function optimizeFeasibleSchedule(days, startAssignments, N, rules, eligibleMatrix, targets, rng) {
+  /**
+   * Fase B: Optimiza equidad horaria, tipos de día y mezcla de equipos manteniendo 0 violaciones duras.
+   */
+  function optimizeFeasibleSchedule(days, startAssignments, N, K, rules, eligibleMatrix, targets, rng) {
     const D = days.length;
-    const current = startAssignments.map(function (p) { return [p[0], p[1]]; });
+    const current = startAssignments.map(function (arr) { return arr.slice(); });
     const freeIdx = targets.freeIndices;
 
     const freeEligibleByDay = new Array(D);
     for (let d = 0; d < D; d++) {
       const list = [];
-      for (let k = 0; k < freeIdx.length; k++) {
-        const doc = freeIdx[k];
+      for (let idx = 0; idx < freeIdx.length; idx++) {
+        const doc = freeIdx[idx];
         if (eligibleMatrix[doc][d]) list.push(doc);
       }
       freeEligibleByDay[d] = list;
     }
 
-    let currentE = computeSoftEnergy(days, current, N, rules, targets);
-    let best = current.map(function (p) { return [p[0], p[1]]; });
+    let currentE = computeSoftEnergy(days, current, N, K, rules, targets);
+    let best = current.map(function (arr) { return arr.slice(); });
     let bestE = currentE;
 
-    const iterations = 14000;
+    // Ajustar iteraciones para mantener excelente calidad y velocidad (< 80 ms incluso con K=7)
+    const iterations = K <= 3 ? 13000 : K <= 6 ? 9500 : 7500;
     let temp = 1800;
     const cooling = Math.pow(0.5 / 1800, 1 / iterations);
 
@@ -815,7 +910,7 @@
 
       if (doReplace) {
         const d = Math.floor(rng() * D);
-        const s = rng() < 0.5 ? 0 : 1;
+        const s = Math.floor(rng() * K);
         const oldDoc = current[d][s];
         if (rules[oldDoc].fixedQuota !== null) continue;
 
@@ -823,18 +918,18 @@
         if (cands.length < 2) continue;
 
         const newDoc = cands[Math.floor(rng() * cands.length)];
-        if (newDoc === oldDoc || newDoc === current[d][1 - s]) continue;
+        if (newDoc === oldDoc || worksOnDayExceptSlot(current[d], s, newDoc)) continue;
         if (worksOnDay(current, D, d - 1, newDoc) || worksOnDay(current, D, d + 1, newDoc)) continue;
 
         current[d][s] = newDoc;
-        const nextE = computeSoftEnergy(days, current, N, rules, targets);
+        const nextE = computeSoftEnergy(days, current, N, K, rules, targets);
         const delta = nextE - currentE;
 
         if (delta <= 0 || rng() < Math.exp(-delta / temp)) {
           currentE = nextE;
           if (currentE < bestE) {
             bestE = currentE;
-            best = current.map(function (p) { return [p[0], p[1]]; });
+            best = current.map(function (arr) { return arr.slice(); });
           }
         } else {
           current[d][s] = oldDoc;
@@ -843,8 +938,8 @@
         const d1 = Math.floor(rng() * D);
         let d2 = Math.floor(rng() * (D - 1));
         if (d2 >= d1) d2++;
-        const s1 = rng() < 0.5 ? 0 : 1;
-        const s2 = rng() < 0.5 ? 0 : 1;
+        const s1 = Math.floor(rng() * K);
+        const s2 = Math.floor(rng() * K);
 
         if (!canSwapFeasibly(current, D, eligibleMatrix, d1, s1, d2, s2)) continue;
 
@@ -853,14 +948,14 @@
         current[d1][s1] = v;
         current[d2][s2] = u;
 
-        const nextE = computeSoftEnergy(days, current, N, rules, targets);
+        const nextE = computeSoftEnergy(days, current, N, K, rules, targets);
         const delta = nextE - currentE;
 
         if (delta <= 0 || rng() < Math.exp(-delta / temp)) {
           currentE = nextE;
           if (currentE < bestE) {
             bestE = currentE;
-            best = current.map(function (p) { return [p[0], p[1]]; });
+            best = current.map(function (arr) { return arr.slice(); });
           }
         } else {
           current[d1][s1] = u;
@@ -871,25 +966,30 @@
       temp *= cooling;
     }
 
+    // Pulido local (completo para K <= 3, acotado por presupuesto para K >= 4)
     let improved = true;
     let polishRounds = 0;
-    while (improved && polishRounds < 6) {
+    const maxRounds = K <= 3 ? 5 : 2;
+    let evalBudget = K <= 3 ? 12000 : 4500;
+
+    while (improved && polishRounds < maxRounds && evalBudget > 0) {
       improved = false;
       polishRounds++;
 
       if (freeIdx.length >= 2) {
-        for (let d = 0; d < D; d++) {
+        for (let d = 0; d < D && evalBudget > 0; d++) {
           const cands = freeEligibleByDay[d];
-          for (let s = 0; s < 2; s++) {
+          for (let s = 0; s < K && evalBudget > 0; s++) {
             const oldDoc = best[d][s];
             if (rules[oldDoc].fixedQuota !== null) continue;
-            for (let c = 0; c < cands.length; c++) {
+            for (let c = 0; c < cands.length && evalBudget > 0; c++) {
               const newDoc = cands[c];
-              if (newDoc === oldDoc || newDoc === best[d][1 - s]) continue;
+              if (newDoc === oldDoc || worksOnDayExceptSlot(best[d], s, newDoc)) continue;
               if (worksOnDay(best, D, d - 1, newDoc) || worksOnDay(best, D, d + 1, newDoc)) continue;
 
               best[d][s] = newDoc;
-              const candE = computeSoftEnergy(days, best, N, rules, targets);
+              evalBudget--;
+              const candE = computeSoftEnergy(days, best, N, K, rules, targets);
               if (candE + 1e-6 < bestE) {
                 bestE = candE;
                 improved = true;
@@ -902,73 +1002,103 @@
         }
       }
 
-      for (let d1 = 0; d1 < D; d1++) {
-        for (let d2 = d1 + 1; d2 < D; d2++) {
-          for (let s1 = 0; s1 < 2; s1++) {
-            for (let s2 = 0; s2 < 2; s2++) {
-              if (!canSwapFeasibly(best, D, eligibleMatrix, d1, s1, d2, s2)) continue;
-              const u = best[d1][s1];
-              const v = best[d2][s2];
-              best[d1][s1] = v;
-              best[d2][s2] = u;
+      if (K <= 3) {
+        for (let d1 = 0; d1 < D && evalBudget > 0; d1++) {
+          for (let d2 = d1 + 1; d2 < D && evalBudget > 0; d2++) {
+            for (let s1 = 0; s1 < K && evalBudget > 0; s1++) {
+              for (let s2 = 0; s2 < K && evalBudget > 0; s2++) {
+                if (!canSwapFeasibly(best, D, eligibleMatrix, d1, s1, d2, s2)) continue;
+                const u = best[d1][s1];
+                const v = best[d2][s2];
+                best[d1][s1] = v;
+                best[d2][s2] = u;
+                evalBudget--;
 
-              const candE = computeSoftEnergy(days, best, N, rules, targets);
-              if (candE + 1e-6 < bestE) {
-                bestE = candE;
-                improved = true;
-              } else {
-                best[d1][s1] = u;
-                best[d2][s2] = v;
+                const candE = computeSoftEnergy(days, best, N, K, rules, targets);
+                if (candE + 1e-6 < bestE) {
+                  bestE = candE;
+                  improved = true;
+                } else {
+                  best[d1][s1] = u;
+                  best[d2][s2] = v;
+                }
               }
             }
+          }
+        }
+      } else {
+        // Pulido rápido por muestreo de intercambios para equipos grandes (4–10 médicos/día)
+        for (let tries = 0; tries < 1800 && evalBudget > 0; tries++) {
+          const d1 = Math.floor(rng() * D);
+          let d2 = Math.floor(rng() * (D - 1));
+          if (d2 >= d1) d2++;
+          const s1 = Math.floor(rng() * K);
+          const s2 = Math.floor(rng() * K);
+          if (!canSwapFeasibly(best, D, eligibleMatrix, d1, s1, d2, s2)) continue;
+          const u = best[d1][s1];
+          const v = best[d2][s2];
+          best[d1][s1] = v;
+          best[d2][s2] = u;
+          evalBudget--;
+
+          const candE = computeSoftEnergy(days, best, N, K, rules, targets);
+          if (candE + 1e-6 < bestE) {
+            bestE = candE;
+            improved = true;
+          } else {
+            best[d1][s1] = u;
+            best[d2][s2] = v;
           }
         }
       }
     }
 
-    best.forEach(function (pair) {
-      if (pair[0] > pair[1]) {
-        const tmp = pair[0];
-        pair[0] = pair[1];
-        pair[1] = tmp;
-      }
+    // Ordenar alfabéticamente cada guardia diaria para lectura limpia (ej. A - D - F - H)
+    best.forEach(function (arr) {
+      arr.sort(function (a, b) { return a - b; });
     });
 
     return { assignments: best, energy: bestE };
   }
 
-  function generateSchedule(days, doctorCount, doctorRulesMap, seed) {
+  /**
+   * Punto de entrada principal del planificador.
+   * doctorsPerShift: número de médicos por guardia cada día (por defecto 2, rango 1..10).
+   */
+  function generateSchedule(days, doctorCount, doctorRulesMap, seed, doctorsPerShift) {
     const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
-    const validation = validateFeasibility(days, doctorCount, doctorRulesMap);
+    const K = clampDoctorsPerShift(doctorsPerShift);
+    const validation = validateFeasibility(days, doctorCount, doctorRulesMap, K);
 
     if (!validation.feasible) {
       return {
         success: false,
         errors: validation.errors,
         assignments: null,
-        evaluation: null
+        evaluation: null,
+        doctorsPerShift: K
       };
     }
 
     const rules = validation.rules;
     const eligibleMatrix = validation.eligibleMatrix;
-    const targets = computeFairTargets(days, rules, eligibleMatrix, validation.maxCapByDoctor);
-    const baseSeed = (Number(seed) || 1) * 7919 + days.length * 97 + doctorCount * 31;
+    const targets = computeFairTargets(days, rules, eligibleMatrix, validation.maxCapByDoctor, K);
+    const baseSeed = (Number(seed) || 1) * 7919 + days.length * 97 + doctorCount * 31 + K * 13;
 
     let bestSolution = null;
-    const trials = 3;
+    const trials = K <= 4 ? 3 : 2;
 
     for (let trial = 0; trial < trials; trial++) {
       let feasible = null;
-      for (let attempt = 0; attempt < 14 && !feasible; attempt++) {
+      for (let attempt = 0; attempt < 16 && !feasible; attempt++) {
         const rngInit = createPRNG(baseSeed + trial * 10007 + attempt * 503);
-        feasible = findFeasibleAssignment(days, doctorCount, rules, eligibleMatrix, rngInit);
+        feasible = findFeasibleAssignment(days, doctorCount, K, rules, eligibleMatrix, rngInit);
       }
 
       if (!feasible) continue;
 
       const rngOpt = createPRNG(baseSeed + trial * 20011 + 991);
-      const opt = optimizeFeasibleSchedule(days, feasible, doctorCount, rules, eligibleMatrix, targets, rngOpt);
+      const opt = optimizeFeasibleSchedule(days, feasible, doctorCount, K, rules, eligibleMatrix, targets, rngOpt);
 
       if (!bestSolution || opt.energy < bestSolution.energy) {
         bestSolution = opt;
@@ -979,14 +1109,15 @@
       return {
         success: false,
         errors: [
-          'No se encontró una combinación válida con las restricciones actuales. Revise los días bloqueados por vacaciones, los cupos fijos y las exclusiones.'
+          'No se encontró una combinación válida con las restricciones actuales para ' + K + ' médicos por guardia. Revise los días bloqueados por vacaciones, los cupos fijos y las exclusiones.'
         ],
         assignments: null,
-        evaluation: null
+        evaluation: null,
+        doctorsPerShift: K
       };
     }
 
-    const evaluation = evaluateSchedule(days, bestSolution.assignments, doctorCount, doctorRulesMap);
+    const evaluation = evaluateSchedule(days, bestSolution.assignments, doctorCount, doctorRulesMap, K);
     const elapsedMs = Math.round((typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0);
 
     return {
@@ -995,6 +1126,7 @@
       assignments: bestSolution.assignments,
       energy: bestSolution.energy,
       evaluation: evaluation,
+      doctorsPerShift: K,
       elapsedMs: elapsedMs
     };
   }
@@ -1002,6 +1134,7 @@
   global.GuardiasScheduler = {
     ALPHABET: ALPHABET,
     getDoctorLabels: getDoctorLabels,
+    clampDoctorsPerShift: clampDoctorsPerShift,
     formatBlockedDaysSummary: formatBlockedDaysSummary,
     formatDoctorDisplay: formatDoctorDisplay,
     isDoctorEligibleOnDay: isDoctorEligibleOnDay,

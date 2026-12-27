@@ -21,6 +21,8 @@
 
   const NAMES_STORAGE_KEY = 'guardias_doctor_names_v1';
   const BLOCKED_DAYS_STORAGE_KEY = 'guardias_blocked_days_v1';
+  const EMPTY_OBJ = {};
+  const EMPTY_ARR = [];
 
   const DOCTOR_BADGE_COLORS = [
     '#0f766e', '#0369a1', '#4338ca', '#7e22ce', '#be123c', '#b45309',
@@ -612,8 +614,9 @@
     });
     const [loadingMunicipalities, setLoadingMunicipalities] = useState(false);
 
-    // Equipo médico: número, nombres reales, reglas y vacaciones por mes
+    // Equipo médico: número, médicos por guardia/día, nombres reales, reglas y vacaciones por mes
     const [doctorCount, setDoctorCount] = useState(8);
+    const [doctorsPerShift, setDoctorsPerShift] = useState(2);
     const [doctorNames, setDoctorNames] = useState(function () {
       return loadJsonStorage(NAMES_STORAGE_KEY, {});
     });
@@ -665,8 +668,8 @@
     const safeYear = Math.max(2000, Math.min(2099, Number(year) || defaultMY.year));
     const monthKey = safeYear + '-' + month;
     const overrideContextKey = safeYear + '-' + month + '-' + provinceCode + '-' + municipality;
-    const currentLocalOverrides = localOverridesByKey[overrideContextKey] || {};
-    const currentMonthBlocked = blockedDaysByMonth[monthKey] || {};
+    const currentLocalOverrides = localOverridesByKey[overrideContextKey] || EMPTY_OBJ;
+    const currentMonthBlocked = blockedDaysByMonth[monthKey] || EMPTY_OBJ;
 
     // Cargar municipios completos de la provincia
     useEffect(function () {
@@ -723,26 +726,36 @@
       return Scheduler.getDoctorLabels(doctorCount);
     }, [doctorCount]);
 
-    // Combinar reglas + nombres reales + días bloqueados de este mes para el motor
-    const combinedDoctorRules = useMemo(function () {
+    // Reglas puras de planificación (sin nombres, para que escribir nombres no regenere el cuadrante)
+    const schedulingDoctorRules = useMemo(function () {
       const merged = {};
       doctorLabels.forEach(function (lbl) {
-        const base = doctorRules[lbl] || {};
+        const base = doctorRules[lbl] || EMPTY_OBJ;
         merged[lbl] = {
           fixedQuota: base.fixedQuota !== undefined ? base.fixedQuota : '',
           noSabados: Boolean(base.noSabados),
           noDomingos: Boolean(base.noDomingos),
           noFestivos: Boolean(base.noFestivos),
-          name: doctorNames[lbl] || '',
-          blockedDays: currentMonthBlocked[lbl] || []
+          blockedDays: currentMonthBlocked[lbl] || EMPTY_ARR
         };
       });
       return merged;
-    }, [doctorLabels, doctorRules, doctorNames, currentMonthBlocked]);
+    }, [doctorLabels, doctorRules, currentMonthBlocked]);
 
-    // Generar cuadrante automáticamente
+    // Reglas completas con nombres reales para evaluación y visualización
+    const combinedDoctorRules = useMemo(function () {
+      const merged = {};
+      doctorLabels.forEach(function (lbl) {
+        merged[lbl] = Object.assign({}, schedulingDoctorRules[lbl], {
+          name: doctorNames[lbl] || ''
+        });
+      });
+      return merged;
+    }, [doctorLabels, schedulingDoctorRules, doctorNames]);
+
+    // Generar cuadrante automáticamente solo cuando cambian parámetros de planificación
     useEffect(function () {
-      const res = Scheduler.generateSchedule(days, doctorCount, combinedDoctorRules, seed);
+      const res = Scheduler.generateSchedule(days, doctorCount, schedulingDoctorRules, seed, doctorsPerShift);
       setSelectedSlot(null);
       setUndoStack([]);
       setIsManualEdited(false);
@@ -755,7 +768,7 @@
         setAssignments(null);
         setSolverErrors(res.errors || ['No se pudo generar el cuadrante.']);
       }
-    }, [days, doctorCount, combinedDoctorRules, seed]);
+    }, [days, doctorCount, schedulingDoctorRules, seed, doctorsPerShift]);
 
     // Tecla Escape cancela selección de intercambio manual
     useEffect(function () {
@@ -770,8 +783,8 @@
 
     const evaluation = useMemo(function () {
       if (!assignments) return null;
-      return Scheduler.evaluateSchedule(days, assignments, doctorCount, combinedDoctorRules);
-    }, [days, assignments, doctorCount, combinedDoctorRules]);
+      return Scheduler.evaluateSchedule(days, assignments, doctorCount, combinedDoctorRules, doctorsPerShift);
+    }, [days, assignments, doctorCount, combinedDoctorRules, doctorsPerShift]);
 
     const hasAnyDoctorName = useMemo(function () {
       return doctorLabels.some(function (lbl) { return Boolean(doctorNames[lbl] && doctorNames[lbl].trim()); });
@@ -815,10 +828,22 @@
         fixedTotal: fixedTotal,
         fixedDoctors: fixedDoctors,
         freeDoctors: doctorCount - fixedDoctors,
-        remainingSlots: days.length * 2 - fixedTotal,
+        remainingSlots: days.length * doctorsPerShift - fixedTotal,
         totalBlockedDays: totalBlockedDays
       };
-    }, [doctorLabels, combinedDoctorRules, doctorCount, days.length]);
+    }, [doctorLabels, combinedDoctorRules, doctorCount, days.length, doctorsPerShift]);
+
+    const minRequiredDoctors = doctorsPerShift * 2;
+
+    const handleDoctorsPerShiftChange = useCallback(function (nextVal) {
+      const nextK = Math.max(1, Math.min(10, parseInt(nextVal, 10) || 1));
+      setDoctorsPerShift(nextK);
+      // Ajustar automáticamente el total de participantes si es menor al mínimo matemático (2 * K)
+      setDoctorCount(function (prev) {
+        const minNeeded = Math.min(26, nextK * 2);
+        return prev < minNeeded ? minNeeded : prev;
+      });
+    }, []);
 
     // Handlers de nombres, reglas y vacaciones
     const updateDoctorName = useCallback(function (label, nameValue) {
@@ -930,7 +955,7 @@
       const d2 = dayIndex;
       const s2 = slotIndex;
 
-      const nextAssignments = assignments.map(function (p) { return [p[0], p[1]]; });
+      const nextAssignments = assignments.map(function (arr) { return arr.slice(); });
       const doc1 = nextAssignments[d1][s1];
       const doc2 = nextAssignments[d2][s2];
 
@@ -1218,11 +1243,58 @@
                   `}
                 </div>
 
+                <!-- Médicos por guardia (día) -->
+                <div className="pt-2 border-t border-slate-100">
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label htmlFor="input-doctors-per-shift" className="block text-xs font-semibold text-slate-700">
+                      Médicos por guardia (día)
+                    </label>
+                    <span className="text-[11px] font-bold text-sky-800 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded-md tabular-nums">
+                      ${doctorsPerShift === 1 ? '1 / día' : doctorsPerShift + ' / día'}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick=${function () { handleDoctorsPerShiftChange(doctorsPerShift - 1); }}
+                      disabled=${doctorsPerShift <= 1}
+                      className="w-10 h-10 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 font-bold text-lg text-slate-700 disabled:opacity-40 cursor-pointer"
+                      aria-label="Reducir médicos por guardia"
+                    >
+                      −
+                    </button>
+                    <input
+                      id="input-doctors-per-shift"
+                      type="number"
+                      min="1"
+                      max="10"
+                      value=${doctorsPerShift}
+                      onChange=${function (e) {
+                        const v = parseInt(e.target.value, 10);
+                        if (!isNaN(v)) handleDoctorsPerShiftChange(v);
+                      }}
+                      className="flex-1 text-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-base font-bold text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-teal-600"
+                    />
+                    <button
+                      type="button"
+                      onClick=${function () { handleDoctorsPerShiftChange(doctorsPerShift + 1); }}
+                      disabled=${doctorsPerShift >= 10}
+                      className="w-10 h-10 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 font-bold text-lg text-slate-700 disabled:opacity-40 cursor-pointer"
+                      aria-label="Aumentar médicos por guardia"
+                    >
+                      +
+                    </button>
+                  </div>
+                  <p className="text-[11px] text-slate-500 mt-1">
+                    Por defecto 2 (parejas). Admite de 1 hasta 10 médicos por guardia (ej. 6–7 en urgencias).
+                  </p>
+                </div>
+
                 <!-- Participantes (Médicos) -->
-                <div className="pt-1 border-t border-slate-100">
+                <div className="pt-2 border-t border-slate-100">
                   <div className="flex items-center justify-between mb-1.5">
                     <label htmlFor="input-doctors" className="block text-xs font-semibold text-slate-700">
-                      Participantes (Médicos)
+                      Total médicos participantes
                     </label>
                     <span className="text-xs font-bold text-teal-800 bg-teal-50 px-2 py-0.5 rounded-md tabular-nums">
                       ${doctorLabels[0]} – ${doctorLabels[doctorLabels.length - 1]}
@@ -1231,8 +1303,8 @@
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
-                      onClick=${function () { setDoctorCount(function (c) { return Math.max(4, c - 1); }); }}
-                      disabled=${doctorCount <= 4}
+                      onClick=${function () { setDoctorCount(function (c) { return Math.max(minRequiredDoctors, c - 1); }); }}
+                      disabled=${doctorCount <= minRequiredDoctors}
                       className="w-10 h-10 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 font-bold text-lg text-slate-700 disabled:opacity-40 cursor-pointer"
                       aria-label="Reducir médicos"
                     >
@@ -1241,12 +1313,12 @@
                     <input
                       id="input-doctors"
                       type="number"
-                      min="4"
+                      min=${minRequiredDoctors}
                       max="26"
                       value=${doctorCount}
                       onChange=${function (e) {
                         const v = parseInt(e.target.value, 10);
-                        if (!isNaN(v)) setDoctorCount(Math.max(4, Math.min(26, v)));
+                        if (!isNaN(v)) setDoctorCount(Math.max(2, Math.min(26, v)));
                       }}
                       className="flex-1 text-center rounded-lg border border-slate-300 bg-white px-3 py-2 text-base font-bold text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-teal-600"
                     />
@@ -1260,6 +1332,9 @@
                       +
                     </button>
                   </div>
+                  <p className="text-[11px] text-slate-500 mt-1 tabular-nums">
+                    Mínimo ${minRequiredDoctors} médicos para cubrir ${doctorsPerShift} por día con descanso (máx. 26: A–Z).
+                  </p>
                 </div>
 
                 <!-- Accesos rápidos -->
@@ -1441,7 +1516,7 @@
                 <div className="border-t border-slate-200 p-5 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-50 px-4 py-2.5 rounded-xl border border-slate-200 text-xs">
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-slate-700 tabular-nums">
-                      <span>Turnos del mes: <strong>${days.length * 2}</strong> (${days.length} días × 2)</span>
+                      <span>Turnos del mes: <strong>${days.length * doctorsPerShift}</strong> (${days.length} días × ${doctorsPerShift})</span>
                       <span>Cupos fijos: <strong>${rulesSummary.fixedTotal}</strong> (${rulesSummary.fixedDoctors} méd.)</span>
                       <span>Resto equitativo: <strong>${rulesSummary.remainingSlots}</strong> turnos entre <strong>${rulesSummary.freeDoctors}</strong> médicos</span>
                     </div>
@@ -1724,8 +1799,11 @@
                       <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-none">
                         ${monthName} ${safeYear}
                       </h2>
-                      <p className="text-sm font-medium text-slate-600 mt-1.5">
-                        ${municipality} · ${province.name} <span className="text-slate-400">(${province.ccaa})</span>
+                      <p className="text-sm font-medium text-slate-600 mt-1.5 flex flex-wrap items-center gap-2">
+                        <span>${municipality} · ${province.name} <span className="text-slate-400">(${province.ccaa})</span></span>
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-teal-50 text-teal-800 border border-teal-200 tabular-nums">
+                          ${doctorsPerShift} ${doctorsPerShift === 1 ? 'médico / guardia' : 'médicos / guardia'}
+                        </span>
                       </p>
                     </div>
 
@@ -1792,11 +1870,8 @@
                         })}
 
                         ${days.map(function (dayObj, dayIdx) {
-                          const pair = assignments[dayIdx] || [0, 1];
-                          const docA = doctorLabels[pair[0]];
-                          const docB = doctorLabels[pair[1]];
-                          const nameA = (doctorNames[docA] || '').trim();
-                          const nameB = (doctorNames[docB] || '').trim();
+                          const daySlots = assignments[dayIdx] || [];
+                          const slotCount = daySlots.length;
 
                           const cellBgStyle = dayObj.type === 'ordinario'
                             ? { backgroundColor: '#FFFFFF' }
@@ -1818,10 +1893,10 @@
                                 ? 'bg-fuchsia-200 text-fuchsia-950'
                                 : 'bg-pink-200/80 text-pink-950';
 
-                          const isSel0 = selectedSlot && selectedSlot.dayIndex === dayIdx && selectedSlot.slotIndex === 0;
-                          const isSel1 = selectedSlot && selectedSlot.dayIndex === dayIdx && selectedSlot.slotIndex === 1;
-                          const isConf0 = Boolean(evaluation.conflictDaySlots[dayIdx + '-0']);
-                          const isConf1 = Boolean(evaluation.conflictDaySlots[dayIdx + '-1']);
+                          const docA = slotCount >= 1 ? doctorLabels[daySlots[0]] : '';
+                          const docB = slotCount >= 2 ? doctorLabels[daySlots[1]] : '';
+                          const nameA = docA ? (doctorNames[docA] || '').trim() : '';
+                          const nameB = docB ? (doctorNames[docB] || '').trim() : '';
 
                           return html`
                             <div
@@ -1849,40 +1924,103 @@
                                 </div>
                               ` : html`<div className="h-1"></div>`}
 
-                              <!-- Centro: Pareja de médicos (letras grandes en negrita + nombres reales opcionales) -->
+                              <!-- Centro: Médicos asignados (diseño adaptable de 1 a 10 médicos por guardia) -->
                               <div className="my-auto py-0.5">
-                                <div className="flex items-center justify-center gap-0.5 sm:gap-1">
-                                  <button
-                                    type="button"
-                                    onClick=${function () { handleSlotClick(dayIdx, 0); }}
-                                    title=${(nameA ? 'Médico ' + docA + ' (' + nameA + ')' : 'Médico ' + docA) + ' · Clic para intercambiar'}
-                                    className=${'doctor-slot-btn min-w-[26px] sm:min-w-[34px] h-9 sm:h-10 px-1 rounded-lg flex items-center justify-center font-display text-xl sm:text-2xl font-extrabold tracking-tight text-slate-950 ' + (
-                                      isSel0 ? 'doctor-slot-selected' : isConf0 ? 'doctor-slot-conflict' : 'hover:bg-slate-900/10'
-                                    )}
-                                  >
-                                    ${docA}
-                                  </button>
+                                ${slotCount === 1 ? html`
+                                  <div className="flex flex-col items-center justify-center">
+                                    <button
+                                      type="button"
+                                      onClick=${function () { handleSlotClick(dayIdx, 0); }}
+                                      title=${(nameA ? 'Médico ' + docA + ' (' + nameA + ')' : 'Médico ' + docA) + ' · Clic para intercambiar'}
+                                      className=${'doctor-slot-btn min-w-[38px] h-10 px-2 rounded-lg flex items-center justify-center font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-950 ' + (
+                                        (selectedSlot && selectedSlot.dayIndex === dayIdx && selectedSlot.slotIndex === 0)
+                                          ? 'doctor-slot-selected'
+                                          : evaluation.conflictDaySlots[dayIdx + '-0']
+                                            ? 'doctor-slot-conflict'
+                                            : 'hover:bg-slate-900/10'
+                                      )}
+                                    >
+                                      ${docA}
+                                    </button>
+                                    ${nameA && html`
+                                      <div title=${nameA} className="text-[9px] font-semibold text-slate-700 text-center leading-tight truncate max-w-full mt-0.5 px-0.5">
+                                        ${getCompactName(nameA)}
+                                      </div>
+                                    `}
+                                  </div>
+                                ` : slotCount === 2 ? html`
+                                  <div>
+                                    <div className="flex items-center justify-center gap-0.5 sm:gap-1">
+                                      <button
+                                        type="button"
+                                        onClick=${function () { handleSlotClick(dayIdx, 0); }}
+                                        title=${(nameA ? 'Médico ' + docA + ' (' + nameA + ')' : 'Médico ' + docA) + ' · Clic para intercambiar'}
+                                        className=${'doctor-slot-btn min-w-[26px] sm:min-w-[34px] h-9 sm:h-10 px-1 rounded-lg flex items-center justify-center font-display text-xl sm:text-2xl font-extrabold tracking-tight text-slate-950 ' + (
+                                          (selectedSlot && selectedSlot.dayIndex === dayIdx && selectedSlot.slotIndex === 0)
+                                            ? 'doctor-slot-selected'
+                                            : evaluation.conflictDaySlots[dayIdx + '-0']
+                                              ? 'doctor-slot-conflict'
+                                              : 'hover:bg-slate-900/10'
+                                        )}
+                                      >
+                                        ${docA}
+                                      </button>
 
-                                  <span className="text-base sm:text-lg font-extrabold text-slate-400 select-none">-</span>
+                                      <span className="text-base sm:text-lg font-extrabold text-slate-400 select-none">-</span>
 
-                                  <button
-                                    type="button"
-                                    onClick=${function () { handleSlotClick(dayIdx, 1); }}
-                                    title=${(nameB ? 'Médico ' + docB + ' (' + nameB + ')' : 'Médico ' + docB) + ' · Clic para intercambiar'}
-                                    className=${'doctor-slot-btn min-w-[26px] sm:min-w-[34px] h-9 sm:h-10 px-1 rounded-lg flex items-center justify-center font-display text-xl sm:text-2xl font-extrabold tracking-tight text-slate-950 ' + (
-                                      isSel1 ? 'doctor-slot-selected' : isConf1 ? 'doctor-slot-conflict' : 'hover:bg-slate-900/10'
-                                    )}
-                                  >
-                                    ${docB}
-                                  </button>
-                                </div>
+                                      <button
+                                        type="button"
+                                        onClick=${function () { handleSlotClick(dayIdx, 1); }}
+                                        title=${(nameB ? 'Médico ' + docB + ' (' + nameB + ')' : 'Médico ' + docB) + ' · Clic para intercambiar'}
+                                        className=${'doctor-slot-btn min-w-[26px] sm:min-w-[34px] h-9 sm:h-10 px-1 rounded-lg flex items-center justify-center font-display text-xl sm:text-2xl font-extrabold tracking-tight text-slate-950 ' + (
+                                          (selectedSlot && selectedSlot.dayIndex === dayIdx && selectedSlot.slotIndex === 1)
+                                            ? 'doctor-slot-selected'
+                                            : evaluation.conflictDaySlots[dayIdx + '-1']
+                                              ? 'doctor-slot-conflict'
+                                              : 'hover:bg-slate-900/10'
+                                        )}
+                                      >
+                                        ${docB}
+                                      </button>
+                                    </div>
 
-                                ${(nameA || nameB) && html`
-                                  <div
-                                    title=${(nameA || 'Médico ' + docA) + ' — ' + (nameB || 'Médico ' + docB)}
-                                    className="text-[9px] font-semibold text-slate-700 text-center leading-tight truncate mt-0.5 px-0.5"
-                                  >
-                                    ${getCompactName(nameA) || docA} · ${getCompactName(nameB) || docB}
+                                    ${(nameA || nameB) && html`
+                                      <div
+                                        title=${(nameA || 'Médico ' + docA) + ' — ' + (nameB || 'Médico ' + docB)}
+                                        className="text-[9px] font-semibold text-slate-700 text-center leading-tight truncate mt-0.5 px-0.5"
+                                      >
+                                        ${getCompactName(nameA) || docA} · ${getCompactName(nameB) || docB}
+                                      </div>
+                                    `}
+                                  </div>
+                                ` : html`
+                                  <div className=${'flex flex-wrap items-center justify-center ' + (slotCount <= 4 ? 'gap-1' : 'gap-0.5 sm:gap-1')}>
+                                    ${daySlots.map(function (docIdx, slotIdx) {
+                                      const lbl = doctorLabels[docIdx];
+                                      const nm = (doctorNames[lbl] || '').trim();
+                                      const isSel = selectedSlot && selectedSlot.dayIndex === dayIdx && selectedSlot.slotIndex === slotIdx;
+                                      const isConf = Boolean(evaluation.conflictDaySlots[dayIdx + '-' + slotIdx]);
+                                      const sizeClass = slotCount <= 4
+                                        ? 'min-w-[26px] sm:min-w-[30px] h-7 sm:h-8 px-1 text-base sm:text-lg'
+                                        : 'min-w-[22px] sm:min-w-[25px] h-6 sm:h-7 px-1 text-xs sm:text-sm';
+                                      return html`
+                                        <button
+                                          key=${dayObj.iso + '-' + slotIdx}
+                                          type="button"
+                                          onClick=${function () { handleSlotClick(dayIdx, slotIdx); }}
+                                          title=${(nm ? 'Médico ' + lbl + ' (' + nm + ')' : 'Médico ' + lbl) + ' · Clic para intercambiar'}
+                                          className=${'doctor-slot-btn rounded-md border flex items-center justify-center font-display font-extrabold tracking-tight ' + sizeClass + ' ' + (
+                                            isSel
+                                              ? 'doctor-slot-selected border-teal-700'
+                                              : isConf
+                                                ? 'doctor-slot-conflict border-red-400'
+                                                : 'bg-white/80 border-slate-300/80 text-slate-950 hover:bg-slate-900/10'
+                                          )}
+                                        >
+                                          ${lbl}
+                                        </button>
+                                      `;
+                                    })}
                                   </div>
                                 `}
                               </div>
@@ -1919,7 +2057,7 @@
                         Resumen y Estadísticas del Mes
                       </h3>
                       <p className="text-xs text-slate-600">
-                        Total de médicos participantes: <strong className="text-slate-900">${doctorCount} médicos (${doctorLabels[0]}–${doctorLabels[doctorLabels.length - 1]})</strong> · ${days.length} días (${days.length * 2} guardias individuales)
+                        Total de médicos participantes: <strong className="text-slate-900">${doctorCount} médicos (${doctorLabels[0]}–${doctorLabels[doctorLabels.length - 1]})</strong> · ${days.length} días × ${doctorsPerShift} por guardia (${days.length * doctorsPerShift} turnos individuales)
                       </p>
                     </div>
                   </div>
@@ -1953,15 +2091,29 @@
                     </div>
 
                     <div className="bg-white rounded-xl border border-slate-200 p-3.5">
-                      <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Variedad de parejas</p>
-                      <p className=${'text-xl font-extrabold tabular-nums mt-1 ' + (evaluation.repeatedPairs.length === 0 ? 'text-emerald-700' : 'text-slate-900')}>
-                        ${evaluation.repeatedPairs.length === 0 ? '100% únicas' : evaluation.repeatedPairTotalExcess + ' repet.'}
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                        ${doctorsPerShift === 1 ? 'Modalidad' : doctorsPerShift === 2 ? 'Variedad de parejas' : 'Mezcla de equipo'}
                       </p>
-                      <p className="text-[11px] text-slate-500 mt-0.5 truncate" title=${evaluation.repeatedPairs.map(function (p) { return p.pair + ' (' + p.count + '×)'; }).join(', ')}>
-                        ${evaluation.repeatedPairs.length === 0
-                          ? 'Ninguna pareja coincide 2 veces'
-                          : evaluation.repeatedPairs.slice(0, 3).map(function (p) { return p.pair + ' (' + p.count + '×)'; }).join(', ')}
-                      </p>
+                      ${doctorsPerShift === 1 ? html`
+                        <p className="text-xl font-extrabold text-teal-800 mt-1">Individual</p>
+                        <p className="text-[11px] text-slate-500 mt-0.5">1 médico de guardia cada día</p>
+                      ` : doctorsPerShift === 2 ? html`
+                        <p className=${'text-xl font-extrabold tabular-nums mt-1 ' + (evaluation.repeatedPairs.length === 0 ? 'text-emerald-700' : 'text-slate-900')}>
+                          ${evaluation.repeatedPairs.length === 0 ? '100% únicas' : evaluation.repeatedPairTotalExcess + ' repet.'}
+                        </p>
+                        <p className="text-[11px] text-slate-500 mt-0.5 truncate" title=${evaluation.repeatedPairs.map(function (p) { return p.pair + ' (' + p.count + '×)'; }).join(', ')}>
+                          ${evaluation.repeatedPairs.length === 0
+                            ? 'Ninguna pareja coincide 2 veces'
+                            : evaluation.repeatedPairs.slice(0, 3).map(function (p) { return p.pair + ' (' + p.count + '×)'; }).join(', ')}
+                        </p>
+                      ` : html`
+                        <p className="text-xl font-extrabold text-teal-800 tabular-nums mt-1">
+                          ${evaluation.maxPairCooccurrence <= 1 ? '100% únicas' : 'Máx. ' + evaluation.maxPairCooccurrence + '× juntas'}
+                        </p>
+                        <p className="text-[11px] text-slate-500 mt-0.5">
+                          ${doctorsPerShift} médicos/día · rotación equilibrada
+                        </p>
+                      `}
                     </div>
                   </div>
 
@@ -2059,12 +2211,12 @@
                         </tbody>
                         <tfoot>
                           <tr className="bg-slate-100/90 border-t-2 border-slate-200 font-bold text-xs sm:text-sm text-slate-900 tabular-nums">
-                            <td className="py-3 px-3.5">TOTAL MES (${doctorCount} médicos)</td>
+                            <td className="py-3 px-3.5">TOTAL MES (${doctorCount} médicos · ${doctorsPerShift}/día)</td>
                             <td className="py-3 px-2.5 text-center">${evaluation.totalShiftsMonth}</td>
-                            <td className="py-3 px-2.5 text-center">${dayCounts.ordinario * 2} (${dayCounts.ordinario * 34}h)</td>
-                            <td className="py-3 px-2.5 text-center">${dayCounts.sabado * 2} (${dayCounts.sabado * 48}h)</td>
-                            <td className="py-3 px-2.5 text-center">${dayCounts.domingo * 2} (${dayCounts.domingo * 48}h)</td>
-                            <td className="py-3 px-2.5 text-center">${dayCounts.festivo * 2} (${dayCounts.festivo * 48}h)</td>
+                            <td className="py-3 px-2.5 text-center">${dayCounts.ordinario * doctorsPerShift} (${dayCounts.ordinario * doctorsPerShift * 17}h)</td>
+                            <td className="py-3 px-2.5 text-center">${dayCounts.sabado * doctorsPerShift} (${dayCounts.sabado * doctorsPerShift * 24}h)</td>
+                            <td className="py-3 px-2.5 text-center">${dayCounts.domingo * doctorsPerShift} (${dayCounts.domingo * doctorsPerShift * 24}h)</td>
+                            <td className="py-3 px-2.5 text-center">${dayCounts.festivo * doctorsPerShift} (${dayCounts.festivo * doctorsPerShift * 24}h)</td>
                             <td className="py-3 px-3.5 text-right text-teal-900 font-extrabold">${evaluation.totalHoursMonth} h</td>
                           </tr>
                         </tfoot>
