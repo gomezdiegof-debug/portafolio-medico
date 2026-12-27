@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Planificador de Guardias Médicas (España) | Dr. Diego Gómez</title>
+  <meta name="description" content="Aplicación web interactiva para la planificación y distribución equitativa de guardias médicas mensuales en España con calendario laboral oficial, festivos locales, nombres reales y bloqueo de vacaciones." />
+
+  <!-- Fonts: Inter + Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS v3 Play CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            medical: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              200: '#99f6e4',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a',
+            },
+            clinical: {
+              50: '#f8fafc',
+              100: '#f1f5f9',
+              200: '#e2e8f0',
+              800: '#1e293b',
+              900: '#0f172a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="./css/styles.css?v=3" />
+
+  <!-- Enlace de retorno al Portafolio y Blog Médico -->
+  <script>
+    window.PORTFOLIO_BACK_URL = '../index.html#guias-interactivas';
+  </script>
+
+  <!-- React 18 UMD + HTM -->
+  <script crossorigin src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+  <script crossorigin src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+  <script crossorigin src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+
+  <!-- Export Libraries: html2canvas & jsPDF -->
+  <script crossorigin src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script crossorigin src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased selection:bg-teal-100 selection:text-teal-900">
+  <div id="root">
+    <div class="min-h-screen flex items-center justify-center p-6">
+      <div class="text-center space-y-3">
+        <div class="w-10 h-10 border-4 border-teal-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
+        <p class="text-sm font-medium text-slate-600">Cargando planificador de guardias médicas...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Modules -->
+  <script src="./js/spain-data.js?v=4"></script>
+  <script src="./js/holidays.js?v=4"></script>
+  <script src="./js/scheduler.js?v=4"></script>
+  <script src="./js/exporter.js?v=4"></script>
+  <script src="./js/app.js?v=4"></script>
+</body>
+</html>
