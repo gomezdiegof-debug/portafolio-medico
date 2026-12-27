@@ -21,6 +21,8 @@
 
   const NAMES_STORAGE_KEY = 'guardias_doctor_names_v1';
   const BLOCKED_DAYS_STORAGE_KEY = 'guardias_blocked_days_v1';
+  const HISTORY_STORAGE_KEY = 'guardias_monthly_history_v1';
+  const PREV_MANUAL_STORAGE_KEY = 'guardias_prev_manual_v1';
   const EMPTY_OBJ = {};
   const EMPTY_ARR = [];
 
@@ -201,6 +203,28 @@
     return html`
       <svg className=${props.className || 'w-4 h-4'} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
         <polyline points="20 6 9 17 4 12" />
+      </svg>
+    `;
+  }
+
+  function IconScale(props) {
+    return html`
+      <svg className=${props.className || 'w-4 h-4'} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 3v18" />
+        <path d="M5 7h14" />
+        <path d="M5 7l-2.5 6a3.5 3.5 0 0 0 5 0L5 7z" />
+        <path d="M19 7l-2.5 6a3.5 3.5 0 0 0 5 0L19 7z" />
+        <path d="M8 21h8" />
+      </svg>
+    `;
+  }
+
+  function IconSave(props) {
+    return html`
+      <svg className=${props.className || 'w-4 h-4'} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+        <polyline points="17 21 17 13 7 13 7 21" />
+        <polyline points="7 3 7 8 15 8" />
       </svg>
     `;
   }
@@ -595,6 +619,242 @@
   }
 
   /* --------------------------------------------------------------------------
+     Modal 3: Equilibrio / Compensación con el Mes Anterior e Historial
+     -------------------------------------------------------------------------- */
+  function PrevMonthBalanceModal(props) {
+    const {
+      isOpen, onClose, prevMonthName, prevYear, monthName, year,
+      doctorLabels, doctorNames, enabled, byDoctor, savedPrevSnapshot,
+      monthlyHistoryList, onToggleEnabled, onChangeDoctorPrev,
+      onLoadFromHistory, onClearPrevData, onDeleteHistoryEntry
+    } = props;
+
+    useEffect(function () {
+      if (!isOpen) return;
+      function onKey(e) {
+        if (e.key === 'Escape') onClose();
+      }
+      window.addEventListener('keydown', onKey);
+      return function () { window.removeEventListener('keydown', onKey); };
+    }, [isOpen, onClose]);
+
+    if (!isOpen) return null;
+
+    // Calcular medias actuales de los valores introducidos del mes anterior
+    let sumO = 0, sumE = 0, cnt = 0;
+    doctorLabels.forEach(function (lbl) {
+      const entry = byDoctor && byDoctor[lbl];
+      if (entry && (entry.ord !== '' && entry.ord !== undefined || entry.esp !== '' && entry.esp !== undefined)) {
+        sumO += Math.max(0, Number(entry.ord) || 0);
+        sumE += Math.max(0, Number(entry.esp) || 0);
+        cnt++;
+      }
+    });
+    const meanO = cnt > 0 ? sumO / cnt : 0;
+    const meanE = cnt > 0 ? sumE / cnt : 0;
+
+    return html`
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs" onClick=${onClose}>
+        <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden" onClick=${function (e) { e.stopPropagation(); }}>
+          <!-- Cabecera -->
+          <div className="px-6 py-4 border-b border-slate-200 flex items-start justify-between gap-4 bg-gradient-to-r from-indigo-50 to-white">
+            <div>
+              <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700">
+                  <${IconScale} className="w-4 h-4" />
+                </span>
+                Equilibrio con el mes anterior (${prevMonthName} ${prevYear})
+              </h3>
+              <p className="text-xs text-slate-600 mt-1">
+                Compensa automáticamente en <strong>${monthName} ${year}</strong> a quienes realizaron menos guardias <strong>ordinarias (17h)</strong> o menos guardias <strong>especiales (24h: sábado, domingo o festivo)</strong> en ${prevMonthName}.
+              </p>
+            </div>
+            <button type="button" onClick=${onClose} className="text-slate-400 hover:text-slate-700 p-1 rounded-lg hover:bg-slate-100 cursor-pointer" aria-label="Cerrar">✕</button>
+          </div>
+
+          <div className="p-6 overflow-y-auto space-y-5">
+            <!-- Interruptor y acciones rápidas -->
+            <div className="flex flex-wrap items-center justify-between gap-3 bg-indigo-50/70 border border-indigo-200 rounded-xl p-3.5">
+              <label className="inline-flex items-center gap-2.5 text-xs sm:text-sm font-bold text-indigo-950 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked=${enabled}
+                  onChange=${function (e) { onToggleEnabled(e.target.checked); }}
+                  className="w-4 h-4 rounded border-indigo-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+                />
+                <span>Activar compensación con ${prevMonthName} ${prevYear}</span>
+              </label>
+
+              <div className="flex flex-wrap items-center gap-2">
+                ${savedPrevSnapshot && html`
+                  <button
+                    type="button"
+                    onClick=${onLoadFromHistory}
+                    className="px-3 py-1.5 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-semibold cursor-pointer"
+                  >
+                    Cargar ${prevMonthName} ${prevYear} del historial
+                  </button>
+                `}
+                <button
+                  type="button"
+                  onClick=${onClearPrevData}
+                  className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold cursor-pointer"
+                >
+                  Limpiar valores
+                </button>
+              </div>
+            </div>
+
+            ${savedPrevSnapshot ? html`
+              <div className="text-xs text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2.5 flex items-center gap-2">
+                <${IconCheck} className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>
+                  Cuadrante guardado de <strong>${prevMonthName} ${prevYear}</strong> (${savedPrevSnapshot.municipality}) detectado automáticamente. Puedes ajustar cualquier número manualmente si hubo cambios de última hora.
+                </span>
+              </div>
+            ` : html`
+              <div className="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5">
+                No hay cuadrante guardado de <strong>${prevMonthName} ${prevYear}</strong> todavía. Puedes introducir abajo las guardias ordinarias (17h) y especiales (24h) que hizo cada médico en ${prevMonthName}, o usar el botón <strong>«Guardar mes»</strong> al finalizar cada mes para que el siguiente lo cargue automáticamente.
+              </div>
+            `}
+
+            <!-- Tabla editable del mes anterior -->
+            <div className="border border-slate-200 rounded-xl overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr className="bg-slate-100/80 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                      <th className="py-2.5 px-3">Médico</th>
+                      <th className="py-2.5 px-3 text-center">Ordinarias ${prevMonthName.slice(0, 3)} (17h)</th>
+                      <th className="py-2.5 px-3 text-center" style=${{ backgroundColor: '#FDF2F8' }}>Especiales ${prevMonthName.slice(0, 3)} (24h)</th>
+                      <th className="py-2.5 px-3 text-right">Prioridad en ${monthName}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 tabular-nums">
+                    ${doctorLabels.map(function (lbl, idx) {
+                      const entry = (byDoctor && byDoctor[lbl]) || { ord: '', esp: '' };
+                      const hasVal = entry.ord !== '' && entry.ord !== undefined || entry.esp !== '' && entry.esp !== undefined;
+                      const oVal = hasVal ? (Number(entry.ord) || 0) : null;
+                      const eVal = hasVal ? (Number(entry.esp) || 0) : null;
+                      const defO = hasVal ? (meanO - oVal) : 0;
+                      const defE = hasVal ? (meanE - eVal) : 0;
+                      const nm = (doctorNames[lbl] || '').trim();
+
+                      return html`
+                        <tr key=${lbl} className="hover:bg-slate-50/70">
+                          <td className="py-2 px-3">
+                            <div className="flex items-center gap-2">
+                              <span
+                                className="w-6 h-6 rounded-md text-white font-extrabold text-[11px] flex items-center justify-center shrink-0"
+                                style=${{ backgroundColor: DOCTOR_BADGE_COLORS[idx % DOCTOR_BADGE_COLORS.length] }}
+                              >
+                                ${lbl}
+                              </span>
+                              <span className="font-semibold text-slate-800 truncate max-w-[160px]">
+                                ${nm ? nm : 'Médico ' + lbl}
+                              </span>
+                            </div>
+                          </td>
+                          <td className="py-2 px-3 text-center">
+                            <input
+                              type="number"
+                              min="0"
+                              max="20"
+                              placeholder="—"
+                              aria-label=${'Ordinarias mes anterior Médico ' + lbl}
+                              value=${entry.ord !== undefined ? entry.ord : ''}
+                              onChange=${function (e) { onChangeDoctorPrev(lbl, 'ord', e.target.value); }}
+                              className="w-20 text-center rounded-lg border border-slate-300 bg-white px-2 py-1 font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                            />
+                          </td>
+                          <td className="py-2 px-3 text-center" style=${{ backgroundColor: '#FFF9FC' }}>
+                            <input
+                              type="number"
+                              min="0"
+                              max="15"
+                              placeholder="—"
+                              aria-label=${'Especiales mes anterior Médico ' + lbl}
+                              value=${entry.esp !== undefined ? entry.esp : ''}
+                              onChange=${function (e) { onChangeDoctorPrev(lbl, 'esp', e.target.value); }}
+                              className="w-20 text-center rounded-lg border border-pink-300 bg-white px-2 py-1 font-bold text-pink-950 focus:outline-none focus:ring-2 focus:ring-pink-500"
+                            />
+                          </td>
+                          <td className="py-2 px-3 text-right">
+                            ${!hasVal ? html`
+                              <span className="text-[11px] text-slate-400">Sin datos</span>
+                            ` : html`
+                              <div className="inline-flex flex-wrap justify-end gap-1">
+                                ${defE > 0.15 && html`
+                                  <span className="text-[10px] font-bold bg-pink-100 text-pink-900 border border-pink-200 px-2 py-0.5 rounded-full">
+                                    ↑ +Especiales 24h
+                                  </span>
+                                `}
+                                ${defO > 0.15 && html`
+                                  <span className="text-[10px] font-bold bg-teal-100 text-teal-900 border border-teal-200 px-2 py-0.5 rounded-full">
+                                    ↑ +Ordinarias 17h
+                                  </span>
+                                `}
+                                ${defE <= 0.15 && defO <= 0.15 && (defE < -0.15 || defO < -0.15) && html`
+                                  <span className="text-[10px] font-semibold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">
+                                    ↓ Compensa exceso
+                                  </span>
+                                `}
+                                ${Math.abs(defE) <= 0.15 && Math.abs(defO) <= 0.15 && html`
+                                  <span className="text-[10px] font-semibold bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full">
+                                    = En media
+                                  </span>
+                                `}
+                              </div>
+                            `}
+                          </td>
+                        </tr>
+                      `;
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Historial de meses guardados -->
+            ${monthlyHistoryList.length > 0 && html`
+              <div className="space-y-2">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  Historial de meses guardados en este navegador (${monthlyHistoryList.length})
+                </h4>
+                <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
+                  ${monthlyHistoryList.map(function (item) {
+                    return html`
+                      <div key=${item.key} className="flex items-center justify-between gap-3 px-3.5 py-2 bg-white text-xs">
+                        <div>
+                          <strong className="text-slate-900">${item.monthName} ${item.year}</strong>
+                          <span className="text-slate-500 ml-2">${item.municipality} · ${item.doctorCount} médicos · ${item.doctorsPerShift || 2}/guardia</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick=${function () { onDeleteHistoryEntry(item.key); }}
+                          className="text-xs font-medium text-slate-400 hover:text-red-600 px-2 py-1 rounded hover:bg-red-50 cursor-pointer"
+                        >
+                          Eliminar
+                        </button>
+                      </div>
+                    `;
+                  })}
+                </div>
+              </div>
+            `}
+          </div>
+
+          <div className="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-end">
+            <button type="button" onClick=${onClose} className="px-4 py-2 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-semibold shadow-xs transition-colors cursor-pointer">
+              Aplicar equilibrio y recalcular
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  /* --------------------------------------------------------------------------
      Componente Principal de la Aplicación
      -------------------------------------------------------------------------- */
   function App() {
@@ -634,7 +894,18 @@
     const [savedLocalRevision, setSavedLocalRevision] = useState(0);
     const [holidayModalOpen, setHolidayModalOpen] = useState(false);
 
-    // 3. Estado del cuadrante, regeneración e intercambios manuales
+    // 3. Historial de meses guardados y compensación del mes anterior
+    const [monthlyHistory, setMonthlyHistory] = useState(function () {
+      return loadJsonStorage(HISTORY_STORAGE_KEY, {});
+    });
+    const [prevManualByMonth, setPrevManualByMonth] = useState(function () {
+      return loadJsonStorage(PREV_MANUAL_STORAGE_KEY, {});
+    });
+    const [carryoverPrefByMonth, setCarryoverPrefByMonth] = useState({}); // monthKey -> true/false override
+    const [prevMonthModalOpen, setPrevMonthModalOpen] = useState(false);
+    const [justSavedToast, setJustSavedToast] = useState(false);
+
+    // 4. Estado del cuadrante, regeneración e intercambios manuales
     const [seed, setSeed] = useState(1);
     const [assignments, setAssignments] = useState(null);
     const [solverErrors, setSolverErrors] = useState([]);
@@ -643,7 +914,7 @@
     const [undoStack, setUndoStack] = useState([]);
     const [isManualEdited, setIsManualEdited] = useState(false);
 
-    // 4. Estado de exportación
+    // 5. Estado de exportación
     const [exportingType, setExportingType] = useState(null);
     const [exportError, setExportError] = useState(null);
 
@@ -651,7 +922,7 @@
     const exportCalendarRef = useRef(null);
     const exportStatsRef = useRef(null);
 
-    // Persistir nombres reales y vacaciones en localStorage
+    // Persistir nombres reales, vacaciones, historial y datos manuales del mes anterior
     useEffect(function () {
       saveJsonStorage(NAMES_STORAGE_KEY, doctorNames);
     }, [doctorNames]);
@@ -660,6 +931,14 @@
       saveJsonStorage(BLOCKED_DAYS_STORAGE_KEY, blockedDaysByMonth);
     }, [blockedDaysByMonth]);
 
+    useEffect(function () {
+      saveJsonStorage(HISTORY_STORAGE_KEY, monthlyHistory);
+    }, [monthlyHistory]);
+
+    useEffect(function () {
+      saveJsonStorage(PREV_MANUAL_STORAGE_KEY, prevManualByMonth);
+    }, [prevManualByMonth]);
+
     const province = useMemo(function () {
       return SpainData.getProvinceByCode(provinceCode);
     }, [provinceCode]);
@@ -667,6 +946,44 @@
     const monthName = SpainData.MONTHS_ES[month];
     const safeYear = Math.max(2000, Math.min(2099, Number(year) || defaultMY.year));
     const monthKey = safeYear + '-' + month;
+    const prevDateObj = useMemo(function () {
+      return new Date(safeYear, month - 1, 1);
+    }, [safeYear, month]);
+    const prevYear = prevDateObj.getFullYear();
+    const prevMonthIndex = prevDateObj.getMonth();
+    const prevMonthName = SpainData.MONTHS_ES[prevMonthIndex];
+    const prevMonthKey = prevYear + '-' + prevMonthIndex;
+
+    const savedPrevSnapshot = monthlyHistory[prevMonthKey] || null;
+    const manualPrevForThisMonth = prevManualByMonth[monthKey] || null;
+    const activePrevByDoctor = manualPrevForThisMonth || (savedPrevSnapshot ? savedPrevSnapshot.byDoctor : EMPTY_OBJ);
+
+    // Activar compensación automáticamente si hay mes anterior guardado en historial o datos manuales, salvo que el usuario la desactive
+    const hasAnyPrevData = useMemo(function () {
+      return Object.keys(activePrevByDoctor).some(function (lbl) {
+        const e = activePrevByDoctor[lbl];
+        return e && (e.ord !== '' && e.ord !== undefined && e.ord !== null || e.esp !== '' && e.esp !== undefined && e.esp !== null);
+      });
+    }, [activePrevByDoctor]);
+
+    const carryoverEnabled = carryoverPrefByMonth[monthKey] !== undefined
+      ? carryoverPrefByMonth[monthKey]
+      : hasAnyPrevData;
+
+    const prevMonthCarryover = useMemo(function () {
+      if (!carryoverEnabled || !hasAnyPrevData) return null;
+      return { enabled: true, byDoctor: activePrevByDoctor };
+    }, [carryoverEnabled, hasAnyPrevData, activePrevByDoctor]);
+
+    const isCurrentMonthSaved = Boolean(monthlyHistory[monthKey]);
+
+    const monthlyHistoryList = useMemo(function () {
+      return Object.keys(monthlyHistory).map(function (k) {
+        return monthlyHistory[k];
+      }).sort(function (a, b) {
+        return (b.year * 12 + b.month) - (a.year * 12 + a.month);
+      });
+    }, [monthlyHistory]);
     const overrideContextKey = safeYear + '-' + month + '-' + provinceCode + '-' + municipality;
     const currentLocalOverrides = localOverridesByKey[overrideContextKey] || EMPTY_OBJ;
     const currentMonthBlocked = blockedDaysByMonth[monthKey] || EMPTY_OBJ;
@@ -755,7 +1072,7 @@
 
     // Generar cuadrante automáticamente solo cuando cambian parámetros de planificación
     useEffect(function () {
-      const res = Scheduler.generateSchedule(days, doctorCount, schedulingDoctorRules, seed, doctorsPerShift);
+      const res = Scheduler.generateSchedule(days, doctorCount, schedulingDoctorRules, seed, doctorsPerShift, prevMonthCarryover);
       setSelectedSlot(null);
       setUndoStack([]);
       setIsManualEdited(false);
@@ -768,7 +1085,7 @@
         setAssignments(null);
         setSolverErrors(res.errors || ['No se pudo generar el cuadrante.']);
       }
-    }, [days, doctorCount, schedulingDoctorRules, seed, doctorsPerShift]);
+    }, [days, doctorCount, schedulingDoctorRules, seed, doctorsPerShift, prevMonthCarryover]);
 
     // Tecla Escape cancela selección de intercambio manual
     useEffect(function () {
@@ -783,8 +1100,92 @@
 
     const evaluation = useMemo(function () {
       if (!assignments) return null;
-      return Scheduler.evaluateSchedule(days, assignments, doctorCount, combinedDoctorRules, doctorsPerShift);
-    }, [days, assignments, doctorCount, combinedDoctorRules, doctorsPerShift]);
+      return Scheduler.evaluateSchedule(days, assignments, doctorCount, combinedDoctorRules, doctorsPerShift, prevMonthCarryover);
+    }, [days, assignments, doctorCount, combinedDoctorRules, doctorsPerShift, prevMonthCarryover]);
+
+    // Handlers de historial y compensación con el mes anterior
+    const handleSaveMonthToHistory = useCallback(function () {
+      if (!evaluation) return;
+      const byDoc = {};
+      evaluation.stats.forEach(function (st) {
+        byDoc[st.label] = {
+          ord: st.ordinarioCount,
+          esp: st.shifts24hCount,
+          sab: st.sabadoCount,
+          dom: st.domingoCount,
+          fest: st.festivoCount,
+          totalShifts: st.totalShifts,
+          totalHours: st.totalHours
+        };
+      });
+      const snapshot = {
+        key: monthKey,
+        year: safeYear,
+        month: month,
+        monthName: monthName,
+        municipality: municipality,
+        doctorCount: doctorCount,
+        doctorsPerShift: doctorsPerShift,
+        savedAt: new Date().toISOString(),
+        byDoctor: byDoc
+      };
+      setMonthlyHistory(function (prev) {
+        return Object.assign({}, prev, { [monthKey]: snapshot });
+      });
+      setJustSavedToast(true);
+      setTimeout(function () { setJustSavedToast(false); }, 2500);
+    }, [evaluation, monthKey, safeYear, month, monthName, municipality, doctorCount, doctorsPerShift]);
+
+    const handleToggleCarryover = useCallback(function (nextBool) {
+      setCarryoverPrefByMonth(function (prev) {
+        return Object.assign({}, prev, { [monthKey]: Boolean(nextBool) });
+      });
+    }, [monthKey]);
+
+    const handleChangeDoctorPrev = useCallback(function (lbl, field, val) {
+      const cleaned = val === '' ? '' : Math.max(0, parseInt(val, 10) || 0);
+      setPrevManualByMonth(function (prev) {
+        const baseMap = prev[monthKey]
+          ? Object.assign({}, prev[monthKey])
+          : (savedPrevSnapshot ? Object.assign({}, savedPrevSnapshot.byDoctor) : {});
+        const curDoc = baseMap[lbl] ? Object.assign({}, baseMap[lbl]) : { ord: '', esp: '' };
+        curDoc[field] = cleaned;
+        baseMap[lbl] = curDoc;
+        return Object.assign({}, prev, { [monthKey]: baseMap });
+      });
+      setCarryoverPrefByMonth(function (prev) {
+        return Object.assign({}, prev, { [monthKey]: true });
+      });
+    }, [monthKey, savedPrevSnapshot]);
+
+    const handleLoadPrevFromHistory = useCallback(function () {
+      if (!savedPrevSnapshot) return;
+      setPrevManualByMonth(function (prev) {
+        const next = Object.assign({}, prev);
+        delete next[monthKey];
+        return next;
+      });
+      setCarryoverPrefByMonth(function (prev) {
+        return Object.assign({}, prev, { [monthKey]: true });
+      });
+    }, [monthKey, savedPrevSnapshot]);
+
+    const handleClearPrevData = useCallback(function () {
+      setPrevManualByMonth(function (prev) {
+        return Object.assign({}, prev, { [monthKey]: {} });
+      });
+      setCarryoverPrefByMonth(function (prev) {
+        return Object.assign({}, prev, { [monthKey]: false });
+      });
+    }, [monthKey]);
+
+    const handleDeleteHistoryEntry = useCallback(function (histKey) {
+      setMonthlyHistory(function (prev) {
+        const next = Object.assign({}, prev);
+        delete next[histKey];
+        return next;
+      });
+    }, []);
 
     const hasAnyDoctorName = useMemo(function () {
       return doctorLabels.some(function (lbl) { return Boolean(doctorNames[lbl] && doctorNames[lbl].trim()); });
@@ -1366,6 +1767,24 @@
                       ${rulesSummary.activeDoctors > 0 ? rulesSummary.activeDoctors + ' act.' : 'Editar'}
                     </span>
                   </button>
+
+                  <button
+                    type="button"
+                    onClick=${function () { setPrevMonthModalOpen(true); }}
+                    className=${'w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border text-xs font-bold transition-colors cursor-pointer ' + (
+                      prevMonthCarryover
+                        ? 'bg-indigo-50 hover:bg-indigo-100 border-indigo-300 text-indigo-950'
+                        : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-800'
+                    )}
+                  >
+                    <span className="flex items-center gap-2">
+                      <${IconScale} className=${'w-4 h-4 shrink-0 ' + (prevMonthCarryover ? 'text-indigo-600' : 'text-slate-500')} />
+                      <span>Equilibrio mes anterior</span>
+                    </span>
+                    <span className=${'px-2 py-0.5 rounded-full text-[11px] ' + (prevMonthCarryover ? 'bg-indigo-700 text-white' : 'bg-white text-slate-600 border border-slate-200')}>
+                      ${prevMonthCarryover ? 'Activo' : prevMonthName.slice(0, 3)}
+                    </span>
+                  </button>
                 </div>
               </div>
             </section>
@@ -1671,6 +2090,34 @@
                   <span>Festivos locales</span>
                 </button>
 
+                <button
+                  type="button"
+                  onClick=${function () { setPrevMonthModalOpen(true); }}
+                  className=${'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition-colors cursor-pointer ' + (
+                    prevMonthCarryover
+                      ? 'bg-indigo-50 hover:bg-indigo-100 border-indigo-300 text-indigo-950'
+                      : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-800'
+                  )}
+                >
+                  <${IconScale} className=${'w-4 h-4 ' + (prevMonthCarryover ? 'text-indigo-600' : 'text-slate-500')} />
+                  <span>${prevMonthCarryover ? 'Compensando ' + prevMonthName.slice(0, 3) : 'Mes anterior'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled=${!evaluation}
+                  onClick=${handleSaveMonthToHistory}
+                  title="Guarda el reparto de este mes en el navegador para equilibrar automáticamente el mes siguiente"
+                  className=${'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition-colors disabled:opacity-50 cursor-pointer ' + (
+                    justSavedToast || isCurrentMonthSaved
+                      ? 'bg-emerald-50 hover:bg-emerald-100 border-emerald-300 text-emerald-900'
+                      : 'bg-white hover:bg-slate-50 border-slate-300 text-slate-800'
+                  )}
+                >
+                  <${justSavedToast ? IconCheck : IconSave} className="w-4 h-4 text-emerald-700" />
+                  <span>${justSavedToast ? monthName + ' guardado' : isCurrentMonthSaved ? 'Actualizar ' + monthName.slice(0, 3) : 'Guardar mes'}</span>
+                </button>
+
                 ${undoStack.length > 0 && html`
                   <button
                     type="button"
@@ -1699,6 +2146,41 @@
                 </span>
               </div>
             </div>
+
+            <!-- Banner de compensación activa con el mes anterior -->
+            ${prevMonthCarryover && evaluation && html`
+              <div className="bg-gradient-to-r from-indigo-50 via-sky-50 to-white border border-indigo-200 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-2xs no-print">
+                <div className="flex items-start sm:items-center gap-3">
+                  <span className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-indigo-600 text-white shrink-0">
+                    <${IconScale} className="w-4 h-4" />
+                  </span>
+                  <div className="text-xs sm:text-sm text-indigo-950">
+                    <p className="font-bold">
+                      Compensación activa con ${prevMonthName} ${prevYear}
+                    </p>
+                    <p className="text-xs text-indigo-900 mt-0.5 tabular-nums">
+                      Equilibrando guardias ordinarias (17h) y especiales (24h) acumuladas · Acumulado 2 meses → Especiales (24h): <strong>${evaluation.cumEspMin}–${evaluation.cumEspMax}</strong> · Ordinarias (17h): <strong>${evaluation.cumOrdMin}–${evaluation.cumOrdMax}</strong>.
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick=${function () { setPrevMonthModalOpen(true); }}
+                    className="text-xs font-bold text-indigo-800 hover:text-indigo-950 bg-white border border-indigo-200 px-3 py-1.5 rounded-lg cursor-pointer"
+                  >
+                    Ver / editar
+                  </button>
+                  <button
+                    type="button"
+                    onClick=${function () { handleToggleCarryover(false); }}
+                    className="text-xs font-semibold text-slate-600 hover:text-slate-900 px-2 py-1.5 cursor-pointer"
+                  >
+                    Desactivar
+                  </button>
+                </div>
+              </div>
+            `}
 
             <!-- Banner de intercambio manual activo -->
             ${selectedSlot && html`
@@ -2081,12 +2563,12 @@
                     </div>
 
                     <div className="bg-white rounded-xl border border-slate-200 p-3.5">
-                      <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Rango horas (equitativo)</p>
-                      <p className="text-xl font-extrabold text-teal-800 tabular-nums mt-1">
-                        ${evaluation.freeHoursMin}h – ${evaluation.freeHoursMax}h
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Equidad por tipo de hora</p>
+                      <p className="text-sm font-extrabold text-pink-900 tabular-nums mt-1">
+                        Esp. 24h: ${evaluation.freeEspMin}–${evaluation.freeEspMax} <span className="font-semibold text-slate-500 text-xs">(${evaluation.freeEspMin * 24}–${evaluation.freeEspMax * 24}h)</span>
                       </p>
-                      <p className="text-[11px] text-slate-500 mt-0.5 tabular-nums">
-                        Diferencia máx.: ${evaluation.freeHoursDiff}h · Media ${evaluation.avgHoursRef.toFixed(1)}h
+                      <p className="text-xs font-bold text-teal-800 tabular-nums mt-0.5">
+                        Ord. 17h: ${evaluation.freeOrdMin}–${evaluation.freeOrdMax} · Total: ${evaluation.freeHoursMin}–${evaluation.freeHoursMax}h
                       </p>
                     </div>
 
@@ -2124,12 +2606,16 @@
                         <thead>
                           <tr className="bg-slate-100/80 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600">
                             <th className="py-3 px-3.5">Médico</th>
-                            <th className="py-3 px-2.5 text-center">Total Guardias</th>
-                            <th className="py-3 px-2.5 text-center">Ordinarias (17h)</th>
-                            <th className="py-3 px-2.5 text-center" style=${{ backgroundColor: '#EFF6FF' }}>Sábados (24h)</th>
-                            <th className="py-3 px-2.5 text-center" style=${{ backgroundColor: '#FDF2F8' }}>Domingos (24h)</th>
-                            <th className="py-3 px-2.5 text-center" style=${{ backgroundColor: '#FDF2F8' }}>Festivos (24h)</th>
-                            <th className="py-3 px-3.5 text-right">Total Horas</th>
+                            <th className="py-3 px-2 text-center">Guardias</th>
+                            <th className="py-3 px-2 text-center">Ordinarias (17h)</th>
+                            <th className="py-3 px-2 text-center" style=${{ backgroundColor: '#EFF6FF' }}>Sáb (24h)</th>
+                            <th className="py-3 px-2 text-center" style=${{ backgroundColor: '#FDF2F8' }}>Dom (24h)</th>
+                            <th className="py-3 px-2 text-center" style=${{ backgroundColor: '#FDF2F8' }}>Fest (24h)</th>
+                            <th className="py-3 px-2.5 text-center text-fuchsia-950" style=${{ backgroundColor: '#FAE8FF' }}>Especiales (24h)</th>
+                            <th className="py-3 px-3 text-right">Total Horas</th>
+                            ${evaluation.carryoverActive && html`
+                              <th className="py-3 px-2.5 text-right text-indigo-950" style=${{ backgroundColor: '#EEF2FF' }}>Acum. 2 meses</th>
+                            `}
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 text-xs sm:text-sm tabular-nums">
@@ -2192,19 +2678,31 @@
                                   <span className="text-pink-700/80 text-xs ml-1">(${st.domingoHours}h)</span>
                                 </td>
 
-                                <td className="py-2.5 px-2.5 text-center" style=${{ backgroundColor: '#FFF9FC' }}>
+                                <td className="py-2.5 px-2 text-center" style=${{ backgroundColor: '#FFF9FC' }}>
                                   <span className="font-bold text-pink-950">${st.festivoCount}</span>
                                   <span className="text-pink-700/80 text-xs ml-1">(${st.festivoHours}h)</span>
                                 </td>
 
-                                <td className="py-2.5 px-3.5 text-right">
-                                  <div className="inline-flex flex-col items-end min-w-[74px]">
+                                <td className="py-2.5 px-2.5 text-center" style=${{ backgroundColor: '#FDF4FF' }}>
+                                  <span className="font-extrabold text-fuchsia-950">${st.shifts24hCount}</span>
+                                  <span className="text-fuchsia-800/90 text-xs ml-1">(${st.specialHours}h)</span>
+                                </td>
+
+                                <td className="py-2.5 px-3 text-right">
+                                  <div className="inline-flex flex-col items-end min-w-[70px]">
                                     <span className="font-extrabold text-teal-900 text-sm">${st.totalHours} h</span>
                                     <div className="w-16 h-1.5 bg-slate-100 rounded-full overflow-hidden mt-1">
                                       <div className="h-full bg-teal-600 rounded-full" style=${{ width: barPct + '%' }}></div>
                                     </div>
                                   </div>
                                 </td>
+
+                                ${evaluation.carryoverActive && html`
+                                  <td className="py-2.5 px-2.5 text-right text-xs" style=${{ backgroundColor: '#F5F7FF' }}>
+                                    <div className="font-extrabold text-indigo-950">${st.cumEsp} esp · ${st.cumOrd} ord</div>
+                                    <div className="text-[11px] text-indigo-700">${st.cumHours} h total</div>
+                                  </td>
+                                `}
                               </tr>
                             `;
                           })}
@@ -2212,12 +2710,20 @@
                         <tfoot>
                           <tr className="bg-slate-100/90 border-t-2 border-slate-200 font-bold text-xs sm:text-sm text-slate-900 tabular-nums">
                             <td className="py-3 px-3.5">TOTAL MES (${doctorCount} médicos · ${doctorsPerShift}/día)</td>
-                            <td className="py-3 px-2.5 text-center">${evaluation.totalShiftsMonth}</td>
-                            <td className="py-3 px-2.5 text-center">${dayCounts.ordinario * doctorsPerShift} (${dayCounts.ordinario * doctorsPerShift * 17}h)</td>
-                            <td className="py-3 px-2.5 text-center">${dayCounts.sabado * doctorsPerShift} (${dayCounts.sabado * doctorsPerShift * 24}h)</td>
-                            <td className="py-3 px-2.5 text-center">${dayCounts.domingo * doctorsPerShift} (${dayCounts.domingo * doctorsPerShift * 24}h)</td>
-                            <td className="py-3 px-2.5 text-center">${dayCounts.festivo * doctorsPerShift} (${dayCounts.festivo * doctorsPerShift * 24}h)</td>
-                            <td className="py-3 px-3.5 text-right text-teal-900 font-extrabold">${evaluation.totalHoursMonth} h</td>
+                            <td className="py-3 px-2 text-center">${evaluation.totalShiftsMonth}</td>
+                            <td className="py-3 px-2 text-center">${dayCounts.ordinario * doctorsPerShift} (${dayCounts.ordinario * doctorsPerShift * 17}h)</td>
+                            <td className="py-3 px-2 text-center">${dayCounts.sabado * doctorsPerShift} (${dayCounts.sabado * doctorsPerShift * 24}h)</td>
+                            <td className="py-3 px-2 text-center">${dayCounts.domingo * doctorsPerShift} (${dayCounts.domingo * doctorsPerShift * 24}h)</td>
+                            <td className="py-3 px-2 text-center">${dayCounts.festivo * doctorsPerShift} (${dayCounts.festivo * doctorsPerShift * 24}h)</td>
+                            <td className="py-3 px-2.5 text-center text-fuchsia-950" style=${{ backgroundColor: '#FAE8FF' }}>
+                              ${(dayCounts.sabado + dayCounts.domingo + dayCounts.festivo) * doctorsPerShift} (${(dayCounts.sabado + dayCounts.domingo + dayCounts.festivo) * doctorsPerShift * 24}h)
+                            </td>
+                            <td className="py-3 px-3 text-right text-teal-900 font-extrabold">${evaluation.totalHoursMonth} h</td>
+                            ${evaluation.carryoverActive && html`
+                              <td className="py-3 px-2.5 text-right text-xs text-indigo-950" style=${{ backgroundColor: '#EEF2FF' }}>
+                                Esp: ${evaluation.cumEspMin}–${evaluation.cumEspMax} · Ord: ${evaluation.cumOrdMin}–${evaluation.cumOrdMax}
+                              </td>
+                            `}
                           </tr>
                         </tfoot>
                       </table>
@@ -2279,9 +2785,30 @@
           days=${days}
           monthName=${monthName}
           year=${safeYear}
-          blockedDays=${vacationModalDoctor ? (currentMonthBlocked[vacationModalDoctor] || []) : []}
+          blockedDays=${vacationModalDoctor ? (currentMonthBlocked[vacationModalDoctor] || EMPTY_ARR) : EMPTY_ARR}
           rule=${vacationModalDoctor ? combinedDoctorRules[vacationModalDoctor] : null}
           onSetBlockedDays=${handleSetBlockedDays}
+        />
+
+        <!-- Modal: Equilibrio y compensación con el mes anterior -->
+        <${PrevMonthBalanceModal}
+          isOpen=${prevMonthModalOpen}
+          onClose=${function () { setPrevMonthModalOpen(false); }}
+          prevMonthName=${prevMonthName}
+          prevYear=${prevYear}
+          monthName=${monthName}
+          year=${safeYear}
+          doctorLabels=${doctorLabels}
+          doctorNames=${doctorNames}
+          enabled=${carryoverEnabled}
+          byDoctor=${activePrevByDoctor}
+          savedPrevSnapshot=${savedPrevSnapshot}
+          monthlyHistoryList=${monthlyHistoryList}
+          onToggleEnabled=${handleToggleCarryover}
+          onChangeDoctorPrev=${handleChangeDoctorPrev}
+          onLoadFromHistory=${handleLoadPrevFromHistory}
+          onClearPrevData=${handleClearPrevData}
+          onDeleteHistoryEntry=${handleDeleteHistoryEntry}
         />
       </div>
     `;

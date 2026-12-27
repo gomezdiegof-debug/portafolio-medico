@@ -6,8 +6,13 @@
  *  1. Cobertura obligatoria: exactamente K médicos distintos cada día del calendario.
  *  2. Descanso obligatorio: sin guardias en días consecutivos.
  *  3. Respeto absoluto a restricciones (vacaciones/días bloqueados, exclusiones Sáb/Dom/Fest y cupos fijos exactos).
- *  4. Equidad total de horas (17h ordinarias / 24h fin de semana y festivo nacional/autonómico/local) y tipos de día.
- *  5. Variedad y mezcla equilibrada de equipos/parejas a lo largo del mes.
+ *  4. Doble equidad obligatoria por tipo de "hora guardia":
+ *     - Equidad estricta en guardias y horas ESPECIALES de mayor valor (Sábado, Domingo y Festivo: 24h).
+ *     - Equidad estricta en guardias y horas ORDINARIAS (Lunes a Viernes: 17h).
+ *     - Equidad en total de guardias, horas totales y subtipos (Sábados, Domingos, Festivos).
+ *  5. Compensación intermensual (opcional): equilibra automáticamente el acumulado de 2 meses
+ *     cuando algún médico hizo menos guardias ordinarias (17h) o especiales (24h) el mes anterior.
+ *  6. Variedad y mezcla equilibrada de equipos/parejas a lo largo del mes.
  */
 (function (global) {
   'use strict';
@@ -36,9 +41,6 @@
     };
   }
 
-  /**
-   * Formatea una lista de días bloqueados [4, 5, 6, 12, 15, 16] como "4–6, 12, 15–16".
-   */
   function formatBlockedDaysSummary(daysArray) {
     if (!Array.isArray(daysArray) || daysArray.length === 0) return '';
     const sorted = Array.from(new Set(daysArray.map(Number).filter(function (n) { return n >= 1 && n <= 31; })))
@@ -75,9 +77,6 @@
     return true;
   }
 
-  /**
-   * Máximo número de días no consecutivos en los que puede trabajar un médico (DP O(D)).
-   */
   function maxNonAdjacentDays(eligibleFlags) {
     let prev2 = 0;
     let prev1 = 0;
@@ -117,6 +116,62 @@
   }
 
   /**
+   * Normaliza el historial del mes anterior por médico:
+   * prevMonthCarryover = { enabled: boolean, byDoctor: { A: { ord: number, esp: number }, ... } }
+   */
+  function normalizeCarryover(doctorCount, prevMonthCarryover) {
+    const labels = getDoctorLabels(doctorCount);
+    const active = Boolean(prevMonthCarryover && prevMonthCarryover.enabled && prevMonthCarryover.byDoctor);
+    const prevOrd = new Float64Array(doctorCount);
+    const prevEsp = new Float64Array(doctorCount);
+    const hasEntry = new Uint8Array(doctorCount);
+    let anyData = false;
+
+    if (active) {
+      const byDoc = prevMonthCarryover.byDoctor || {};
+      for (let i = 0; i < doctorCount; i++) {
+        const entry = byDoc[labels[i]];
+        if (entry && (entry.ord !== '' && entry.ord !== null && entry.ord !== undefined || entry.esp !== '' && entry.esp !== null && entry.esp !== undefined)) {
+          const o = Math.max(0, Number(entry.ord) || 0);
+          const e = Math.max(0, Number(entry.esp) || 0);
+          prevOrd[i] = o;
+          prevEsp[i] = e;
+          hasEntry[i] = 1;
+          anyData = true;
+        }
+      }
+      // Si algún médico nuevo no tenía entrada explícita, inicializarlo en la media para no distorsionar
+      if (anyData) {
+        let sumO = 0;
+        let sumE = 0;
+        let cnt = 0;
+        for (let i = 0; i < doctorCount; i++) {
+          if (hasEntry[i]) {
+            sumO += prevOrd[i];
+            sumE += prevEsp[i];
+            cnt++;
+          }
+        }
+        const meanO = cnt > 0 ? sumO / cnt : 0;
+        const meanE = cnt > 0 ? sumE / cnt : 0;
+        for (let i = 0; i < doctorCount; i++) {
+          if (!hasEntry[i]) {
+            prevOrd[i] = meanO;
+            prevEsp[i] = meanE;
+          }
+        }
+      }
+    }
+
+    return {
+      active: active && anyData,
+      prevOrd: prevOrd,
+      prevEsp: prevEsp,
+      hasEntry: hasEntry
+    };
+  }
+
+  /**
    * Pre-validación matemática de factibilidad para K médicos por guardia.
    */
   function validateFeasibility(days, doctorCount, doctorRulesMap, doctorsPerShift) {
@@ -143,7 +198,6 @@
       eligibleMatrix.push(row);
     }
 
-    // 1. Verificar al menos K médicos elegibles cada día
     const impossibleDays = [];
     for (let d = 0; d < D; d++) {
       let avail = 0;
@@ -161,7 +215,6 @@
       );
     }
 
-    // 2. Verificar que en cada par de días consecutivos existan al menos 2*K médicos elegibles en unión
     for (let d = 0; d < D - 1; d++) {
       let unionAvail = 0;
       for (let i = 0; i < doctorCount; i++) {
@@ -177,7 +230,6 @@
       }
     }
 
-    // 3. Verificar cupos fijos individuales y capacidad combinada
     let sumFixed = 0;
     let fixedCount = 0;
     let sumMaxCapacityAll = 0;
@@ -225,20 +277,63 @@
   }
 
   /**
-   * Calcula objetivos proporcionales ideales para la función de coste de equidad.
+   * Re-normaliza un array de objetivos no negativos dentro de [0, caps[i]] para que sume totalTarget.
    */
-  function computeFairTargets(days, rules, eligibleMatrix, maxCapByDoctor, K) {
+  function normalizeTargetsWithCaps(rawTargets, caps, indices, totalTarget) {
+    const res = rawTargets.slice();
+    if (indices.length === 0 || totalTarget <= 0) {
+      indices.forEach(function (i) { res[i] = 0; });
+      return res;
+    }
+
+    // Asegurar >= 0 y <= cap
+    indices.forEach(function (i) {
+      res[i] = Math.max(0, Math.min(caps[i], res[i]));
+    });
+
+    // Ajuste iterativo aditivo para que la suma iguale totalTarget sin salir de [0, cap]
+    for (let iter = 0; iter < 8; iter++) {
+      let currentSum = 0;
+      indices.forEach(function (i) { currentSum += res[i]; });
+      const diff = totalTarget - currentSum;
+      if (Math.abs(diff) < 1e-6) break;
+
+      const adjustable = indices.filter(function (i) {
+        return diff > 0 ? (res[i] < caps[i] - 1e-6) : (res[i] > 1e-6);
+      });
+      if (adjustable.length === 0) break;
+
+      const step = diff / adjustable.length;
+      adjustable.forEach(function (i) {
+        res[i] = Math.max(0, Math.min(caps[i], res[i] + step));
+      });
+    }
+
+    return res;
+  }
+
+  /**
+   * Calcula objetivos proporcionales ideales separados por tipo de hora:
+   * - Guardias Especiales (24h: Sábado + Domingo + Festivo)
+   * - Guardias Ordinarias (17h: Lunes a Viernes)
+   * Incorpora la compensación intermensual cuando está activa.
+   */
+  function computeFairTargets(days, rules, eligibleMatrix, maxCapByDoctor, K, carryover) {
     const N = rules.length;
     const D = days.length;
     const totalSlots = D * K;
 
     let sumFixed = 0;
     const freeIndices = [];
+    const unrestrictedFreeIndices = [];
     for (let i = 0; i < N; i++) {
       if (rules[i].fixedQuota !== null) {
         sumFixed += rules[i].fixedQuota;
       } else {
         freeIndices.push(i);
+        if (!rules[i].noSabados && !rules[i].noDomingos && !rules[i].noFestivos && rules[i].blockedDays.length === 0) {
+          unrestrictedFreeIndices.push(i);
+        }
       }
     }
 
@@ -280,14 +375,25 @@
       }
     }
 
-    const avgFreeShifts = freeIndices.length > 0 ? remainingSlots / freeIndices.length : 0;
-
-    // Contar slots por tipo de día (K slots cada día)
     const typeSlots = { ordinario: 0, sabado: 0, domingo: 0, festivo: 0 };
     const typeDays = { ordinario: [], sabado: [], domingo: [], festivo: [] };
     for (let d = 0; d < D; d++) {
       typeSlots[days[d].type] += K;
       typeDays[days[d].type].push(d);
+    }
+
+    // Capacidad máxima no adyacente por médico dentro de días especiales (24h) y ordinarios (17h)
+    const maxCap24 = new Array(N).fill(0);
+    const maxCapOrd = new Array(N).fill(0);
+    for (let i = 0; i < N; i++) {
+      const flags24 = days.map(function (d, idx) { return d.hours === 24 && eligibleMatrix[i][idx]; });
+      const flagsOrd = days.map(function (d, idx) { return d.hours === 17 && eligibleMatrix[i][idx]; });
+      maxCap24[i] = Math.min(maxCapByDoctor[i], maxNonAdjacentDays(flags24));
+      maxCapOrd[i] = Math.min(maxCapByDoctor[i], maxNonAdjacentDays(flagsOrd));
+      if (rules[i].fixedQuota !== null) {
+        maxCap24[i] = Math.min(maxCap24[i], rules[i].fixedQuota);
+        maxCapOrd[i] = Math.min(maxCapOrd[i], rules[i].fixedQuota);
+      }
     }
 
     const types = ['ordinario', 'sabado', 'domingo', 'festivo'];
@@ -324,23 +430,79 @@
       }
     });
 
-    const target24h = new Array(N);
     const total24hSlots = typeSlots.sabado + typeSlots.domingo + typeSlots.festivo;
-    const totalMonthHours = typeSlots.ordinario * 17 + total24hSlots * 24;
+    const totalOrdSlots = typeSlots.ordinario;
 
-    let expectedFixedHours = 0;
+    let target24h = new Array(N);
+    let targetOrd = new Array(N);
     for (let i = 0; i < N; i++) {
-      target24h[i] = targetByType.sabado[i] + targetByType.domingo[i] + targetByType.festivo[i];
-      if (rules[i].fixedQuota !== null) {
-        const clamped24 = Math.min(rules[i].fixedQuota, target24h[i]);
-        target24h[i] = clamped24;
-        expectedFixedHours += clamped24 * 24 + (rules[i].fixedQuota - clamped24) * 17;
-      }
+      target24h[i] = Math.min(maxCap24[i], targetByType.sabado[i] + targetByType.domingo[i] + targetByType.festivo[i]);
+      targetOrd[i] = Math.min(maxCapOrd[i], targetByType.ordinario[i]);
     }
 
-    const targetFreeHours = freeIndices.length > 0 ? (totalMonthHours - expectedFixedHours) / freeIndices.length : 0;
+    // Aplicar compensación del mes anterior sobre médicos libres (equilibrando el acumulado de 2 meses)
+    if (carryover && carryover.active && freeIndices.length > 1) {
+      // 1. Compensar Especiales (24h: Sábado + Domingo + Festivo)
+      const eligibleFree24 = freeIndices.filter(function (i) { return maxCap24[i] > 0; });
+      if (eligibleFree24.length > 1 && total24hSlots > 0) {
+        let sumPrevEsp = 0;
+        let sumBase24Free = 0;
+        eligibleFree24.forEach(function (i) {
+          sumPrevEsp += carryover.prevEsp[i];
+          sumBase24Free += target24h[i];
+        });
+        const meanPrevEsp = sumPrevEsp / eligibleFree24.length;
+        const rawComp24 = target24h.slice();
+        eligibleFree24.forEach(function (i) {
+          const deficit = meanPrevEsp - carryover.prevEsp[i];
+          rawComp24[i] = target24h[i] + deficit;
+        });
+        target24h = normalizeTargetsWithCaps(rawComp24, maxCap24, eligibleFree24, sumBase24Free);
 
-    // Coincidencia media teórica entre cualquier pareja de médicos
+        // Escalar subtipos (Sáb/Dom/Fest) proporcionalmente al nuevo objetivo 24h compensado
+        eligibleFree24.forEach(function (i) {
+          const old24 = targetByType.sabado[i] + targetByType.domingo[i] + targetByType.festivo[i];
+          if (old24 > 1e-6) {
+            const factor = target24h[i] / old24;
+            targetByType.sabado[i] *= factor;
+            targetByType.domingo[i] *= factor;
+            targetByType.festivo[i] *= factor;
+          }
+        });
+      }
+
+      // 2. Compensar Ordinarias (17h: Lunes a Viernes)
+      const eligibleFreeOrd = freeIndices.filter(function (i) { return maxCapOrd[i] > 0; });
+      if (eligibleFreeOrd.length > 1 && totalOrdSlots > 0) {
+        let sumPrevOrd = 0;
+        let sumBaseOrdFree = 0;
+        eligibleFreeOrd.forEach(function (i) {
+          sumPrevOrd += carryover.prevOrd[i];
+          sumBaseOrdFree += targetOrd[i];
+        });
+        const meanPrevOrd = sumPrevOrd / eligibleFreeOrd.length;
+        const rawCompOrd = targetOrd.slice();
+        eligibleFreeOrd.forEach(function (i) {
+          const deficit = meanPrevOrd - carryover.prevOrd[i];
+          rawCompOrd[i] = targetOrd[i] + deficit;
+        });
+        targetOrd = normalizeTargetsWithCaps(rawCompOrd, maxCapOrd, eligibleFreeOrd, sumBaseOrdFree);
+        eligibleFreeOrd.forEach(function (i) {
+          targetByType.ordinario[i] = targetOrd[i];
+        });
+      }
+
+      // 3. Actualizar expectedShifts de médicos libres como suma compensada (Ord + Esp) dentro de maxCap
+      const rawCompTotal = expectedShifts.slice();
+      freeIndices.forEach(function (i) {
+        rawCompTotal[i] = targetOrd[i] + target24h[i];
+      });
+      const compTotal = normalizeTargetsWithCaps(rawCompTotal, maxCapByDoctor, freeIndices, remainingSlots);
+      freeIndices.forEach(function (i) {
+        expectedShifts[i] = compTotal[i];
+      });
+    }
+
     const possiblePairs = (N * (N - 1)) / 2;
     const pairsPerDay = (K * (K - 1)) / 2;
     const avgPairCooccurrence = possiblePairs > 0 ? (D * pairsPerDay) / possiblePairs : 0;
@@ -348,23 +510,25 @@
     return {
       K: K,
       freeIndices: freeIndices,
-      avgFreeShifts: avgFreeShifts,
+      unrestrictedFreeIndices: unrestrictedFreeIndices,
       expectedShifts: expectedShifts,
       targetByType: targetByType,
       target24h: target24h,
-      targetFreeHours: targetFreeHours,
-      avgPairCooccurrence: avgPairCooccurrence
+      targetOrd: targetOrd,
+      avgPairCooccurrence: avgPairCooccurrence,
+      carryover: carryover
     };
   }
 
   /**
-   * Evalúa un cuadrante completo (estadísticas por médico, conflictos y métricas de equidad).
+   * Evalúa un cuadrante completo (estadísticas por médico, equidad 24h vs 17h, acumulado bimestral y conflictos).
    */
-  function evaluateSchedule(days, assignments, doctorCount, doctorRulesMap, doctorsPerShift) {
+  function evaluateSchedule(days, assignments, doctorCount, doctorRulesMap, doctorsPerShift, prevMonthCarryover) {
     const D = days.length;
     const N = doctorCount;
     const K = clampDoctorsPerShift(doctorsPerShift || (assignments && assignments[0] ? assignments[0].length : 2));
     const rules = normalizeDoctorRules(N, doctorRulesMap);
+    const carryover = normalizeCarryover(N, prevMonthCarryover);
     const labels = getDoctorLabels(N);
 
     const stats = labels.map(function (label, idx) {
@@ -388,7 +552,13 @@
         festivoHours: 0,
         localFestivoCount: 0,
         shifts24hCount: 0,
+        specialHours: 0,
         totalHours: 0,
+        prevOrd: carryover.active ? carryover.prevOrd[idx] : 0,
+        prevEsp: carryover.active ? carryover.prevEsp[idx] : 0,
+        cumOrd: 0,
+        cumEsp: 0,
+        cumHours: 0,
         daysWorked: []
       };
     });
@@ -402,7 +572,6 @@
       if (!Array.isArray(shiftDocs) || shiftDocs.length === 0) continue;
       const dayObj = days[d];
 
-      // Detectar duplicados dentro del mismo día
       const seenSlotsByDoc = {};
       for (let s = 0; s < shiftDocs.length; s++) {
         const docIdx = shiftDocs[s];
@@ -419,7 +588,6 @@
         }
       }
 
-      // Evaluar cada médico asignado en el día d
       for (let s = 0; s < shiftDocs.length; s++) {
         const docIdx = shiftDocs[s];
         const st = stats[docIdx];
@@ -457,7 +625,6 @@
           }
         }
 
-        // Evitar doble conteo en daysWorked si hubo duplicado manual en el mismo día
         if (st.daysWorked.length === 0 || st.daysWorked[st.daysWorked.length - 1] !== d) {
           st.daysWorked.push(d);
         }
@@ -472,19 +639,21 @@
           st.sabadoCount += 1;
           st.sabadoHours += 24;
           st.shifts24hCount += 1;
+          st.specialHours += 24;
         } else if (dayObj.type === 'domingo') {
           st.domingoCount += 1;
           st.domingoHours += 24;
           st.shifts24hCount += 1;
+          st.specialHours += 24;
         } else if (dayObj.type === 'festivo') {
           st.festivoCount += 1;
           st.festivoHours += 24;
           st.shifts24hCount += 1;
+          st.specialHours += 24;
           if (dayObj.isLocalHoliday) st.localFestivoCount += 1;
         }
       }
 
-      // Contabilizar todas las parejas que coinciden en el día d
       for (let i = 0; i < shiftDocs.length; i++) {
         for (let j = i + 1; j < shiftDocs.length; j++) {
           const a = shiftDocs[i];
@@ -500,6 +669,10 @@
     }
 
     for (let i = 0; i < N; i++) {
+      stats[i].cumOrd = stats[i].prevOrd + stats[i].ordinarioCount;
+      stats[i].cumEsp = stats[i].prevEsp + stats[i].shifts24hCount;
+      stats[i].cumHours = Math.round(stats[i].prevOrd * 17 + stats[i].prevEsp * 24 + stats[i].totalHours);
+
       if (rules[i].fixedQuota !== null && stats[i].totalShifts !== rules[i].fixedQuota) {
         conflicts.push({
           type: 'quota',
@@ -523,13 +696,30 @@
     const freeStats = stats.filter(function (s) { return s.fixedQuota === null; });
     const refStats = freeStats.length > 0 ? freeStats : stats;
 
-    let minH = Infinity;
-    let maxH = -Infinity;
-    let sumH = 0;
+    let minH = Infinity, maxH = -Infinity, sumH = 0;
+    let minEsp = Infinity, maxEsp = -Infinity;
+    let minOrd = Infinity, maxOrd = -Infinity;
+    let minCumEsp = Infinity, maxCumEsp = -Infinity;
+    let minCumOrd = Infinity, maxCumOrd = -Infinity;
+    let minCumH = Infinity, maxCumH = -Infinity;
+
     refStats.forEach(function (s) {
       if (s.totalHours < minH) minH = s.totalHours;
       if (s.totalHours > maxH) maxH = s.totalHours;
       sumH += s.totalHours;
+
+      if (s.shifts24hCount < minEsp) minEsp = s.shifts24hCount;
+      if (s.shifts24hCount > maxEsp) maxEsp = s.shifts24hCount;
+
+      if (s.ordinarioCount < minOrd) minOrd = s.ordinarioCount;
+      if (s.ordinarioCount > maxOrd) maxOrd = s.ordinarioCount;
+
+      if (s.cumEsp < minCumEsp) minCumEsp = s.cumEsp;
+      if (s.cumEsp > maxCumEsp) maxCumEsp = s.cumEsp;
+      if (s.cumOrd < minCumOrd) minCumOrd = s.cumOrd;
+      if (s.cumOrd > maxCumOrd) maxCumOrd = s.cumOrd;
+      if (s.cumHours < minCumH) minCumH = s.cumHours;
+      if (s.cumHours > maxCumH) maxCumH = s.cumHours;
     });
 
     const totalHoursMonth = stats.reduce(function (acc, s) { return acc + s.totalHours; }, 0);
@@ -537,6 +727,7 @@
 
     return {
       doctorsPerShift: K,
+      carryoverActive: carryover.active,
       stats: stats,
       conflicts: conflicts,
       conflictDaySlots: conflictDaySlots,
@@ -546,6 +737,16 @@
       freeHoursMin: isFinite(minH) ? minH : 0,
       freeHoursMax: isFinite(maxH) ? maxH : 0,
       freeHoursDiff: isFinite(minH) && isFinite(maxH) ? (maxH - minH) : 0,
+      freeEspMin: isFinite(minEsp) ? minEsp : 0,
+      freeEspMax: isFinite(maxEsp) ? maxEsp : 0,
+      freeOrdMin: isFinite(minOrd) ? minOrd : 0,
+      freeOrdMax: isFinite(maxOrd) ? maxOrd : 0,
+      cumEspMin: isFinite(minCumEsp) ? minCumEsp : 0,
+      cumEspMax: isFinite(maxCumEsp) ? maxCumEsp : 0,
+      cumOrdMin: isFinite(minCumOrd) ? minCumOrd : 0,
+      cumOrdMax: isFinite(maxCumOrd) ? maxCumOrd : 0,
+      cumHoursMin: isFinite(minCumH) ? minCumH : 0,
+      cumHoursMax: isFinite(maxCumH) ? maxCumH : 0,
       avgHoursRef: refStats.length > 0 ? sumH / refStats.length : 0,
       totalHoursMonth: totalHoursMonth,
       totalShiftsMonth: totalShiftsMonth
@@ -553,7 +754,10 @@
   }
 
   /**
-   * Calcula la energía blanda (menor es mejor) para una solución 100% factible con K médicos/día.
+   * Función de coste blanda (menor es mejor):
+   * Garantiza equidad ESTRICTA y SEPARADA tanto en horas/guardias Especiales (24h: Sáb/Dom/Fest)
+   * como en Ordinarias (17h: L-V) y en total de horas, además de equilibrar el acumulado de 2 meses
+   * cuando hay compensación del mes anterior activa.
    */
   function computeSoftEnergy(days, assignments, N, K, rules, targets) {
     const D = days.length;
@@ -613,65 +817,129 @@
     }
 
     let energy = 0;
-
-    // 1. Equidad de horas totales entre médicos sin cupo fijo
     const freeIdx = targets.freeIndices;
-    if (freeIdx.length > 1) {
-      let minFreeH = 1e9;
-      let maxFreeH = -1e9;
-      let sumFreeH = 0;
-      let minFreeC = 1e9;
-      let maxFreeC = -1e9;
+    const unresIdx = targets.unrestrictedFreeIndices;
+    const carry = targets.carryover;
+    const carryOn = Boolean(carry && carry.active);
 
-      for (let k = 0; k < freeIdx.length; k++) {
-        const i = freeIdx[k];
-        const hi = hours[i];
-        const ci = totalShifts[i];
-        if (hi < minFreeH) minFreeH = hi;
-        if (hi > maxFreeH) maxFreeH = hi;
-        sumFreeH += hi;
-        if (ci < minFreeC) minFreeC = ci;
-        if (ci > maxFreeC) maxFreeC = ci;
-      }
+    // 1. Equidad de ESPECIALES (24h: Sábado/Domingo/Festivo) y ORDINARIAS (17h) por separado
+    //    Evita que "total horas" enmascare que un médico haga 4 especiales y otro solo 1.
+    const eqGroup = unresIdx.length > 1 ? unresIdx : freeIdx;
+    if (eqGroup.length > 1) {
+      if (carryOn) {
+        // Modo compensación intermensual: minimizar la dispersión del ACUMULADO (mes anterior + este mes)
+        let minCum24 = 1e9, maxCum24 = -1e9;
+        let minCumOrd = 1e9, maxCumOrd = -1e9;
+        let minCumH = 1e9, maxCumH = -1e9, sumCumH = 0;
+        let minCumC = 1e9, maxCumC = -1e9;
 
-      const meanFreeH = sumFreeH / freeIdx.length;
-      const spreadH = maxFreeH - minFreeH;
-      energy += spreadH * spreadH * 180;
+        for (let idx = 0; idx < eqGroup.length; idx++) {
+          const i = eqGroup[idx];
+          const c24 = carry.prevEsp[i] + s24[i];
+          const cOrd = carry.prevOrd[i] + ord[i];
+          const cH = carry.prevOrd[i] * 17 + carry.prevEsp[i] * 24 + hours[i];
+          const cTot = c24 + cOrd;
 
-      for (let k = 0; k < freeIdx.length; k++) {
-        const i = freeIdx[k];
-        const dh = hours[i] - meanFreeH;
-        energy += dh * dh * 65;
+          if (c24 < minCum24) minCum24 = c24;
+          if (c24 > maxCum24) maxCum24 = c24;
+          if (cOrd < minCumOrd) minCumOrd = cOrd;
+          if (cOrd > maxCumOrd) maxCumOrd = cOrd;
+          if (cH < minCumH) minCumH = cH;
+          if (cH > maxCumH) maxCumH = cH;
+          sumCumH += cH;
+          if (cTot < minCumC) minCumC = cTot;
+          if (cTot > maxCumC) maxCumC = cTot;
+        }
 
-        const dc = totalShifts[i] - targets.expectedShifts[i];
-        energy += dc * dc * 320;
-      }
+        const spCum24 = maxCum24 - minCum24;
+        const spCumOrd = maxCumOrd - minCumOrd;
+        const spCumH = maxCumH - minCumH;
+        const spCumC = maxCumC - minCumC;
+        const meanCumH = sumCumH / eqGroup.length;
 
-      const spreadC = maxFreeC - minFreeC;
-      if (spreadC > 1) {
-        energy += (spreadC - 1) * (spreadC - 1) * 4500;
+        // Máxima prioridad: igualar guardias especiales 24h acumuladas y ordinarias 17h acumuladas
+        energy += spCum24 * spCum24 * 3200;
+        if (spCum24 > 1) energy += (spCum24 - 1) * (spCum24 - 1) * 14000;
+
+        energy += spCumOrd * spCumOrd * 1800;
+        if (spCumOrd > 1) energy += (spCumOrd - 1) * (spCumOrd - 1) * 8500;
+
+        energy += spCumH * spCumH * 140;
+        if (spCumC > 1) energy += (spCumC - 1) * (spCumC - 1) * 6000;
+
+        for (let idx = 0; idx < eqGroup.length; idx++) {
+          const i = eqGroup[idx];
+          const cH = carry.prevOrd[i] * 17 + carry.prevEsp[i] * 24 + hours[i];
+          const dh = cH - meanCumH;
+          energy += dh * dh * 45;
+        }
+      } else {
+        // Modo mes actual estándar: dispersión estricta <= 1 tanto en Especiales (24h) como en Ordinarias (17h)
+        let min24 = 1e9, max24 = -1e9;
+        let minOrd = 1e9, maxOrd = -1e9;
+        let minH = 1e9, maxH = -1e9, sumH = 0;
+        let minC = 1e9, maxC = -1e9;
+
+        for (let idx = 0; idx < eqGroup.length; idx++) {
+          const i = eqGroup[idx];
+          if (s24[i] < min24) min24 = s24[i];
+          if (s24[i] > max24) max24 = s24[i];
+          if (ord[i] < minOrd) minOrd = ord[i];
+          if (ord[i] > maxOrd) maxOrd = ord[i];
+          if (hours[i] < minH) minH = hours[i];
+          if (hours[i] > maxH) maxH = hours[i];
+          sumH += hours[i];
+          if (totalShifts[i] < minC) minC = totalShifts[i];
+          if (totalShifts[i] > maxC) maxC = totalShifts[i];
+        }
+
+        const sp24 = max24 - min24;
+        const spOrd = maxOrd - minOrd;
+        const spH = maxH - minH;
+        const spC = maxC - minC;
+        const meanH = sumH / eqGroup.length;
+
+        // Barrera dura blanda: ningún médico sin restricciones debe diferir en > 1 guardia especial (24h)
+        energy += sp24 * sp24 * 2600;
+        if (sp24 > 1) energy += (sp24 - 1) * (sp24 - 1) * 14000;
+
+        // Barrera para ordinarias (17h)
+        energy += spOrd * spOrd * 1500;
+        if (spOrd > 1) energy += (spOrd - 1) * (spOrd - 1) * 8500;
+
+        // Equidad de horas totales y número total de guardias
+        energy += spH * spH * 140;
+        if (spC > 1) energy += (spC - 1) * (spC - 1) * 6500;
+
+        for (let idx = 0; idx < eqGroup.length; idx++) {
+          const i = eqGroup[idx];
+          const dh = hours[i] - meanH;
+          energy += dh * dh * 50;
+        }
       }
     }
 
-    // 2. Equidad proporcional de guardias 24h y por tipo específico de día
+    // 2. Ajuste contra objetivos individuales proporcionales/compensados para TODOS (incluye cupos fijos y restringidos)
     let maxDev24 = 0;
     for (let i = 0; i < N; i++) {
       const d24 = s24[i] - targets.target24h[i];
       const abs24 = Math.abs(d24);
       if (abs24 > maxDev24) maxDev24 = abs24;
-      energy += d24 * d24 * 1400;
+      energy += d24 * d24 * 2200;
 
-      const dOrd = ord[i] - targets.targetByType.ordinario[i];
+      const dOrd = ord[i] - targets.targetOrd[i];
+      const dTot = totalShifts[i] - targets.expectedShifts[i];
       const dSab = sab[i] - targets.targetByType.sabado[i];
       const dDom = dom[i] - targets.targetByType.domingo[i];
       const dFest = fest[i] - targets.targetByType.festivo[i];
 
-      energy += dOrd * dOrd * 350;
-      energy += dSab * dSab * 850;
-      energy += dDom * dDom * 850;
-      energy += dFest * dFest * 900;
+      energy += dOrd * dOrd * 950;
+      energy += dTot * dTot * 480;
+      energy += dSab * dSab * 900;
+      energy += dDom * dDom * 900;
+      energy += dFest * dFest * 950;
     }
-    energy += maxDev24 * maxDev24 * 1200;
+    energy += maxDev24 * maxDev24 * 1600;
 
     // 3. Variedad y mezcla equilibrada de parejas/equipos
     if (trackPairs) {
@@ -683,12 +951,11 @@
             const cnt = pairCounts[base + j];
             if (cnt > 1) {
               const excess = cnt - 1;
-              energy += excess * excess * 950 + excess * 350;
+              energy += excess * excess * 900 + excess * 320;
             }
           }
         }
       } else {
-        // Para equipos grandes (3–10 médicos/guardia), equilibrar las coincidencias alrededor de la media teórica
         const pairWeight = Math.max(40, Math.round(420 / K));
         for (let i = 0; i < N; i++) {
           const base = i * N;
@@ -721,9 +988,6 @@
     return false;
   }
 
-  /**
-   * Fase A: Construye y repara una asignación inicial de K médicos/día hasta lograr 0 violaciones duras.
-   */
   function findFeasibleAssignment(days, N, K, rules, eligibleMatrix, rng) {
     const D = days.length;
     const eligibleByDay = new Array(D);
@@ -878,9 +1142,6 @@
     return true;
   }
 
-  /**
-   * Fase B: Optimiza equidad horaria, tipos de día y mezcla de equipos manteniendo 0 violaciones duras.
-   */
   function optimizeFeasibleSchedule(days, startAssignments, N, K, rules, eligibleMatrix, targets, rng) {
     const D = days.length;
     const current = startAssignments.map(function (arr) { return arr.slice(); });
@@ -900,10 +1161,9 @@
     let best = current.map(function (arr) { return arr.slice(); });
     let bestE = currentE;
 
-    // Ajustar iteraciones para mantener excelente calidad y velocidad (< 80 ms incluso con K=7)
     const iterations = K <= 3 ? 13000 : K <= 6 ? 9500 : 7500;
-    let temp = 1800;
-    const cooling = Math.pow(0.5 / 1800, 1 / iterations);
+    let temp = 2200;
+    const cooling = Math.pow(0.5 / 2200, 1 / iterations);
 
     for (let iter = 0; iter < iterations; iter++) {
       const doReplace = freeIdx.length >= 2 && rng() < 0.45;
@@ -966,7 +1226,6 @@
       temp *= cooling;
     }
 
-    // Pulido local (completo para K <= 3, acotado por presupuesto para K >= 4)
     let improved = true;
     let polishRounds = 0;
     const maxRounds = K <= 3 ? 5 : 2;
@@ -1027,7 +1286,6 @@
           }
         }
       } else {
-        // Pulido rápido por muestreo de intercambios para equipos grandes (4–10 médicos/día)
         for (let tries = 0; tries < 1800 && evalBudget > 0; tries++) {
           const d1 = Math.floor(rng() * D);
           let d2 = Math.floor(rng() * (D - 1));
@@ -1053,7 +1311,6 @@
       }
     }
 
-    // Ordenar alfabéticamente cada guardia diaria para lectura limpia (ej. A - D - F - H)
     best.forEach(function (arr) {
       arr.sort(function (a, b) { return a - b; });
     });
@@ -1063,9 +1320,9 @@
 
   /**
    * Punto de entrada principal del planificador.
-   * doctorsPerShift: número de médicos por guardia cada día (por defecto 2, rango 1..10).
+   * prevMonthCarryover: { enabled: boolean, byDoctor: { A: { ord, esp }, ... } }
    */
-  function generateSchedule(days, doctorCount, doctorRulesMap, seed, doctorsPerShift) {
+  function generateSchedule(days, doctorCount, doctorRulesMap, seed, doctorsPerShift, prevMonthCarryover) {
     const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
     const K = clampDoctorsPerShift(doctorsPerShift);
     const validation = validateFeasibility(days, doctorCount, doctorRulesMap, K);
@@ -1082,7 +1339,8 @@
 
     const rules = validation.rules;
     const eligibleMatrix = validation.eligibleMatrix;
-    const targets = computeFairTargets(days, rules, eligibleMatrix, validation.maxCapByDoctor, K);
+    const carryover = normalizeCarryover(doctorCount, prevMonthCarryover);
+    const targets = computeFairTargets(days, rules, eligibleMatrix, validation.maxCapByDoctor, K, carryover);
     const baseSeed = (Number(seed) || 1) * 7919 + days.length * 97 + doctorCount * 31 + K * 13;
 
     let bestSolution = null;
@@ -1117,7 +1375,7 @@
       };
     }
 
-    const evaluation = evaluateSchedule(days, bestSolution.assignments, doctorCount, doctorRulesMap, K);
+    const evaluation = evaluateSchedule(days, bestSolution.assignments, doctorCount, doctorRulesMap, K, prevMonthCarryover);
     const elapsedMs = Math.round((typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0);
 
     return {
