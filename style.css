@@ -952,6 +952,30 @@ section {
   color: hsl(32, 85%, 34%);
 }
 
+.guides-category-gestion .guides-category-icon {
+  background-color: #ccfbf1;
+  color: #0f766e;
+}
+
+.guides-category-gestion .guides-category-count {
+  background-color: #ccfbf1;
+  color: #0f766e;
+}
+
+.guides-category-gestion .interactive-resource-card {
+  border-top-color: #0d9488;
+}
+
+.guides-category-gestion .interactive-resource-card:hover {
+  border-top-color: #0f766e;
+}
+
+.video-badge-gestion {
+  background-color: #f0fdfa;
+  color: #0f766e;
+  border: 1px solid #99f6e4;
+}
+
 .interactive-guides-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));

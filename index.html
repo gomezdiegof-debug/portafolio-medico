@@ -64,7 +64,10 @@
           <a href="#guias-interactivas" class="btn btn-ecg">
             <i class="fa-solid fa-laptop-medical"></i> Guías Clínicas Interactivas (18)
           </a>
-          <a href="#curriculum" class="btn btn-primary">Ver Currículum</a>
+          <a href="guardias-medicas/index.html" class="btn btn-primary">
+            <i class="fa-solid fa-calendar-check"></i> Planificador de Guardias
+          </a>
+          <a href="#curriculum" class="btn btn-secondary">Ver Currículum</a>
           <a href="#blog" class="btn btn-secondary">Leer Artículos</a>
         </div>
       </div>
@@ -298,13 +301,16 @@
       <!-- Filtro de Categorías de Guías -->
       <div class="guides-filter-bar" id="guidesFilters" role="tablist" aria-label="Filtrar guías por categoría">
         <button type="button" class="guide-filter-btn active" data-guide-filter="all" role="tab" aria-selected="true">
-          <i class="fa-solid fa-layer-group"></i> Todas <span class="guide-filter-count">18</span>
+          <i class="fa-solid fa-layer-group"></i> Todas <span class="guide-filter-count">19</span>
         </button>
         <button type="button" class="guide-filter-btn" data-guide-filter="urgencias" role="tab" aria-selected="false">
           <i class="fa-solid fa-kit-medical"></i> Urgencias Clínicas <span class="guide-filter-count">13</span>
         </button>
         <button type="button" class="guide-filter-btn" data-guide-filter="atencion-primaria" role="tab" aria-selected="false">
           <i class="fa-solid fa-hand-holding-heart"></i> Atención Primaria <span class="guide-filter-count">5</span>
+        </button>
+        <button type="button" class="guide-filter-btn" data-guide-filter="gestion" role="tab" aria-selected="false">
+          <i class="fa-solid fa-calendar-check"></i> Gestión y Guardias <span class="guide-filter-count">1</span>
         </button>
       </div>
 
@@ -585,6 +591,36 @@
             <div class="resource-action">
               <a href="fiebre-origen-desconocido.html" class="btn btn-ecg">
                 <i class="fa-solid fa-temperature-three-quarters"></i> Abrir Guía
+                <i class="fa-solid fa-arrow-right"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Categoría: Gestión Clínica y Guardias -->
+      <div class="guides-category-group guides-category-gestion" data-guide-category="gestion">
+        <div class="guides-category-header">
+          <div class="guides-category-title-wrap">
+            <span class="guides-category-icon"><i class="fa-solid fa-calendar-check"></i></span>
+            <div>
+              <h3>Gestión Clínica y Guardias</h3>
+              <p>Aplicaciones operativas para equipos médicos de centros de salud y hospitales en España.</p>
+            </div>
+          </div>
+          <span class="guides-category-count">1 aplicación</span>
+        </div>
+
+        <div class="interactive-guides-grid">
+          <div class="interactive-resource-card">
+            <div class="resource-info">
+              <span class="video-badge video-badge-gestion"><i class="fa-solid fa-calendar-days"></i> Planificación Equitativa · España</span>
+              <h3>Planificador de Guardias Médicas (España)</h3>
+              <p class="video-desc">Aplicación interactiva para repartir guardias mensuales (17h ordinarias y 24h fines de semana/festivos) con detección automática de festivos nacionales, autonómicos y locales del municipio, nombres reales del equipo, bloqueo de días por vacaciones, cupos fijos, intercambio manual y exportación en PNG y PDF apaisado.</p>
+            </div>
+            <div class="resource-action">
+              <a href="guardias-medicas/index.html" class="btn btn-ecg">
+                <i class="fa-solid fa-calendar-check"></i> Abrir Aplicación
                 <i class="fa-solid fa-arrow-right"></i>
               </a>
             </div>
